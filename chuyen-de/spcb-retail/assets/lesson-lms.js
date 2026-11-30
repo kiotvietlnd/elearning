@@ -734,6 +734,16 @@
     document.querySelectorAll('.flip').forEach(function (card) {
       card.setAttribute('tabindex', '0');
       card.setAttribute('role', 'button');
+      /* Mặt sau luôn nhắc lại tên thuật ngữ ở mặt trước (để học viên lật xong vẫn nhớ từ khóa là gì) */
+      var back = card.querySelector('.face.back');
+      if (back && !back.querySelector('.back-term')) {
+        var kw = card.querySelector('.face.front .kw, .face.front .en');
+        var sub = card.querySelector('.face.front .sub, .face.front .vi');
+        if (kw) {
+          back.insertAdjacentHTML('afterbegin', '<div class="back-term"><small>Từ khóa</small><b>' + kw.innerHTML + '</b>' +
+            (sub ? '<span>' + sub.innerHTML + '</span>' : '') + '</div>');
+        }
+      }
       function toggle(e) {
         if (e && e.target.closest('.term')) return;
         card.classList.toggle('flipped');
