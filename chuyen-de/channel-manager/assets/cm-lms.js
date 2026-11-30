@@ -494,7 +494,7 @@
           '<span class="gallery-count"><i class="fa-regular fa-images"></i> Ảnh 1 / ' + list.length + '</span>' +
           '<button type="button" class="gallery-zoom-btn" data-gzoom="1"><i class="fa-solid fa-expand"></i> Phóng to</button>' +
         '</div>' +
-        '<div class="gallery-frame">' +
+        '<div class="gallery-frame' + (multi ? '' : ' single') + '">' +
           '<button type="button" class="gallery-arrow prev" data-gnav="-1" aria-label="Ảnh trước" disabled' + (multi ? '' : ' hidden') + '><i class="fa-solid fa-chevron-left"></i></button>' +
           '<div class="gallery-stage"><img src="" alt=""></div>' +
           '<button type="button" class="gallery-arrow next" data-gnav="1" aria-label="Ảnh tiếp theo"' + (multi ? '' : ' hidden') + '><i class="fa-solid fa-chevron-right"></i></button>' +
