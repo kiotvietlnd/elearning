@@ -213,17 +213,20 @@
       if (go && !go.classList.contains('ck-head')) { e.preventDefault(); window.navGoToPage(go.getAttribute('data-go')); return; }
       var hd = t.closest && t.closest('.ck-head');
       if (hd) {
+        // Accordion: mở một phần thì đóng các phần còn lại; bấm lại phần đang mở thì đóng nó
         var pg = hd.parentNode;
         var open = !pg.classList.contains('open');
-        setOpen(pg.id, open);
-        if (open) { cur = pg.id; S.viewed[pg.id] = true; save(); refresh(); }
+        C.pages.forEach(function (x) { setOpen(x.id, open && x.id === pg.id); });
+        if (open) {
+          cur = pg.id; S.viewed[pg.id] = true; save(); refresh();
+          pg.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+        }
         return;
       }
       var shot = t.closest && t.closest('.ck-shot, .ck-info');
       if (shot) { var im = shot.querySelector('img'); if (im) openLightbox(im.getAttribute('src'), im.getAttribute('alt')); return; }
       if (t.closest && t.closest('#ck-lightbox')) { closeModal('ck-lightbox'); return; }
-      var fl = t.closest && t.closest('.ck-flip');
-      if (fl) { window.toggleFlashcard3D(fl); return; }
+      // Thẻ lật: onclick="toggleFlashcard3D(this)" nằm ngay trên thẻ (để Fleet bám hàm), không xử lý lặp ở đây
     });
     document.addEventListener('change', function (e) {
       var c = e.target;
