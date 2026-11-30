@@ -197,16 +197,17 @@
   /* Đánh dấu "đã xem" khi học viên cuộn tới cuối khung: <section data-cp-view="s1"> */
   function wireViewed() {
     document.querySelectorAll('[data-cp-view]').forEach(function (sec) {
-      var id = sec.getAttribute('data-cp-view');
-      if (KVL.isDone(id)) return;
-      if (!('IntersectionObserver' in window)) { KVL.done(id); return; }
+      var ids = sec.getAttribute('data-cp-view').split(',');
+      function doneAll() { ids.forEach(function (x) { KVL.done(x.trim()); }); }
+      if (ids.every(function (x) { return KVL.isDone(x.trim()); })) return;
+      if (!('IntersectionObserver' in window)) { doneAll(); return; }
       var s = document.createElement('span');
       s.className = 'cp-sentinel';
       s.setAttribute('aria-hidden', 'true');
       s.style.cssText = 'display:block;height:1px;margin-top:-1px;';
       sec.appendChild(s);
       var io = new IntersectionObserver(function (es) {
-        es.forEach(function (e) { if (e.isIntersecting) { KVL.done(id); io.disconnect(); } });
+        es.forEach(function (e) { if (e.isIntersecting) { doneAll(); io.disconnect(); } });
       }, { threshold: 0 });
       io.observe(s);
     });
