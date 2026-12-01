@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full w-full overflow-hidden" style="font-size: 13px;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>KiotViet E-Learning - Quản lý Chấm công</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { 
+                extend: {
+                    colors: {
+                        kvPrimary: '#166def',
+                        kvBlue: '#166def',
+                        kvNavy: '#1e3a8a',
+                        kvGreen: '#16a34a'
+                    }
+                } 
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* TỐI ƯU VIEWPORT ĐỘNG TƯƠNG THÍCH MỌI MÔI TRƯỜNG IFRAME & MOBILE */
+        html, body { 
+            height: 100%; 
+            height: 100dvh;
+            min-height: -webkit-fill-available;
+            width: 100%; 
+            margin: 0; 
+            padding: 0; 
+            overflow: hidden; 
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        button, button:focus, button:focus-visible, button:active,
+        a, a:focus, a:focus-visible {
+            outline: none !important;
+            box-shadow: none !important;
+            -webkit-tap-highlight-color: transparent !important;
+        }
+
+        .sidebar-sub-btn { transition: all 0.15s ease; outline: none !important; }
+        .sidebar-sub-btn.active-sub { background-color: #166def !important; color: #ffffff !important; font-weight: 700; }
+        .sidebar-sub-btn.active-sub i { color: #ffffff !important; }
+        .sidebar-sub-btn.active-sub i.check-icon { color: #86efac !important; }
+
+        .sidebar-item-btn { transition: all 0.15s ease; outline: none !important; }
+        .sidebar-item-btn.active-lesson-basic { background-color: #166def !important; color: #ffffff !important; font-weight: 700; }
+        .sidebar-item-btn.active-lesson-basic i.lesson-icon { color: #ffffff !important; }
+        .sidebar-item-btn.active-lesson-basic i.check-icon { color: #86efac !important; }
+        .sidebar-item-btn.active-lesson-basic i.progress-icon { color: #fde68a !important; }
+        
+        .sidebar-item-btn.active-lesson-advanced { background-color: #16a34a !important; color: #ffffff !important; font-weight: 700; }
+        .sidebar-item-btn.active-lesson-advanced i.lesson-icon { color: #ffffff !important; }
+        .sidebar-item-btn.active-lesson-advanced i.check-icon { color: #bbf7d0 !important; }
+        .sidebar-item-btn.active-lesson-advanced i.progress-icon { color: #fde68a !important; }
+
+        #app-sidebar {
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), width 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+        }
+
+        .flashcard-3d-scene { perspective: 1000px; }
+        .flashcard-3d-card {
+            display: grid;
+            grid-template-areas: "face";
+            position: relative;
+            width: 100%;
+            min-height: 220px;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flashcard-3d-card.is-flipped { transform: rotateY(-180deg); }
+        .flashcard-face {
+            grid-area: face;
+            width: 100%;
+            min-height: 220px;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.25rem;
+            box-sizing: border-box;
+        }
+        .flashcard-face-back { transform: rotateY(-180deg); }
+
+        .zoomable-img-wrap {
+            position: relative;
+            cursor: zoom-in;
+        }
+        .zoomable-img-wrap .zoom-hint-badge {
+            opacity: 0;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            transform: translateY(2px);
+        }
+        .zoomable-img-wrap:hover .zoom-hint-badge {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .side-nav-btn {
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .side-nav-btn:hover:not(:disabled) {
+            transform: translateY(-50%) scale(1.08);
+        }
+        .side-nav-btn:active:not(:disabled) {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        @media (max-width: 767px) {
+            .safe-bottom-padding {
+                padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6.5rem) !important;
+            }
+        }
+        @media (min-width: 768px) {
+            .safe-bottom-padding {
+                padding-bottom: 1.5rem !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col h-[100dvh] w-screen bg-[#f1f5f9] overflow-hidden select-none">
+
+    <!-- NAVBAR CHUẨN RESPONSIVE (42px) -->
+    <header class="h-[42px] shrink-0 text-white shadow-xs z-30 flex items-center justify-between px-2.5 sm:px-4 bg-gradient-to-r from-[#166def] via-[#166def] to-[#1d4ed8]">
+        <div class="flex items-center gap-1.5 sm:gap-2 truncate">
+            <button onclick="toggleSidebarCollapse()" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-all cursor-pointer shrink-0" title="Đóng/Mở thanh danh mục">
+                <i id="sidebar-toggle-icon" class="fa-solid fa-bars-staggered text-xs"></i>
+            </button>
+            
+            <span class="text-white/40 text-xs sm:text-sm font-light">|</span>
+            <div class="truncate">
+                <h1 class="text-xs sm:text-sm font-black tracking-tight text-white uppercase truncate">Quản lý Chấm công</h1>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- CẶP NÚT ZOOM OUT / ZOOM IN NHỎ GỌN TRÊN NAVBAR (70% - 150%) -->
+            <div class="flex items-center gap-1">
+                <button onclick="stepZoom(-1)" id="nav-zoom-out-btn" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-all cursor-pointer shrink-0 disabled:opacity-30 disabled:cursor-not-allowed" title="Thu nhỏ giao diện (70% - 150%)">
+                    <i class="fa-solid fa-magnifying-glass-minus text-xs"></i>
+                </button>
+                <button onclick="stepZoom(1)" id="nav-zoom-in-btn" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-all cursor-pointer shrink-0 disabled:opacity-30 disabled:cursor-not-allowed" title="Phóng to giao diện (70% - 150%)">
+                    <i class="fa-solid fa-magnifying-glass-plus text-xs"></i>
+                </button>
+            </div>
+
+            <!-- BADGE NGÀNH HÀNG -->
+            <div class="shrink-0 font-bold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-[11px] text-white shadow-xs bg-emerald-600 border border-emerald-400/40 uppercase tracking-wider">
+            Hotel
+        </div>
+        </div>
+    </header>
+
+    <!-- KHUNG BODY -->
+    <div class="flex-1 flex flex-row min-h-0 w-full overflow-hidden relative">
+
+        <!-- LỚP BACKDROP MỜ TRÊN MOBILE -->
+        <div id="sidebar-backdrop" onclick="toggleSidebarCollapse()" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden backdrop-blur-2xs transition-opacity"></div>
+
+        <!-- SIDEBAR DRAWER CHO MOBILE & SIBLING CHO DESKTOP -->
+        <aside id="app-sidebar" class="w-[275px] sm:w-[275px] lg:w-[280px] min-w-[270px] fixed md:static inset-y-0 left-0 z-50 md:z-20 bg-white border-r border-slate-200 shrink-0 h-full flex flex-col shadow-xl md:shadow-xs overflow-hidden -translate-x-full md:translate-x-0">
+            <div class="md:hidden h-10 px-3 border-b border-slate-100 flex items-center justify-between bg-slate-50 shrink-0">
+                <span class="text-xs font-black text-slate-700 uppercase tracking-wider">Danh mục bài học</span>
+                <button onclick="toggleSidebarCollapse()" class="w-6 h-6 rounded-md text-slate-400 hover:text-slate-700 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <div class="p-2 space-y-2 overflow-y-auto flex-1 custom-scrollbar">
+                
+                <!-- CỤM 1: GIỚI THIỆU CHUNG (LUÔN MỞ SẴN) -->
+                <div class="p-2 rounded-2xl bg-blue-50/70 border border-blue-100 space-y-1 shadow-2xs">
+                    <div class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-slate-800 text-xs font-black select-none">
+                        <div class="flex items-center gap-2 truncate">
+                            <i class="fa-solid fa-compass text-sm text-[#166def] shrink-0"></i>
+                            <span class="truncate text-left uppercase tracking-wider text-[11px] text-[#166def]">Giới thiệu chung</span>
+                        </div>
+                        <span id="intro-progress-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-100/90 text-[#166def] shrink-0">0/3</span>
+                    </div>
+                    
+                    <div id="intro-subgroup-panel" class="space-y-1 pl-1 pt-1 border-t border-blue-100/60">
+                        <button onclick="navGoToPage('intro-video')" id="subbtn-intro-video" class="sidebar-sub-btn active-sub w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer hidden">
+                            <div class="flex items-center gap-2 min-w-0 flex-1">
+                                <i class="fa-solid fa-circle-play text-xs shrink-0 text-[#166def]"></i>
+                                <span class="truncate flex-1 text-left">Video hướng dẫn</span>
+                            </div>
+                            <i id="check-intro-video" class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 hidden" title="Đã xem"></i>
+                        </button>
+                        <button onclick="navGoToPage('intro-infographic')" id="subbtn-intro-infographic" class="sidebar-sub-btn w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer">
+                            <div class="flex items-center gap-2 min-w-0 flex-1">
+                                <i class="fa-solid fa-image text-xs shrink-0 text-[#166def]"></i>
+                                <span class="truncate flex-1 text-left">Infographic</span>
+                            </div>
+                            <i id="check-intro-infographic" class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 hidden" title="Đã xem"></i>
+                        </button>
+                        <button onclick="navGoToPage('intro-overview')" id="subbtn-intro-overview" class="sidebar-sub-btn w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer">
+                            <div class="flex items-center gap-2 min-w-0 flex-1">
+                                <i class="fa-solid fa-star text-xs shrink-0 text-[#166def]"></i>
+                                <span class="truncate flex-1 text-left">Lợi ích nổi bật</span>
+                            </div>
+                            <i id="check-intro-overview" class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 hidden" title="Đã xem"></i>
+                        </button>
+                        <button onclick="navGoToPage('intro-glossary')" id="subbtn-intro-glossary" class="sidebar-sub-btn w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer">
+                            <div class="flex items-center gap-2 min-w-0 flex-1">
+                                <i class="fa-solid fa-book-bookmark text-xs shrink-0 text-[#166def]"></i>
+                                <span class="truncate flex-1 text-left">Thuật ngữ</span>
+                            </div>
+                            <i id="check-intro-glossary" class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 hidden" title="Đã xem"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CỤM 2: KIẾN THỨC CƠ BẢN (LUÔN MỞ SẴN) -->
+                <div class="p-2 rounded-2xl bg-blue-50/70 border border-blue-100 space-y-1.5 shadow-2xs">
+                    <div class="w-full flex items-center justify-between gap-2 px-2.5 pt-1.5 pb-0.5 rounded-xl text-slate-800 text-xs font-black select-none">
+                        <div class="flex items-center gap-2 truncate">
+                            <i class="fa-solid fa-list-check text-sm text-[#166def] shrink-0"></i>
+                            <span class="truncate text-left uppercase tracking-wider text-[11px] text-[#166def]">Kiến thức cơ bản</span>
+                        </div>
+                        <span id="basic-progress-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-100/90 text-[#166def] shrink-0 transition-colors">0/3</span>
+                    </div>
+                    <div class="px-2.5 pb-1">
+                        <div class="w-full h-1.5 bg-blue-100/80 rounded-full overflow-hidden">
+                            <div id="basic-progress-bar" class="h-full bg-[#166def] transition-all duration-300 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div id="accordion-panel-basic" class="space-y-1 pt-1 border-t border-blue-100/60"></div>
+                </div>
+
+                <!-- CỤM 3: KIẾN THỨC NÂNG CAO (KHI MỞ KHÓA) -->
+                <div id="sidebar-advanced-cluster" class="p-2 rounded-2xl bg-emerald-50/70 border border-emerald-100 space-y-1 shadow-2xs">
+                    <div class="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl text-slate-800 select-none">
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-sliders text-xs text-emerald-600 shrink-0"></i>
+                            <span class="text-left uppercase tracking-wider text-[10px] sm:text-[10.5px] font-black text-emerald-700 whitespace-nowrap">Kiến thức nâng cao</span>
+                        </div>
+
+                        <!-- TOGGLE SWITCH VỚI TOOLTIP HOVER (LUÔN CẠNH TEXT, KHÔNG BAO GIỜ ĐÈ LÊN TEXT) -->
+                        <div class="relative flex items-center shrink-0" onmouseenter="showAdvTooltip(this)" onmouseleave="hideAdvTooltip()">
+                            <label class="relative inline-flex items-center cursor-pointer" title="Bật/Tắt kiến thức nâng cao">
+                                <input type="checkbox" id="sidebar-advanced-toggle" onchange="handleAdvancedToggle(this.checked)" class="sr-only peer">
+                                <div class="w-7 h-4 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-600"></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- NỘI DUNG 3 NHÓM NÂNG CAO (MẶC ĐỊNH ẨN DẠNG #CB, HIỆN KHI TOGGLE ON HOẶC URL #NC) -->
+                    <div id="sidebar-advanced-content" class="hidden rounded-xl overflow-hidden border border-emerald-200/60 bg-white divide-y divide-emerald-100 shadow-2xs mt-1">
+                        <div id="sidebar-subgroup-features">
+                            <button onclick="toggleAdvChildGroup('features')" class="w-full flex items-center justify-between px-2.5 py-1.5 text-slate-700 hover:bg-emerald-50 text-[11px] font-bold cursor-pointer">
+                                <span class="truncate">Tính năng nâng cao</span>
+                                <i id="icon-adv-features" class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                            </button>
+                            <div id="panel-adv-features" class="hidden space-y-1 p-1 bg-emerald-50/40 border-t border-emerald-100"></div>
+                        </div>
+
+                        <div id="sidebar-subgroup-mobile">
+                            <button onclick="toggleAdvChildGroup('mobile')" class="w-full flex items-center justify-between px-2.5 py-1.5 text-slate-700 hover:bg-emerald-50 text-[11px] font-bold cursor-pointer">
+                                <span class="truncate">Giao diện Điện thoại</span>
+                                <i id="icon-adv-mobile" class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                            </button>
+                            <div id="panel-adv-mobile" class="hidden space-y-1 p-1 bg-emerald-50/40 border-t border-emerald-100"></div>
+                        </div>
+
+                        <div id="sidebar-subgroup-pos" class="hidden">
+                            <button onclick="toggleAdvChildGroup('pos')" class="w-full flex items-center justify-between px-2.5 py-1.5 text-slate-700 hover:bg-emerald-50 text-[11px] font-bold cursor-pointer">
+                                <span class="truncate">Giao diện Máy POS</span>
+                                <i id="icon-adv-pos" class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                            </button>
+                            <div id="panel-adv-pos" class="hidden space-y-1 p-1 bg-emerald-50/40 border-t border-emerald-100"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- MAIN VIEW TRUNG TÂM -->
+        <main class="flex-1 min-w-0 h-full relative overflow-hidden flex flex-col bg-[#f8fafc]">
+            
+            <!-- NÚT MŨI TÊN BÊN TRÁI -->
+            <button id="nav-btn-prev" onclick="navStepLinear('prev')" class="side-nav-btn absolute left-1 sm:left-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white text-slate-700 hover:text-[#166def] border border-slate-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none" title="Trang trước">
+                <i class="fa-solid fa-arrow-left text-[11px] sm:text-sm font-black"></i>
+            </button>
+
+            <!-- NÚT MŨI TÊN BÊN PHẢI -->
+            <button id="nav-btn-next" onclick="navStepLinear('next')" class="side-nav-btn absolute right-1 sm:right-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#166def] hover:bg-[#1259c7] text-white flex items-center justify-center cursor-pointer" title="Trang tiếp">
+                <i class="fa-solid fa-arrow-right text-[11px] sm:text-sm font-black"></i>
+            </button>
+
+            <!-- VÙNG HIỂN THỊ NỘI DUNG -->
+            <div id="dynamic-content-view" class="w-full h-full overflow-y-auto px-7 sm:px-14 pt-2 sm:pt-3 safe-bottom-padding custom-scrollbar flex flex-col">
+                <!-- Nội dung được render tự động -->
+            </div>
+        </main>
+
+    </div>
+
+    <!-- TOOLTIP NỔI BÊN PHẢI SIDEBAR (KHÔNG BỊ CHE BỞI DANH MỤC BÀI HỌC) -->
+    <div id="adv-cluster-tooltip" class="fixed z-[9999] hidden w-72 p-3 bg-amber-50 text-amber-900 border border-amber-300 rounded-2xl shadow-2xl text-[11px] leading-relaxed font-normal pointer-events-none transition-all duration-150">
+        <div class="flex items-start gap-2">
+            <i class="fa-solid fa-circle-info text-amber-600 shrink-0 text-xs mt-0.5"></i>
+            <span>Các nội dung nâng cao không nằm trong phạm vi ưu tiên của khóa học, Các bạn có thể tìm hiểu nếu nhiều thời gian, hoặc cần làm bài tập nâng cao, hoặc các tính năng trên Mobile / POS.</span>
+        </div>
+        <!-- Mũi tên tooltip chỉ về bên trái (về phía Sidebar) -->
+        <div class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-3 h-3 bg-amber-50 border-l border-b border-amber-300 transform rotate-45"></div>
+    </div>
+
+    <!-- POPUP HOÀN THÀNH BÀI HỌC CƠ BẢN -->
+    <div id="modal-basic-complete" class="fixed inset-0 bg-black/75 z-[100] hidden flex items-center justify-center p-3 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-6 text-center space-y-3 shadow-2xl border border-slate-200 relative max-h-[92dvh] overflow-y-auto">
+            <button onclick="closeModal('modal-basic-complete')" class="absolute top-3.5 right-3.5 text-slate-400 hover:text-slate-600 text-sm cursor-pointer p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="w-11 h-11 sm:w-12 sm:h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-xl shadow-xs">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            
+            <div class="space-y-1">
+                <h3 class="text-sm sm:text-base font-black text-slate-900">Chúc mừng hoàn thành bài học.</h3>
+                <p class="text-xs text-slate-600">
+                    Bạn đã hoàn thành nội dung học cơ bản của tính năng:
+                </p>
+                <div class="text-xs sm:text-sm font-black text-[#166def] uppercase tracking-wide pt-0.5">
+                    Quản lý Chấm công
+                </div>
+            </div>
+
+            <div class="w-full aspect-video rounded-xl overflow-hidden border border-slate-200 shadow-2xs bg-slate-100 my-2">
+                <img src="https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/09065446/qu-n-l-nh-n-vi-n-11.jpg" 
+                     alt="Infographic Quản lý Chấm công" 
+                     class="w-full h-full object-contain select-none">
+            </div>
+
+            <p class="text-xs text-slate-600 leading-relaxed font-medium">
+                Bạn có thể học lại bài học này hoặc tiếp tục học <strong>Bài tiếp theo</strong>.
+            </p>
+
+            <div class="pt-1.5">
+                <button onclick="restartFromBeginning()" class="w-full py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs cursor-pointer transition-all border border-slate-200 shadow-2xs">
+                    Học lại bài học này
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP HOÀN THÀNH TOÀN BỘ KHÓA HỌC -->
+    <div id="modal-advanced-complete" class="fixed inset-0 bg-black/75 z-[100] hidden flex items-center justify-center p-3 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 text-center space-y-3.5 shadow-2xl border-2 border-emerald-600">
+            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-base font-black text-slate-900">Hoàn thành toàn bộ khóa học!</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">Tuyệt vời! Bạn đã hoàn thành tất cả các thao tác cơ bản và nâng cao của tính năng Quản lý Chấm công.</p>
+            </div>
+            <div class="pt-2">
+                <button onclick="restartFromBeginning()" class="w-full py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs cursor-pointer">
+                    Học lại từ đầu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIGHTBOX PHÓNG TO HÌNH ẢNH SẮC NÉT -->
+    <div id="image-lightbox-modal" onclick="closeImageLightbox()" class="fixed inset-0 bg-slate-950/85 z-[110] hidden flex flex-col items-center justify-center p-3 sm:p-6 backdrop-blur-xs cursor-zoom-out select-none">
+        <div class="relative max-w-6xl w-full max-h-[90dvh] flex flex-col items-center justify-center" onclick="event.stopPropagation()">
+            <button onclick="closeImageLightbox()" class="absolute -top-3 -right-2 sm:-top-4 sm:-right-4 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-slate-800 hover:bg-rose-500 hover:text-white shadow-lg flex items-center justify-center transition-all cursor-pointer z-10" title="Đóng (ESC)">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <div class="bg-white p-1.5 sm:p-2 rounded-2xl shadow-2xl border border-white/20 overflow-hidden max-h-[85dvh] flex items-center justify-center">
+                <img id="lightbox-img-target" src="" alt="Phóng to hình ảnh" class="max-w-full max-h-[81dvh] w-auto h-auto object-contain rounded-xl">
+            </div>
+            <div id="lightbox-img-caption" class="mt-2.5 px-3.5 py-1 rounded-full bg-slate-900/80 text-white/90 text-xs font-medium text-center max-w-xl truncate border border-white/10"></div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT ENGINE -->
+    <script>
+        // =========================================================================
+        // CẤU HÌNH BÀI HỌC (LESSON CONFIGURATION)
+        // Nhập YouTube Video ID (ví dụ: 'GtohqbprAqU'). Nếu chưa có video, để trống ''
+        // Khi để trống, mục "Video hướng dẫn" sẽ tự động ẩn khỏi Sidebar và thanh chuyển trang.
+        // =========================================================================
+        const LESSON_VIDEO_ID = '';
+
+                        const BASIC_LESSONS = [
+            {
+                        "title": "Thiết lập Ca làm việc",
+                        "situation": "Khách sạn hoạt động 24/7 và bạn cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">chia 3 ca làm việc chuẩn</b> cho bộ phận Lễ tân: Ca Sáng (6h-14h), Ca Chiều (14h-22h) và Ca Đêm (22h-6h sáng hôm sau).",
+                        "steps": [
+                                    {
+                                                "text": "Trên màn hình <b class=\"font-bold text-[#166def]\">Quản lý</b>, vào menu <b class=\"font-bold text-[#166def]\">Nhân viên</b> ➔ <b class=\"font-bold text-[#166def]\">Thiết lập nhân viên</b> ➔ <b class=\"font-bold text-[#166def]\">Chấm công</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/08152819/CCH_081126-1.png"
+                                    },
+                                    {
+                                                "text": "Trên thông tin <b class=\"font-bold text-[#166def]\">Thiết lập ca làm việc</b> (áp dụng với Chế độ chấm công Theo ca làm việc) ➔ nhấn <b class=\"font-bold text-[#166def]\">Ca làm việc</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/08152813/CCH_081126-2.png"
+                                    },
+                                    {
+                                                "text": "Hệ thống hiển thị danh sách ca làm việc hiện có. Nhấn <b class=\"font-bold text-[#166def]\">+ Thêm ca làm việc</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170555/CCH_060726-3.png"
+                                    },
+                                    {
+                                                "text": "Nhập thông tin ca: <b class=\"font-bold text-[#166def]\">Tên ca</b> (bắt buộc), <b class=\"font-bold text-[#166def]\">Giờ làm việc</b>, <b class=\"font-bold text-[#166def]\">Giờ cho phép chấm công</b> (khoảng thời gian linh động trước/sau giờ ca chính thức để hệ thống tự ghi nhận đúng ca), <b class=\"font-bold text-[#166def]\">Phạm vi áp dụng</b> ➔ Nhấn <b class=\"font-bold text-[#166def]\">Lưu</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170549/CCH_060726-4.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Thêm ca nhanh:</b> Bạn cũng có thể thêm mới hoặc cập nhật ca làm việc nhanh chóng tại màn hình <b class=\"font-bold text-[#166def]\">Bảng chấm công</b> bằng cách nhấn vào dấu <b class=\"font-bold text-[#166def]\">+</b> cạnh Ca làm việc.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170537/CCH_060726-5.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Cập nhật / Ngừng hoạt động ca làm việc:</b> Nhấn vào biểu tượng hình cây bút trên dòng tên ca, thay đổi thông tin hoặc trạng thái và nhấn <b class=\"font-bold text-[#166def]\">Lưu</b>. Ca ngừng hoạt động sẽ không thể chọn khi đặt lịch mới.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170516/CCH_060726-7.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Xóa ca làm việc:</b> Nhấn vào biểu tượng thùng rác trên dòng tên ca ➔ chọn <b class=\"font-bold text-[#166def]\">Đồng ý</b> (chỉ xóa được khi ca đó chưa phát sinh bất kỳ dữ liệu chấm công nào).",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170507/CCH_060726-9.png"
+                                    }
+                        ],
+                        "flashcard": {
+                                    "situation": "Khách sạn mình có thể xóa hẳn một ca làm việc cũ đã từng chấm công cho nhân viên lễ tân trong các tháng trước không em?",
+                                    "advice": "Dạ không xóa được anh/chị nhé! Để bảo toàn lịch sử chấm công và tính lương của các tháng trước, ca làm việc đã có phát sinh dữ liệu chỉ có thể chuyển sang trạng thái 'Ngừng hoạt động' chứ không thể xóa hẳn ạ."
+                        },
+                        "quiz": {
+                                    "question": "Chỉ có thể xóa hoàn toàn một ca làm việc khi ca đó chưa phát sinh bất kỳ dữ liệu chấm công nào trên hệ thống.",
+                                    "answer": true,
+                                    "explanation": "Đúng! Để đảm bảo toàn vẹn dữ liệu tính lương lịch sử, chỉ các ca chưa từng có dữ liệu chấm công mới được phép xóa."
+                        }
+            },
+            {
+                        "title": "Đặt lịch làm việc",
+                        "situation": "Sau khi có ca làm việc, bạn cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">xếp lịch cho nhân viên</b> (ví dụ: làm 2 ca sáng, chiều các ngày từ thứ 2 đến thứ 6) để hệ thống ghi nhận lịch trình làm việc chuẩn.",
+                        "steps": [
+                                    {
+                                                "text": "Trên màn hình <b class=\"font-bold text-[#166def]\">Quản lý</b>, vào menu <b class=\"font-bold text-[#166def]\">Nhân viên</b> ➔ <b class=\"font-bold text-[#166def]\">Lịch làm việc</b> ➔ Chọn kiểu hiển thị: <b class=\"font-bold text-[#166def]\">Xem theo nhân viên</b> hoặc <b class=\"font-bold text-[#166def]\">Xem theo ca</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170502/CCH_060726-10.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Xem theo nhân viên:</b> Nhấn nút <b class=\"font-bold text-[#166def]\">Thêm lịch</b> trên lịch của nhân viên.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170457/CCH_060726-11.png"
+                                    },
+                                    {
+                                                "text": "Tích chọn Ca làm việc ➔ Bật xanh <b class=\"font-bold text-[#166def]\">Lặp lại hàng tuần</b> (chọn thứ trong tuần, ngày Kết thúc, Làm việc cả lễ tết) ➔ Bật xanh <b class=\"font-bold text-[#166def]\">Thêm lịch tương tự cho nhân viên khác</b> ➔ Nhấn <b class=\"font-bold text-[#166def]\">Lưu</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170452/CCH_060726-12.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Xem theo ca:</b> Nhấn nút <b class=\"font-bold text-[#166def]\">Thêm nhân viên</b> trên dòng ca làm việc.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170446/CCH_060726-13.png"
+                                    },
+                                    {
+                                                "text": "Tích chọn Nhân viên ➔ Bật xanh <b class=\"font-bold text-[#166def]\">Lặp lại hàng tuần</b> (chọn thứ, ngày kết thúc) ➔ Nhấn <b class=\"font-bold text-[#166def]\">Lưu</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170434/CCH_060726-14.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Đặt lịch trên Bảng chấm công:</b> Vào menu <b class=\"font-bold text-[#166def]\">Bảng chấm công</b> ➔ Chọn kiểu hiển thị Xem theo ca ➔ Nhấn vào phần trống trên dòng ca cần xếp lịch ➔ Chọn nhân viên và nhấn <b class=\"font-bold text-[#166def]\">Đồng ý</b>. Lưu ý: có thể đặt nhiều ca trong ngày (thời gian trùng không quá 12 giờ); lịch lặp lại không kết thúc được tạo trước tối đa 93 ngày và tự gia hạn.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170423/CCH_060726-15.png"
+                                    }
+                        ],
+                        "flashcard": {
+                                    "situation": "Khách sạn muốn xếp lịch làm việc lặp lại quanh năm cho nhân viên mà không muốn mỗi tuần phải vào tạo lại thì làm thế nào?",
+                                    "advice": "Dạ anh/chị chỉ cần bật tính năng 'Lặp lại hàng tuần' và bỏ trống ngày 'Kết thúc'. Hệ thống KiotViet sẽ tự động tạo sẵn lịch 93 ngày và tự động gia hạn liên tục khi nhân viên đi làm đều đặn ạ!"
+                        },
+                        "quiz": {
+                                    "question": "Hệ thống KiotViet cho phép một nhân viên làm nhiều ca trong cùng một ngày miễn là thời gian trùng giữa các ca không vượt quá 12 giờ.",
+                                    "answer": true,
+                                    "explanation": "Đúng! Hệ thống hỗ trợ đặt lịch cho nhân viên làm nhiều ca trong ngày với điều kiện thời gian trùng không quá 12 giờ."
+                        }
+            },
+            {
+                        "title": "Chấm công thủ công",
+                        "situation": "Khi nhân viên quên chấm công hoặc máy chấm công gặp sự cố, bạn cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">ghi nhận giờ làm việc thủ công</b> cho họ để đảm bảo quyền lợi và tính lương chính xác.",
+                        "steps": [
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Chấm công chi tiết từng ca:</b> Tại Bảng chấm công (Xem theo ca), nhấn vào ô lịch của nhân viên ➔ Chọn loại Chấm công: <b class=\"font-bold text-[#166def]\">Đi làm</b> ➔ Tích vào <b class=\"font-bold text-[#166def]\">Vào</b>, <b class=\"font-bold text-[#166def]\">Ra</b> và nhập Giờ vào/Giờ ra thực tế ➔ Nhấn <b class=\"font-bold text-[#166def]\">Lưu</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170418/CCH_060726-16.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Đổi ca làm:</b> Nếu nhân viên đổi ca, nhấn nút <b class=\"font-bold text-[#166def]\">Đổi ca</b> ➔ chọn thông tin nhân viên đổi ➔ nhấn <b class=\"font-bold text-[#166def]\">Lưu</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170413/CCH_060726-17.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Chấm công hàng loạt:</b> Chọn nhiều lịch làm việc trên cùng 1 ca bằng cách nhấn vào nút <b class=\"font-bold text-[#166def]\">Chọn</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170408/CCH_060726-18.png"
+                                    },
+                                    {
+                                                "text": "Chọn các lịch làm việc cần chấm công ➔ Nhấn <b class=\"font-bold text-[#166def]\">Chỉnh sửa chấm công</b> ➔ thực hiện chấm công và nhấn <b class=\"font-bold text-[#166def]\">Lưu</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170356/CCH_060726-19.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Ghi nhận nghỉ làm:</b> Chọn lịch làm việc ➔ Chọn loại Chấm công: <b class=\"font-bold text-[#166def]\">Nghỉ phép hưởng lương</b> hoặc <b class=\"font-bold text-[#166def]\">Nghỉ không lương</b> (tùy chọn Nhân viên làm thay ca nếu có) ➔ Nhấn <b class=\"font-bold text-[#166def]\">Lưu</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/08152806/CCH_081126-3.png"
+                                    },
+                                    {
+                                                "text": "Hệ thống ghi nhận <b class=\"font-bold text-[#166def]\">Lịch sử chấm công</b> chi tiết cho từng ca làm việc, lưu rõ người sửa, giờ sửa và hình thức chấm công.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170346/CCH_060726-21.png"
+                                    }
+                        ],
+                        "flashcard": {
+                                    "situation": "Khách hàng băn khoăn: Báo cáo chấm công có theo dõi được ai là người đã sửa giờ vào/ra của nhân viên lễ tân để tránh gian lận không?",
+                                    "advice": "Dạ có chứ anh/chị! KiotViet lưu lại chi tiết 'Lịch sử chấm công' cho từng ca làm việc. Mọi thao tác ai sửa giờ, sửa từ mấy giờ sang mấy giờ, sửa lúc nào đều được ghi lại rõ ràng, giúp anh/chị quản lý minh bạch tuyệt đối ạ!"
+                        },
+                        "quiz": {
+                                    "question": "Người quản lý có thể chọn chấm công thủ công đồng thời cho nhiều nhân viên trong cùng một ca làm việc.",
+                                    "answer": true,
+                                    "explanation": "Đúng! Quản lý có thể dùng tính năng Chọn hàng loạt trên Bảng chấm công để chấm công nhanh cho nhiều nhân viên cùng lúc."
+                        }
+            }
+];
+
+        const ADVANCED_LESSONS = [
+            {
+                        "category": "feature",
+                        "title": "Thiết lập chấm công nâng cao",
+                        "situation": "Bạn muốn tùy chỉnh các quy tắc chấm công để <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">phù hợp với quy định của khách sạn</b> (tự động tính giờ đi muộn, làm thêm giờ, hoặc chuyển đổi giữa chế độ ca và chế độ khung giờ).",
+                        "steps": [
+                                    {
+                                                "text": "Vào menu <b class=\"font-bold text-[#166def]\">Nhân viên</b> ➔ <b class=\"font-bold text-[#166def]\">Thiết lập nhân viên</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170341/CCH_060726-22.png"
+                                    },
+                                    {
+                                                "text": "Chọn menu <b class=\"font-bold text-[#166def]\">Chấm công</b> để cấu hình các thiết lập nâng cao.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/08152759/CCH_081126-4.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Chế độ Chấm công theo ca làm việc:</b> Nhân viên làm việc theo ca cố định. Cần thiết lập ca và xếp lịch cho từng nhân viên. (Chế độ chấm công áp dụng cho các gian hàng khởi tạo kể từ ngày 16/09/2026, bạn chọn 1 trong 2 chế độ.)",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/08152752/CCH_081126-5.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Chế độ Chấm công theo khung giờ làm việc:</b> Nhân viên chấm vào/ra tự do trong khung giờ quy định. Có tùy chọn tính hoặc trừ thời gian <b class=\"font-bold text-[#166def]\">Nghỉ giữa giờ</b> (hệ thống tự trừ giờ nghỉ khỏi tổng giờ làm; Số giờ của 1 ngày công chuẩn = số giờ làm việc trừ số giờ nghỉ giữa giờ). <b class=\"font-bold text-[#166def]\">Lưu ý:</b> Giờ nghỉ phải nằm trong khung giờ làm việc; dữ liệu đã chấm công trước khi đổi thiết lập vẫn tính theo thiết lập cũ.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/08152744/CCH_081126-6.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Thiết lập số giờ tính công & Quy đổi ngày công:</b> Điền Số giờ của 1 ngày công chuẩn và tùy chọn <b class=\"font-bold text-[#166def]\">Quy đổi số giờ làm thành số ngày công</b> (0.5, 1, 1.5, 2 công... theo tổng giờ làm thực tế, áp dụng cho loại lương Theo ngày công chuẩn): hệ thống hiển thị sẵn 2 mức quy đổi, nhấn + Thêm mức quy đổi để thêm mức mới (mức cuối luôn là trở lên); với ngày nửa công vẫn tính giờ làm thêm nếu chấm ngoài ca.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/08152734/CCH_081126-7.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Cài đặt đi muộn – về sớm:</b> Tích chọn và nhập số phút cho phép đi muộn/về sớm trước khi hệ thống bắt đầu tính phạt.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/08152728/CCH_081126-8.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Cài đặt làm thêm giờ:</b> Tích chọn và nhập số phút làm thêm tối thiểu trước ca/sau ca để hệ thống ghi nhận tăng ca.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/08152719/CCH_081126-9.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Chấm 1 lượt Vào – Ra khi làm nhiều ca liên tục:</b> Bật xanh để nhân viên làm nhiều ca liền nhau chỉ cần chấm vào ca đầu và ra ca cuối, hệ thống tự điền giờ giữa các ca.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/08152712/CCH_081126-10.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Tự động chấm công:</b> Bật xanh để hệ thống tự động ghi nhận đủ giờ làm cho nhân viên theo lịch làm việc.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/08152705/CCH_081126-11.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Chấm công không cần xếp lịch:</b> Cho phép nhân viên chấm công vào các ca mà chưa cần xếp lịch trước (có tùy chọn không cần quản lý duyệt).",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/08152658/CCH_081126-12.png"
+                                    }
+                        ],
+                        "flashcard": {
+                                    "situation": "Khách sạn anh nhân viên lễ tân trực 2 ca liên tiếp, bạn ấy có phải bấm vào/ra cả 2 ca không?",
+                                    "advice": "Dạ không cần đâu anh nhé! KiotViet có tính năng 'Cho phép chấm 1 lượt Vào - Ra khi làm nhiều ca liên tục'. Nhân viên chỉ cần chấm vào đầu ca 1 và ra cuối ca 2, hệ thống tự động điền giờ giữa các ca cho nhân viên ạ!"
+                        },
+                        "quiz": {
+                                    "question": "Nếu bật tính năng 'Tự động chấm công', hệ thống sẽ tự động ghi nhận nhân viên đi làm đủ giờ theo đúng lịch làm việc được xếp.",
+                                    "answer": true,
+                                    "explanation": "Đúng! Tính năng này tự động chấm đủ công cho nhân viên theo lịch mà không cần thao tác chấm công hàng ngày."
+                        }
+            },
+            {
+                        "category": "feature",
+                        "title": "Quản lý Phạt vi phạm",
+                        "situation": "Khi nhân viên đi muộn không lý do hoặc vi phạm nội quy, bạn cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">ghi nhận lỗi vi phạm và mức phạt</b> trên hệ thống để trừ vào lương cuối kỳ một cách minh bạch.",
+                        "steps": [
+                                    {
+                                                "text": "Trong pop-up chấm công chi tiết của một ca làm việc, chuyển sang tab <b class=\"font-bold text-[#166def]\">Phạt vi phạm</b> ➔ Trên ô Loại vi phạm, nhấn <b class=\"font-bold text-[#166def]\">+ Thêm loại vi phạm</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170214/CCH_060726-36.png"
+                                    },
+                                    {
+                                                "text": "Nhập <b class=\"font-bold text-[#166def]\">Tên vi phạm</b>, <b class=\"font-bold text-[#166def]\">Mức áp dụng</b> (số tiền) và nhấn <b class=\"font-bold text-[#166def]\">Lưu</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170209/CCH_060726-37.png"
+                                    },
+                                    {
+                                                "text": "Bạn cũng có thể sửa hoặc xóa loại vi phạm bằng cách nhấn vào biểu tượng cây bút trên dòng tên loại vi phạm.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170153/CCH_060726-38.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Ghi nhận phạt vi phạm:</b> Nhấn Thêm vi phạm ➔ Chọn Loại vi phạm ➔ Nhập Số lần và Mức áp dụng ➔ Nhấn <b class=\"font-bold text-[#166def]\">Lưu</b> (số tiền phạt tự động tổng hợp vào bảng lương).",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170147/CCH_060726-39.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Xuất file tổng số phạt vi phạm:</b> Tại Bảng chấm công, nhấn <b class=\"font-bold text-[#166def]\">Xuất file</b> ➔ chọn <b class=\"font-bold text-[#166def]\">Tổng số phạt vi phạm/ thưởng ngày</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170142/CCH_060726-40.png"
+                                    },
+                                    {
+                                                "text": "Chọn khoảng thời gian cần xuất báo cáo và nhấn <b class=\"font-bold text-[#166def]\">Thực hiện</b> để tải file Excel về máy.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170137/CCH_060726-41.png"
+                                    }
+                        ],
+                        "flashcard": {
+                                    "situation": "Chủ khách sạn hỏi: Tiền phạt vi phạm ghi nhận ở đây có phải tự trừ bằng tay khi tính lương không em?",
+                                    "advice": "Dạ hoàn toàn tự động anh/chị nhé! Khi anh/chị ghi nhận lỗi vi phạm vào ca làm việc, KiotViet sẽ tự động cộng dồn số tiền phạt và trừ trực tiếp vào Bảng tính lương cuối tháng của nhân viên đó, minh bạch và chính xác 100% ạ!"
+                        },
+                        "quiz": {
+                                    "question": "Tiền phạt vi phạm ghi nhận trong ca làm việc sẽ tự động tổng hợp và trừ vào bảng lương của nhân viên.",
+                                    "answer": true,
+                                    "explanation": "Đúng! Hệ thống tự động đồng bộ số tiền phạt vi phạm vào bảng tính lương mà quản lý không cần gõ thủ công."
+                        }
+            },
+            {
+                        "category": "feature",
+                        "title": "Chấm công trên điện thoại di động - Zalo mini app",
+                        "situation": "Bạn muốn cho phép nhân viên tự chấm công khi đến khách sạn bằng điện thoại cá nhân thông qua <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">Zalo Mini App bằng cách quét mã QR</b>, giúp tiết kiệm thời gian vận hành.",
+                        "steps": [
+                                    {
+                                                "text": "Tại màn hình Thiết lập nhân viên ➔ chọn <b class=\"font-bold text-[#166def]\">Zalo mini app</b> ➔ Bật xanh tính năng ➔ Tích chọn cho phép nhân viên xem Bảng chấm công và Bảng lương cá nhân.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170252/CCH_060726-30.png"
+                                    },
+                                    {
+                                                "text": "Hệ thống tự động tạo mã QR chấm công cho khách sạn: Nhấn <b class=\"font-bold text-[#166def]\">Chia sẻ đường dẫn</b> để sao chép link, tải mã QR hoặc in mã dán tại quầy lễ tân.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170246/CCH_060726-31.png"
+                                    },
+                                    {
+                                                "text": "Để thay đổi địa chỉ hoặc phạm vi chấm công, nhấn vào mục <b class=\"font-bold text-[#166def]\">Địa chỉ</b> ➔ nhấn biểu tượng cây bút.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170240/CCH_060726-32.png"
+                                    },
+                                    {
+                                                "text": "Điền chi nhánh, Tỉnh/Thành phố, Địa chỉ chi tiết và Phạm vi bán kính (m) cho phép chấm công.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170234/CCH_060726-33.png"
+                                    },
+                                    {
+                                                "text": "Xác nhận vị trí GPS chấm công cho chi nhánh khách sạn ➔ Nhấn <b class=\"font-bold text-[#166def]\">Lưu</b> để hoàn tất.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170226/CCH_060726-34.png"
+                                    }
+                        ],
+                        "flashcard": {
+                                    "situation": "Khách sạn hỏi: Nếu nhân viên ở nhà chụp lại ảnh mã QR rồi quét thì có chấm công ăn gian được không em?",
+                                    "advice": "Dạ không thể gian lận được đâu anh/chị! Vì KiotViet có tính năng cài đặt định vị GPS chi nhánh. Dù có mã QR nhưng nếu vị trí điện thoại của nhân viên nằm ngoài bán kính cho phép của khách sạn thì hệ thống sẽ từ chối chấm công ngay lập tức ạ!"
+                        },
+                        "quiz": {
+                                    "question": "Tính năng chấm công qua Zalo mini app yêu cầu nhân viên phải ở trong phạm vi bán kính GPS được thiết lập của chi nhánh khách sạn.",
+                                    "answer": true,
+                                    "explanation": "Đúng! Hệ thống bắt buộc đối chiếu định vị GPS điện thoại với tọa độ chi nhánh trong bán kính cho phép."
+                        }
+            },
+            {
+                        "category": "feature",
+                        "title": "Kết nối Máy chấm công vân tay",
+                        "situation": "Khách sạn đang sử dụng máy chấm công vân tay vật lý và bạn muốn <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tích hợp đồng bộ dữ liệu tự động</b> vào hệ thống KiotViet để giảm tải công việc đối soát.",
+                        "steps": [
+                                    {
+                                                "text": "Tại màn hình Quản lý, nhấn vào biểu tượng hỏi chấm góc trên bên phải màn hình ➔ chọn <b class=\"font-bold text-[#166def]\">KiotViet chấm công vân tay</b> để tải phần mềm kết nối.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170220/CCH_060726-35.png"
+                                    },
+                                    {
+                                                "text": "Hoặc vào mục Chấm công bằng máy chấm công ➔ Nhấn <b class=\"font-bold text-[#166def]\">Xem hướng dẫn</b> và <b class=\"font-bold text-[#166def]\">Tải về</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170130/CCH_060726-42.png"
+                                    },
+                                    {
+                                                "text": "Chạy file cài đặt <b class=\"font-bold text-[#166def]\">KiotViet_Ketnoi.exe</b> trên máy tính (yêu cầu quyền Admin).",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170125/CCH_060726-43.png"
+                                    },
+                                    {
+                                                "text": "Sau khi cài đặt xong, mở ứng dụng và Đăng nhập bằng tài khoản KiotViet của khách sạn.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170118/CCH_060726-44.png"
+                                    },
+                                    {
+                                                "text": "Giao diện phần mềm kết nối máy chấm công vân tay KiotViet sau khi đăng nhập thành công.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170113/CCH_060726-45.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Kết nối qua cổng USB:</b> Cắm máy chấm công vào máy tính, trên ứng dụng tại danh sách Máy chấm công đang tìm thấy ➔ nhấn <b class=\"font-bold text-[#166def]\">+ Kết nối</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170105/CCH_060726-46.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Kết nối qua mạng LAN (TCP/IP):</b> Đảm bảo máy chấm công và máy tính cùng mạng LAN ➔ Nhấn <b class=\"font-bold text-[#166def]\">Thêm</b> ➔ Nhập Tên máy, Model, IP, Cổng TCP, Mã kết nối ➔ Nhấn <b class=\"font-bold text-[#166def]\">Lưu</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170100/CCH_060726-47.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Quản lý tài khoản chấm công:</b> Tại Danh sách máy chấm công, nhấn vào biểu tượng vân tay của máy cần quản lý.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170055/CCH_060726-48.png"
+                                    },
+                                    {
+                                                "text": "Hoặc chuyển sang tab <b class=\"font-bold text-[#166def]\">Tài khoản chấm công</b> và chọn Máy chấm công tương ứng.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170050/CCH_060726-49.png"
+                                    },
+                                    {
+                                                "text": "Gán nhân viên: Tại cột <b class=\"font-bold text-[#166def]\">Nhân viên</b>, chọn đúng nhân viên KiotViet tương ứng với từng Mã chấm công trên máy ➔ Nhấn <b class=\"font-bold text-[#166def]\">Làm mới dữ liệu</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170040/CCH_060726-50.png"
+                                    },
+                                    {
+                                                "text": "<b class=\"font-bold text-[#166def]\">Đồng bộ dữ liệu chấm công:</b> Dữ liệu tự động đồng bộ về KiotViet; nếu có lỗi không khớp ca/nhân viên, nhấn nút <b class=\"font-bold text-[#166def]\">Đồng bộ</b> (mũi tên xoay tròn) để cập nhật lại.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170030/CCH_060726-51.png"
+                                    }
+                        ],
+                        "flashcard": {
+                                    "situation": "Khách sạn hỏi: Dùng máy chấm công vân tay Ronald Jack hay ZKTeco thì KiotViet có kết nối lấy dữ liệu tự động được không em?",
+                                    "advice": "Dạ hoàn toàn tương thích và đồng bộ tự động anh/chị nhé! KiotViet hỗ trợ kết nối hầu hết các dòng máy chấm công phổ biến như Ronald Jack, ZKTeco... qua mạng LAN hoặc cổng USB để tự động kéo dữ liệu về phần mềm."
+                        },
+                        "quiz": {
+                                    "question": "Sau khi cài đặt ứng dụng KiotViet chấm công vân tay, phần mềm có thể tự động đồng bộ lượt chấm công của nhân viên về hệ thống.",
+                                    "answer": true,
+                                    "explanation": "Đúng! Ứng dụng KiotViet_Ketnoi tự động lấy dữ liệu từ máy chấm công vân tay đẩy về Bảng chấm công trên phần mềm."
+                        }
+            },
+            {
+                        "category": "mobile",
+                        "title": "Xem lịch làm việc trên điện thoại",
+                        "situation": "Quản lý muốn sử dụng điện thoại để <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">kiểm tra lịch làm việc của nhân viên</b> trong ngày mà không cần mở máy tính.",
+                        "steps": [
+                                    {
+                                                "text": "Mở ứng dụng <b class=\"font-bold text-[#166def]\">KiotViet Hotel</b> trên điện thoại ➔ vào menu <b class=\"font-bold text-[#166def]\">Nhiều hơn</b> ➔ <b class=\"font-bold text-[#166def]\">Nhân viên</b>.",
+                                                "img": null
+                                    },
+                                    {
+                                                "text": "Chạm vào mục <b class=\"font-bold text-[#166def]\">Lịch làm việc</b>.",
+                                                "img": null
+                                    },
+                                    {
+                                                "text": "Hệ thống hiển thị danh sách nhân viên và ca làm việc tương ứng. Bạn có thể tìm kiếm thông tin theo Thời gian và Chi nhánh.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170026/CCH_060726-52.png"
+                                    },
+                                    {
+                                                "text": "Để xem chi tiết ca làm việc của một nhân viên cụ thể, trên màn hình Lịch làm việc ➔ bạn nhấn vào tên nhân viên đó.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/06170021/CCH_060726-53.png"
+                                    }
+                        ],
+                        "flashcard": {
+                                    "situation": "Chủ khách sạn hỏi: Đang ở bên ngoài có dùng app điện thoại KiotViet Hotel để kiểm tra ai trực ca đêm nay được không em?",
+                                    "advice": "Dạ hoàn toàn được anh/chị nhé! Trên app KiotViet Hotel, anh/chị chỉ cần vào mục Nhân viên ➔ Lịch làm việc là tra cứu được ngay danh sách nhân sự trực từng ca trong ngày rất tiện lợi ạ!"
+                        },
+                        "quiz": {
+                                    "question": "Quản lý có thể tra cứu lịch làm việc của nhân viên theo từng ca và chi nhánh trực tiếp trên ứng dụng KiotViet Hotel di động.",
+                                    "answer": true,
+                                    "explanation": "Đúng! Ứng dụng di động KiotViet Hotel hỗ trợ tra cứu lịch làm việc của nhân viên theo ngày, ca và chi nhánh."
+                        }
+            },
+            {
+                        "category": "feature",
+                        "title": "Xem bảng chấm công theo khung giờ làm việc",
+                        "situation": "Khách sạn chuyển sang chế độ chấm công <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">Theo khung giờ làm việc</b> và bạn cần kiểm tra, đối soát dữ liệu chấm công hàng ngày của nhân viên.",
+                        "steps": [
+                                    {
+                                                "text": "Trên màn hình Quản lý, vào menu <b class=\"font-bold text-[#166def]\">Nhân viên</b> ➔ <b class=\"font-bold text-[#166def]\">Bảng chấm công</b> ➔ Chọn chế độ xem <b class=\"font-bold text-[#166def]\">Theo khung giờ làm việc</b>.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/08152651/CCH_081126-13.png"
+                                    },
+                                    {
+                                                "text": "Với tháng có cả dữ liệu cũ (theo ca) và dữ liệu mới (theo khung giờ), bạn có thể dễ dàng chuyển đổi linh hoạt giữa 2 chế độ xem.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/08152644/CCH_081126-14.png"
+                                    },
+                                    {
+                                                "text": "Chế độ xem theo nhân viên hiển thị tổng hợp dữ liệu công của cả 2 chế độ làm việc trong tháng.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/08152637/CCH_081126-15.png"
+                                    },
+                                    {
+                                                "text": "Nhấn vào ngày làm việc để xem chi tiết: Hệ thống ghi nhận lần chấm đầu tiên trong ngày là giờ vào, các lần sau là giờ ra.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/08152630/CCH_081126-16.png"
+                                    },
+                                    {
+                                                "text": "Với lượt chấm công qua Zalo Mini App ➔ hệ thống hiển thị thêm thông tin chi nhánh chấm công thực tế. Nhấn Vào/Ra để bổ sung thủ công nếu cần.",
+                                                "img": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/08152623/CCH_081126-17.png"
+                                    }
+                        ],
+                        "flashcard": {
+                                    "situation": "Khách sạn chuyển sang chấm công theo khung giờ thì dữ liệu chấm công theo ca các tháng trước có bị mất không em?",
+                                    "advice": "Dạ dữ liệu cũ vẫn được bảo lưu an toàn 100% anh/chị nhé! Anh/chị có thể dễ dàng chuyển đổi giữa 2 chế độ xem trên Bảng chấm công để kiểm tra, đối soát lịch sử bất kỳ lúc nào ạ!"
+                        },
+                        "quiz": {
+                                    "question": "Ở chế độ chấm công theo khung giờ làm việc, lần chấm công đầu tiên trong ngày được ghi nhận là giờ Vào và các lần sau được ghi nhận là giờ Ra.",
+                                    "answer": true,
+                                    "explanation": "Đúng! Hệ thống tự động ghi nhận lần chấm công đầu tiên là giờ vào ca và các lần tiếp theo là giờ ra."
+                        }
+            }
+];
+
+        let currentPage = (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '') ? 'intro-video' : 'intro-infographic';
+        let currentZoom = 100;
+        let isAdvancedUnlocked = false;
+        let isSidebarCollapsed = false;
+        let viewedPages = new Set();
+        let flippedCards = new Set();
+        let userAnswers = {};
+
+        const STORAGE_KEY = 'kv_elearning_v21_' + (window.location.pathname || 'hotel_quan_ly_cham_cong').replace(/[^a-zA-Z0-9_-]/g, '_');
+
+        function loadProgressState() {
+            try {
+                const raw = sessionStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (Array.isArray(data.viewed)) data.viewed.forEach(p => viewedPages.add(p));
+                if (Array.isArray(data.flipped)) data.flipped.forEach(k => flippedCards.add(k));
+                if (data.answers && typeof data.answers === 'object') userAnswers = data.answers;
+            } catch (e) {}
+        }
+
+        function saveProgressState() {
+            try {
+                const data = {
+                    viewed: Array.from(viewedPages),
+                    flipped: Array.from(flippedCards),
+                    answers: userAnswers
+                };
+                sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (e) {}
+        }
+
+        function isPageCompleted(pageId) {
+            if (!pageId) return false;
+            if (pageId.startsWith('intro-')) {
+                return viewedPages.has(pageId);
+            }
+            if (pageId.startsWith('basic-') || pageId.startsWith('advanced-')) {
+                const parts = pageId.split('-');
+                const scope = parts[0];
+                const idx = parts[1];
+                const ans = userAnswers[`${scope}_${idx}`];
+                const isQuizCorrect = Boolean(ans && ans.isCorrect === true);
+                const isCardFlipped = flippedCards.has(pageId);
+                return isCardFlipped && isQuizCorrect;
+            }
+            return false;
+        }
+
+        function getBasicCompletionStats() {
+            const total = (typeof BASIC_LESSONS !== 'undefined') ? BASIC_LESSONS.length : 0;
+            let completed = 0;
+            let firstIncompleteId = null;
+            let firstIncompleteTitle = '';
+            for (let i = 0; i < total; i++) {
+                const pid = `basic-${i}`;
+                if (isPageCompleted(pid)) {
+                    completed++;
+                } else if (!firstIncompleteId) {
+                    firstIncompleteId = pid;
+                    firstIncompleteTitle = BASIC_LESSONS[i].title;
+                }
+            }
+            return { completed, total, isAllCompleted: (total > 0 && completed === total), firstIncompleteId, firstIncompleteTitle };
+        }
+
+        function isMobile() {
+            return window.innerWidth < 768;
+        }
+
+        function getLinearNavigationList() {
+            let list = [];
+
+            if (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '') {
+                list.push({ id: 'intro-video', title: 'Video hướng dẫn' });
+            }
+
+            list.push({ id: 'intro-infographic', title: 'Infographic' });
+            list.push({ id: 'intro-overview', title: 'Lợi ích nổi bật' });
+            list.push({ id: 'intro-glossary', title: 'Thuật ngữ nền tảng' });
+
+            if (typeof BASIC_LESSONS !== 'undefined') {
+                BASIC_LESSONS.forEach((l, idx) => {
+                    list.push({ id: `basic-${idx}`, title: l.title, scope: 'basic', index: idx });
+                });
+            }
+
+            if (typeof isAdvancedUnlocked !== 'undefined' && isAdvancedUnlocked && typeof ADVANCED_LESSONS !== 'undefined') {
+                ADVANCED_LESSONS.forEach((l, idx) => {
+                    list.push({ id: `advanced-${idx}`, title: l.title, scope: 'advanced', index: idx });
+                });
+            }
+            return list;
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            loadProgressState();
+            applyStateFromHash(true);
+            window.addEventListener('hashchange', function() {
+                applyStateFromHash(false);
+            });
+            window.addEventListener('keydown', function(e) {
+                if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+                const lb = document.getElementById('image-lightbox-modal');
+                if (e.key === 'Escape') {
+                    if (lb && !lb.classList.contains('hidden')) {
+                        closeImageLightbox();
+                        return;
+                    }
+                    closeModal('modal-basic-complete');
+                    closeModal('modal-advanced-complete');
+                    return;
+                }
+                if (lb && !lb.classList.contains('hidden')) return;
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    navStepLinear('next');
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    navStepLinear('prev');
+                }
+            });
+        });
+
+        function openImageLightbox(src, caption) {
+            const modal = document.getElementById('image-lightbox-modal');
+            const img = document.getElementById('lightbox-img-target');
+            const cap = document.getElementById('lightbox-img-caption');
+            if (!modal || !img) return;
+            img.src = src;
+            if (cap) {
+                cap.textContent = caption || 'Hình ảnh minh họa giao diện KiotViet';
+                cap.classList.toggle('hidden', !caption);
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeImageLightbox() {
+            const modal = document.getElementById('image-lightbox-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function syncStateToHash() {
+            const parts = [];
+            parts.push(currentZoom);
+            parts.push(isAdvancedUnlocked ? 'nc' : 'cb');
+            const newHash = '#' + parts.join('&');
+            if (window.location.hash !== newHash) {
+                try {
+                    if (window.location.protocol === 'file:') {
+                        window.location.hash = newHash;
+                    } else {
+                        history.replaceState(null, '', newHash);
+                    }
+                } catch(e) {
+                    try { window.location.hash = newHash; } catch(err) {}
+                }
+            }
+        }
+
+        function applyStateFromHash(isInitial = false) {
+            const rawHash = (window.location.hash || '').replace(/^#/, '').toLowerCase().trim();
+
+            let targetZoom = 100;
+            const zoomMatch = rawHash.match(/\b(70|80|90|100|120|150)\b/) || rawHash.match(/(?:zoom[=:]?|z)(\d{2,3})/);
+            if (zoomMatch) {
+                const zVal = parseInt(zoomMatch[1], 10);
+                if ([70, 80, 90, 100, 120, 150].includes(zVal)) {
+                    targetZoom = zVal;
+                }
+            }
+            setAppZoom(targetZoom, false);
+
+            let targetAdv = false;
+            if (/\b(nc|adv|advanced|nangcao|full|all)\b/.test(rawHash) || /adv(?:anced)?=(?:1|true)/.test(rawHash)) {
+                targetAdv = true;
+            }
+            handleAdvancedToggle(targetAdv, false);
+
+            const pageMatch = rawHash.match(/(intro-(?:video|infographic|overview|glossary)|basic-\d+|advanced-\d+)/);
+            if (pageMatch) {
+                navGoToPage(pageMatch[1]);
+            } else if (isInitial) {
+                const defaultPage = (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '') ? 'intro-video' : 'intro-infographic';
+                navGoToPage(defaultPage);
+            }
+        }
+
+        function stepZoom(delta) {
+            const levels = [70, 80, 90, 100, 120, 150];
+            let idx = levels.indexOf(currentZoom);
+            if (idx === -1) idx = levels.indexOf(100);
+            const nextIdx = Math.max(0, Math.min(levels.length - 1, idx + delta));
+            setAppZoom(levels[nextIdx]);
+        }
+
+        function showAdvTooltip(targetEl) {
+            const tip = document.getElementById('adv-cluster-tooltip');
+            if (!tip) return;
+            const sidebar = document.getElementById('app-sidebar');
+            const targetRect = targetEl.getBoundingClientRect();
+            const sidebarRect = sidebar ? sidebar.getBoundingClientRect() : targetRect;
+            
+            tip.classList.remove('hidden');
+
+            if (window.innerWidth < 640) {
+                tip.style.left = '16px';
+                tip.style.right = '16px';
+                tip.style.width = 'auto';
+                tip.style.top = (targetRect.bottom + 8) + 'px';
+            } else {
+                tip.style.width = '18rem';
+                tip.style.right = 'auto';
+                const leftPos = Math.max(sidebarRect.right, targetRect.right) + 12;
+                tip.style.left = leftPos + 'px';
+                const tipHeight = tip.offsetHeight || 80;
+                let topPos = targetRect.top + (targetRect.height / 2) - (tipHeight / 2);
+                if (topPos + tipHeight > window.innerHeight - 20) {
+                    topPos = window.innerHeight - tipHeight - 20;
+                }
+                tip.style.top = Math.max(10, topPos) + 'px';
+            }
+        }
+
+        function hideAdvTooltip() {
+            const tip = document.getElementById('adv-cluster-tooltip');
+            if (tip) tip.classList.add('hidden');
+        }
+
+        function setAppZoom(val, syncHash = true) {
+            currentZoom = val;
+            const fontMap = {
+                70: '11.5px',
+                80: '13px',
+                90: '14.5px',
+                100: '16px',
+                120: '19.2px',
+                150: '24px'
+            };
+            document.documentElement.style.fontSize = fontMap[val] || '16px';
+
+            const zoomOutBtn = document.getElementById('nav-zoom-out-btn');
+            const zoomInBtn = document.getElementById('nav-zoom-in-btn');
+            if (zoomOutBtn) {
+                zoomOutBtn.disabled = (val <= 70);
+            }
+            if (zoomInBtn) {
+                zoomInBtn.disabled = (val >= 150);
+            }
+
+            if (syncHash) syncStateToHash();
+        }
+
+        function handleAdvancedToggle(checked, syncHash = true) {
+            isAdvancedUnlocked = checked;
+            const contentEl = document.getElementById('sidebar-advanced-content');
+            const sidebarToggle = document.getElementById('sidebar-advanced-toggle');
+            if (sidebarToggle) sidebarToggle.checked = checked;
+
+            if (checked) {
+                if (contentEl) contentEl.classList.remove('hidden');
+            } else {
+                if (contentEl) contentEl.classList.add('hidden');
+                if (currentPage && currentPage.startsWith('advanced-')) {
+                    navGoToPage('basic-0');
+                }
+            }
+            renderSidebar();
+            renderCurrentPageView();
+            updateSideNavButtons();
+            if (syncHash) syncStateToHash();
+        }
+
+        function toggleSidebarCollapse() {
+            const sidebar = document.getElementById('app-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const icon = document.getElementById('sidebar-toggle-icon');
+
+            if (isMobile()) {
+                const isOpen = !sidebar.classList.contains('-translate-x-full');
+                if (isOpen) {
+                    sidebar.classList.add('-translate-x-full');
+                    backdrop.classList.add('hidden');
+                    icon.className = 'fa-solid fa-bars-staggered text-xs';
+                } else {
+                    sidebar.classList.remove('-translate-x-full');
+                    backdrop.classList.remove('hidden');
+                    icon.className = 'fa-solid fa-xmark text-xs';
+                }
+            } else {
+                isSidebarCollapsed = !isSidebarCollapsed;
+                if (isSidebarCollapsed) {
+                    sidebar.style.width = '0px';
+                    sidebar.style.minWidth = '0px';
+                    sidebar.style.transform = 'translateX(-100%)';
+                    sidebar.style.opacity = '0';
+                    icon.className = 'fa-solid fa-arrow-right-to-bracket text-xs';
+                } else {
+                    sidebar.style.width = '';
+                    sidebar.style.minWidth = '';
+                    sidebar.style.transform = 'translateX(0)';
+                    sidebar.style.opacity = '1';
+                    icon.className = 'fa-solid fa-bars-staggered text-xs';
+                }
+            }
+        }
+
+        function toggleAdvChildGroup(sub) {
+            const p = document.getElementById(`panel-adv-${sub}`);
+            const icon = document.getElementById(`icon-adv-${sub}`);
+            if (!p) return;
+            p.classList.toggle('hidden');
+            if (icon) {
+                icon.style.transform = p.classList.contains('hidden') ? 'rotate(-90deg)' : 'rotate(0deg)';
+            }
+        }
+
+        function renderSidebar() {
+            const basicStats = getBasicCompletionStats();
+            const basicBadge = document.getElementById('basic-progress-badge');
+            const basicBar = document.getElementById('basic-progress-bar');
+            if (basicBadge) {
+                basicBadge.textContent = `${basicStats.completed}/${basicStats.total}`;
+                basicBadge.className = basicStats.isAllCompleted
+                    ? 'text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0 transition-colors'
+                    : 'text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-100/90 text-[#166def] shrink-0 transition-colors';
+            }
+            if (basicBar) {
+                const pct = basicStats.total > 0 ? Math.round((basicStats.completed / basicStats.total) * 100) : 0;
+                basicBar.style.width = `${pct}%`;
+                basicBar.className = basicStats.isAllCompleted
+                    ? 'h-full bg-emerald-500 transition-all duration-300 rounded-full'
+                    : 'h-full bg-[#166def] transition-all duration-300 rounded-full';
+            }
+
+            const basicContainer = document.getElementById('accordion-panel-basic');
+            if (basicContainer && typeof BASIC_LESSONS !== 'undefined') {
+                basicContainer.innerHTML = BASIC_LESSONS.map((lesson, idx) => {
+                    const pid = `basic-${idx}`;
+                    const isCompleted = isPageCompleted(pid);
+                    const isViewed = viewedPages.has(pid);
+                    const isActive = (currentPage === pid);
+                    let statusIcon = '';
+                    if (isCompleted) {
+                        statusIcon = `<i class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 mt-0.5" title="Đã hoàn thành (Đã lật thẻ & trả lời đúng Quiz)"></i>`;
+                    } else if (isViewed) {
+                        statusIcon = `<i class="fa-solid fa-circle-half-stroke progress-icon text-amber-500 text-[11px] shrink-0 mt-0.5" title="Đang học (Cần lật thẻ Flashcard & trả lời đúng Quiz)"></i>`;
+                    }
+                    return `
+                        <button onclick="navGoToPage('basic-${idx}')" class="sidebar-item-btn w-full text-left p-1.5 rounded-lg text-xs flex items-start justify-between gap-1.5 cursor-pointer leading-tight ${isActive ? 'active-lesson-basic text-white' : 'text-slate-700 hover:bg-blue-100/60 font-medium'}">
+                            <div class="flex items-start gap-1.5 flex-1 min-w-0">
+                                <i class="fa-regular fa-lightbulb lesson-icon text-xs shrink-0 mt-0.5 ${isActive ? 'text-white' : 'text-[#166def]'}"></i>
+                                <span class="break-words flex-1">${lesson.title}</span>
+                            </div>
+                            ${statusIcon}
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            if (isAdvancedUnlocked && typeof ADVANCED_LESSONS !== 'undefined') {
+                const fPanel = document.getElementById('panel-adv-features');
+                const mPanel = document.getElementById('panel-adv-mobile');
+                const pPanel = document.getElementById('panel-adv-pos');
+
+                let fHTML = '', mHTML = '', pHTML = '';
+
+                ADVANCED_LESSONS.forEach((lesson, idx) => {
+                    const pid = `advanced-${idx}`;
+                    const isCompleted = isPageCompleted(pid);
+                    const isViewed = viewedPages.has(pid);
+                    const isActive = (currentPage === pid);
+                    let statusIcon = '';
+                    if (isCompleted) {
+                        statusIcon = `<i class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 mt-0.5" title="Đã hoàn thành (Đã lật thẻ & trả lời đúng Quiz)"></i>`;
+                    } else if (isViewed) {
+                        statusIcon = `<i class="fa-solid fa-circle-half-stroke progress-icon text-amber-500 text-[11px] shrink-0 mt-0.5" title="Đang học (Cần lật thẻ Flashcard & trả lời đúng Quiz)"></i>`;
+                    }
+                    const btnHTML = `
+                        <button onclick="navGoToPage('advanced-${idx}')" class="sidebar-item-btn w-full text-left p-1.5 rounded-lg text-xs flex items-start justify-between gap-1.5 cursor-pointer leading-tight ${isActive ? 'active-lesson-advanced text-white' : 'text-slate-700 hover:bg-emerald-100/60 font-medium'}">
+                            <div class="flex items-start gap-1.5 flex-1 min-w-0">
+                                <i class="fa-regular fa-lightbulb lesson-icon text-xs shrink-0 mt-0.5 ${isActive ? 'text-white' : 'text-emerald-600'}"></i>
+                                <span class="break-words flex-1">${lesson.title}</span>
+                            </div>
+                            ${statusIcon}
+                        </button>
+                    `;
+                    if (lesson.category === 'feature') fHTML += btnHTML;
+                    else if (lesson.category === 'mobile') mHTML += btnHTML;
+                    else if (lesson.category === 'pos') pHTML += btnHTML;
+                });
+
+                if (fPanel) fPanel.innerHTML = fHTML;
+                if (mPanel) mPanel.innerHTML = mHTML;
+                if (pPanel) pPanel.innerHTML = pHTML;
+            }
+
+            const hasVid = (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '');
+            const videoBtn = document.getElementById('subbtn-intro-video');
+            if (videoBtn) {
+                videoBtn.classList.toggle('hidden', !hasVid);
+            }
+
+            const introIds = hasVid
+                ? ['intro-video', 'intro-infographic', 'intro-overview', 'intro-glossary']
+                : ['intro-infographic', 'intro-overview', 'intro-glossary'];
+            let introDone = 0;
+
+            ['intro-video', 'intro-infographic', 'intro-overview', 'intro-glossary'].forEach(id => {
+                const el = document.getElementById(`subbtn-${id}`);
+                const checkEl = document.getElementById(`check-${id}`);
+                const seen = viewedPages.has(id);
+                if (seen && introIds.includes(id)) introDone++;
+                if (el) {
+                    el.classList.toggle('active-sub', currentPage === id);
+                }
+                if (checkEl) {
+                    checkEl.classList.toggle('hidden', !seen);
+                }
+            });
+
+            const introBadge = document.getElementById('intro-progress-badge');
+            if (introBadge) {
+                introBadge.textContent = `${introDone}/${introIds.length}`;
+                introBadge.className = (introDone === introIds.length)
+                    ? 'text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0 transition-colors'
+                    : 'text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-100/90 text-[#166def] shrink-0 transition-colors';
+            }
+        }
+
+        function updateSideNavButtons() {
+            const list = getLinearNavigationList();
+            const curIdx = list.findIndex(item => item.id === currentPage);
+            const prevBtn = document.getElementById('nav-btn-prev');
+            const nextBtn = document.getElementById('nav-btn-next');
+            if (!prevBtn || !nextBtn) return;
+
+            if (curIdx <= 0) {
+                prevBtn.disabled = true;
+                prevBtn.classList.add('opacity-0', 'pointer-events-none');
+            } else {
+                prevBtn.disabled = false;
+                prevBtn.classList.remove('opacity-0', 'pointer-events-none');
+            }
+        }
+
+        function navGoToPage(pageId) {
+            if (pageId === 'intro-video' && (!LESSON_VIDEO_ID || LESSON_VIDEO_ID.trim() === '')) {
+                pageId = 'intro-infographic';
+            }
+            currentPage = pageId;
+            viewedPages.add(pageId);
+            saveProgressState();
+            renderSidebar();
+            renderCurrentPageView();
+            updateSideNavButtons();
+            
+            if (isMobile()) {
+                const sidebar = document.getElementById('app-sidebar');
+                const backdrop = document.getElementById('sidebar-backdrop');
+                const icon = document.getElementById('sidebar-toggle-icon');
+                if (sidebar && backdrop && !sidebar.classList.contains('-translate-x-full')) {
+                    sidebar.classList.add('-translate-x-full');
+                    backdrop.classList.add('hidden');
+                    icon.className = 'fa-solid fa-bars-staggered text-xs';
+                }
+            }
+
+            const container = document.getElementById('dynamic-content-view');
+            if (container) container.scrollTop = 0;
+        }
+
+        function navStepLinear(direction) {
+            const list = getLinearNavigationList();
+            const curIdx = list.findIndex(item => item.id === currentPage);
+            if (curIdx === -1) return;
+
+            if (direction === 'next') {
+                if (curIdx === list.length - 1) {
+                    if (!isAdvancedUnlocked) {
+                        const m = document.getElementById('modal-basic-complete');
+                        if (m) m.classList.remove('hidden');
+                    } else {
+                        const m = document.getElementById('modal-advanced-complete');
+                        if (m) m.classList.remove('hidden');
+                    }
+                    return;
+                }
+                const nextItem = list[curIdx + 1];
+                navGoToPage(nextItem.id);
+            } else if (direction === 'prev') {
+                if (curIdx > 0) {
+                    const prevItem = list[curIdx - 1];
+                    navGoToPage(prevItem.id);
+                }
+            }
+        }
+
+        function restartFromBeginning() {
+            closeModal('modal-basic-complete');
+            closeModal('modal-advanced-complete');
+            const defaultPage = (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '') ? 'intro-video' : 'intro-infographic';
+            navGoToPage(defaultPage);
+        }
+
+        function getLessonHeaderStatusHTML(pageId) {
+            if (isPageCompleted(pageId)) {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 shadow-2xs"><i class="fa-solid fa-circle-check text-emerald-600"></i> Đã hoàn thành</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200"><i class="fa-solid fa-circle-half-stroke text-amber-500"></i> Cần lật thẻ & làm đúng Quiz</span>`;
+        }
+
+        function getFlashcardStatusPillHTML(pageId) {
+            if (flippedCards.has(pageId)) {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-circle-check text-emerald-600"></i> Bước 1: Đã xem gợi ý tư vấn</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200"><i class="fa-regular fa-hand-pointer"></i> Bước 1: Bấm vào thẻ để lật xem gợi ý</span>`;
+        }
+
+        function getQuizStatusPillHTML(scope, index) {
+            const ans = userAnswers[`${scope}_${index}`];
+            if (ans && ans.isCorrect) {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-circle-check text-emerald-600"></i> Bước 2: Đã trả lời chính xác</span>`;
+            }
+            if (ans && !ans.isCorrect) {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200"><i class="fa-solid fa-circle-exclamation text-rose-600"></i> Bước 2: Hãy chọn lại đáp án đúng</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-[#166def] border border-blue-200"><i class="fa-regular fa-circle-question"></i> Bước 2: Trả lời câu hỏi Đúng / Sai</span>`;
+        }
+
+        function getBasicCompletionBannerHTML() {
+            const stats = getBasicCompletionStats();
+            if (stats.isAllCompleted) {
+                return `
+                    <div onclick="document.getElementById('modal-basic-complete').classList.remove('hidden')" 
+                         class="w-full p-3.5 sm:p-5 rounded-2xl bg-gradient-to-r from-[#166def] via-teal-600 to-[#16a34a] text-white cursor-pointer shadow-md transition-all hover:scale-[1.008] active:scale-[0.99] flex items-center justify-between gap-2.5 sm:gap-3.5">
+                        <div class="flex items-center gap-2.5 sm:gap-3.5">
+                            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-lg sm:text-xl shrink-0 shadow-xs">
+                                <i class="fa-solid fa-trophy text-amber-300"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs sm:text-base font-black uppercase tracking-tight text-white">Chúc mừng hoàn thành ${stats.completed}/${stats.total} bài cơ bản!</h4>
+                                <p class="text-[11px] sm:text-xs text-white/90 font-medium mt-0.5">Bạn đã lật thẻ và trả lời đúng toàn bộ câu hỏi kiến thức cơ bản. Chạm vào đây để xem tổng kết.</p>
+                            </div>
+                        </div>
+                        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-chevron-right text-xs"></i>
+                        </div>
+                    </div>
+                `;
+            }
+            return `
+                <div class="w-full p-3.5 sm:p-5 rounded-2xl bg-gradient-to-r from-slate-800 via-blue-950 to-slate-900 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-blue-400/30">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-lg sm:text-xl shrink-0">
+                            <i class="fa-solid fa-list-check text-amber-300"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xs sm:text-sm font-black uppercase tracking-tight text-white">Tiến độ Kiến thức cơ bản: ${stats.completed}/${stats.total} bài hoàn thành</h4>
+                            <p class="text-[11px] sm:text-xs text-slate-300 font-medium mt-0.5">Còn bài chưa lật thẻ Flashcard hoặc chưa trả lời đúng Quiz. Hãy hoàn thành đủ để đạt 100% tick xanh!</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        ${stats.firstIncompleteId ? `
+                            <button onclick="navGoToPage('${stats.firstIncompleteId}')" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer transition-all shadow-xs whitespace-nowrap">
+                                <i class="fa-solid fa-arrow-turn-up mr-1"></i> Đến bài còn thiếu
+                            </button>
+                        ` : ''}
+                        <button onclick="document.getElementById('modal-basic-complete').classList.remove('hidden')" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs cursor-pointer transition-all whitespace-nowrap">
+                            Tổng kết
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateLiveLessonCompletionUI(scope, index) {
+            const pageId = `${scope}-${index}`;
+            const headerStatusEl = document.getElementById(`lesson-header-status-${scope}-${index}`);
+            if (headerStatusEl) headerStatusEl.innerHTML = getLessonHeaderStatusHTML(pageId);
+
+            const fcStatusEl = document.getElementById(`flashcard-status-${scope}-${index}`);
+            if (fcStatusEl) fcStatusEl.innerHTML = getFlashcardStatusPillHTML(pageId);
+
+            const quizStatusEl = document.getElementById(`quiz-status-${scope}-${index}`);
+            if (quizStatusEl) quizStatusEl.innerHTML = getQuizStatusPillHTML(scope, index);
+
+            const bannerWrapEl = document.getElementById('basic-completion-banner-wrap');
+            if (bannerWrapEl) bannerWrapEl.innerHTML = getBasicCompletionBannerHTML();
+
+            renderSidebar();
+        }
+
+        function renderCurrentPageView() {
+            const container = document.getElementById('dynamic-content-view');
+            if (!container) return;
+
+            // TRANG 1: VIDEO HƯỚNG DẪN (ƯU TIÊN ĐẦU TIÊN NẾU CÓ)
+            if (currentPage === 'intro-video') {
+                if (!LESSON_VIDEO_ID || LESSON_VIDEO_ID.trim() === '') {
+                    navGoToPage('intro-infographic');
+                    return;
+                }
+                container.innerHTML = `
+                    <div class="w-full flex-1 flex flex-col items-center justify-center py-2">
+                        <div class="w-full rounded-2xl overflow-hidden shadow-md bg-black border border-slate-200 my-auto" 
+                             style="aspect-ratio: 16/9; max-height: calc(100dvh - 84px); max-width: calc((100dvh - 84px) * 16 / 9);">
+                            <iframe class="w-full h-full" src="https://www.youtube.com/embed/${LESSON_VIDEO_ID}?rel=0&cc_load_policy=0&iv_load_policy=3&playsinline=1&modestbranding=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // TRANG 2: INFOGRAPHIC
+            if (currentPage === 'intro-infographic') {
+                container.innerHTML = `
+                    <div class="w-full flex-1 flex flex-col items-center justify-center py-2">
+                        <div onclick="openImageLightbox('https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/09065446/qu-n-l-nh-n-vi-n-11.jpg', 'Infographic Tổng quan Quản lý Chấm công')" 
+                             class="zoomable-img-wrap w-full rounded-2xl overflow-hidden shadow-xs border border-slate-200 bg-white flex items-center justify-center my-auto" 
+                             style="aspect-ratio: 16/9; max-height: calc(100dvh - 84px); max-width: calc((100dvh - 84px) * 16 / 9);">
+                            <img src="https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/09065446/qu-n-l-nh-n-vi-n-11.jpg" 
+                                 alt="Infographic Quản lý Chấm công" 
+                                 class="w-full h-full object-contain select-none">
+                            <span class="zoom-hint-badge absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[10px] font-bold flex items-center gap-1 shadow-md pointer-events-none">
+                                <i class="fa-solid fa-magnifying-glass-plus"></i> Bấm để phóng to
+                            </span>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // TRANG 3: LỢI ÍCH NỔI BẬT
+            if (currentPage === 'intro-overview') {
+                container.innerHTML = `
+                    <div class="w-full space-y-3.5 pb-6">
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-blue-200 shadow-xs space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider text-white bg-[#166def]">Giới thiệu chung</span>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700"><i class="fa-solid fa-circle-check"></i> Đã xem</span>
+                            </div>
+                            <h2 class="text-base sm:text-lg font-black text-slate-900">Tính năng Quản lý Chấm công</h2>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Tính năng Quản lý Chấm công trên KiotViet giúp cửa hàng theo dõi và quản lý thời gian làm việc của nhân viên một cách chính xác và hiệu quả. Từ việc thiết lập ca làm việc, đặt lịch, ghi nhận giờ vào/ra, đến quản lý phạt vi phạm và tích hợp với máy chấm công, tính năng này là công cụ không thể thiếu để đảm bảo tính công bằng và là cơ sở cho việc tính lương chính xác.
+                            </p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3">
+                            <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-star text-amber-500"></i> Lợi ích nổi bật dành cho Cửa hàng
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100 space-y-1.5">
+                                    <div class="w-7 h-7 rounded-lg bg-[#166def] text-white flex items-center justify-center font-black text-xs">
+                                        <i class="fa-solid fa-calendar-days"></i>
+                                    </div>
+                                    <h4 class="font-bold text-xs text-slate-800">Quản lý lịch linh hoạt</h4>
+                                    <p class="text-[11px] text-slate-600 leading-relaxed">Tạo ca làm việc, đặt lịch cho từng nhân viên/phòng ban, hỗ trợ lặp lại hàng tuần tự động đến 93 ngày.</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100 space-y-1.5">
+                                    <div class="w-7 h-7 rounded-lg bg-[#166def] text-white flex items-center justify-center font-black text-xs">
+                                        <i class="fa-solid fa-qrcode"></i>
+                                    </div>
+                                    <h4 class="font-bold text-xs text-slate-800">Chấm công đa dạng</h4>
+                                    <p class="text-[11px] text-slate-600 leading-relaxed">Hỗ trợ chấm công thủ công, tự động, qua ứng dụng di động quét mã QR Zalo Mini App và tích hợp máy vân tay.</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100 space-y-1.5">
+                                    <div class="w-7 h-7 rounded-lg bg-[#166def] text-white flex items-center justify-center font-black text-xs">
+                                        <i class="fa-solid fa-calculator"></i>
+                                    </div>
+                                    <h4 class="font-bold text-xs text-slate-800">Tự động & Minh bạch</h4>
+                                    <p class="text-[11px] text-slate-600 leading-relaxed">Tự động tính giờ đi muộn, về sớm, làm thêm giờ và phạt vi phạm chính xác liên thông bảng lương.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 shadow-2xs space-y-1">
+                            <h4 class="text-xs font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-exclamation text-amber-600"></i> Lưu ý quan trọng khi vận hành chấm công:
+                            </h4>
+                            <ul class="text-xs text-amber-950 space-y-0.5 list-disc pl-5 font-medium leading-relaxed">
+                                <li>Đảm bảo thiết lập giờ cho phép chấm công linh động trước và sau ca để hệ thống nhận diện đúng ca xoay của nhân viên.</li>
+                                <li>Kiểm tra kỹ việc gán mã chấm công sinh trắc học với đúng tên nhân viên KiotViet khi kết nối máy chấm công vân tay.</li>
+                                <li>Ca làm việc chỉ có thể xóa khi chưa gắn với bất kỳ dữ liệu chấm công nào của nhân viên trên hệ thống.</li>
+                            </ul>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // TRANG 4: THUẬT NGỮ NỀN TẢNG
+            if (currentPage === 'intro-glossary') {
+                container.innerHTML = `
+                    <div class="w-full space-y-3 pb-6">
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-blue-800 shadow-xs space-y-1">
+                            <div class="flex items-center justify-between gap-2 text-blue-800">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-book-bookmark text-base"></i>
+                                    <h2 class="text-sm sm:text-base font-black uppercase">Thuật ngữ nền tảng</h2>
+                                </div>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700"><i class="fa-solid fa-circle-check"></i> Đã xem</span>
+                            </div>
+                            <p class="text-xs text-slate-600">Tra cứu các khái niệm, từ khóa nghiệp vụ và thuật ngữ để hiểu bối cảnh vận dụng tính năng.</p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">1. Ca làm việc</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Khung giờ quy định nhân viên làm việc trong ngày (ví dụ: Ca sáng, Ca chiều, Ca tối) làm căn cứ chuẩn để thực hiện chấm công và tính lương.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">2. Bảng chấm công</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Màn hình quản lý tập trung toàn bộ lượt vào/ra, số giờ công, ngày nghỉ có phép/không phép và lỗi vi phạm của toàn bộ nhân viên.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">3. Ngày công chuẩn</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Số giờ làm việc tiêu chuẩn quy định cho một ngày làm việc trọn vẹn (sau khi trừ thời gian nghỉ giữa giờ nếu có) để tính lương theo công tháng.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">4. Chấm công theo khung giờ làm việc</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Chế độ chấm công tự do trong khung giờ quy định mà không cần tạo ca hay xếp lịch làm việc trước; hệ thống tự tính lần chấm đầu là giờ vào và lần cuối là giờ ra.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">5. Zalo Mini App & Định vị GPS</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Tiện ích tích hợp trên ứng dụng Zalo cho phép nhân viên quét mã QR chấm công bằng điện thoại di động và bắt buộc xác thực tọa độ vị trí cửa hàng qua GPS.</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // CHI TIẾT BÀI HỌC CƠ BẢN HOẶC NÂNG CAO
+            let scope = '';
+            let index = 0;
+            if (currentPage.startsWith('basic-')) {
+                scope = 'basic';
+                index = parseInt(currentPage.split('-')[1]);
+            } else if (currentPage.startsWith('advanced-')) {
+                scope = 'advanced';
+                index = parseInt(currentPage.split('-')[1]);
+            }
+
+            if (scope) {
+                const lessons = (scope === 'basic') ? BASIC_LESSONS : ADVANCED_LESSONS;
+                if (!lessons || !lessons[index]) return;
+                const lesson = lessons[index];
+                const scopeColor = (scope === 'basic') ? '#166def' : '#16a34a';
+                const isLastBasicLesson = (scope === 'basic' && index === BASIC_LESSONS.length - 1);
+                const pageId = `${scope}-${index}`;
+                const savedAns = userAnswers[`${scope}_${index}`];
+
+                const btnTrueClass = (savedAns && savedAns.userChoice === true)
+                    ? (savedAns.isCorrect ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-rose-600 text-white border-rose-600 shadow-sm')
+                    : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300 shadow-2xs';
+
+                const btnFalseClass = (savedAns && savedAns.userChoice === false)
+                    ? (savedAns.isCorrect ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-rose-600 text-white border-rose-600 shadow-sm')
+                    : 'bg-rose-50 hover:bg-rose-100 text-rose-800 border-rose-300 shadow-2xs';
+
+                const feedbackHTML = savedAns ? `
+                    <div id="quiz-feedback-${scope}-${index}" class="w-full mt-3 p-3 rounded-xl ${savedAns.isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'} space-y-1 text-left">
+                        <p class="font-black text-xs flex items-center gap-1.5">
+                            <i class="fa-solid ${savedAns.isCorrect ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'}"></i>
+                            ${savedAns.isCorrect ? 'CHÍNH XÁC!' : 'CHƯA CHÍNH XÁC!'}
+                        </p>
+                        <p class="text-[11px] sm:text-xs leading-relaxed text-slate-700">${lesson.quiz.explanation}</p>
+                    </div>
+                ` : `<div id="quiz-feedback-${scope}-${index}" class="hidden w-full mt-3 text-left"></div>`;
+
+                container.innerHTML = `
+                    <div class="w-full space-y-3.5 pb-20 md:pb-6">
+                        <!-- TIÊU ĐỀ BÀI HỌC -->
+                        <div class="space-y-1.5 border-b border-slate-200 pb-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="px-2.5 py-0.5 text-[10px] font-black text-white rounded-full uppercase tracking-wider" style="background-color: ${scopeColor}">
+                                    ${scope === 'basic' ? 'Kiến thức cơ bản' : 'Kiến thức nâng cao'} - Thao tác ${index + 1}/${lessons.length}
+                                </span>
+                                <div id="lesson-header-status-${scope}-${index}">
+                                    ${getLessonHeaderStatusHTML(pageId)}
+                                </div>
+                            </div>
+                            <h2 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                                <span>${lesson.title}</span>
+                            </h2>
+                        </div>
+
+                        <!-- TÌNH HUỐNG THỰC TẾ -->
+                        <div class="p-3.5 sm:p-4 rounded-xl bg-gradient-to-r from-amber-50 via-orange-50/80 to-amber-50/50 border-2 border-amber-300 shadow-2xs space-y-1.5">
+                            <div class="flex items-center gap-2 text-amber-900">
+                                <div class="w-5 h-5 rounded-md bg-amber-500 text-white flex items-center justify-center text-[11px] shadow-xs shrink-0">
+                                    <i class="fa-solid fa-lightbulb"></i>
+                                </div>
+                                <h3 class="text-xs font-black uppercase tracking-wider text-amber-900">Tình huống thực tế:</h3>
+                            </div>
+                            <p class="text-xs sm:text-sm text-amber-950 leading-relaxed font-medium pl-7">${lesson.situation}</p>
+                        </div>
+
+                        <!-- QUY TRÌNH THỰC HIỆN -->
+                        <div class="space-y-3">
+                            <h3 class="text-xs font-black uppercase tracking-wider text-slate-500">Quy trình thực hiện:</h3>
+                            <div class="space-y-3">
+                                ${lesson.steps.map((step, sIdx) => `
+                                    <div class="space-y-1.5">
+                                        <div class="flex items-start gap-2.5">
+                                            <span class="w-5 h-5 rounded-full text-white text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5 shadow-2xs" style="background-color: ${scopeColor}">${sIdx + 1}</span>
+                                            <div class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">${step.text}</div>
+                                        </div>
+                                        ${step.img ? `
+                                            <div onclick="openImageLightbox('${step.img}', '${lesson.title.replace(/'/g, "\\\'")} - Bước ${sIdx + 1}')"
+                                                 class="zoomable-img-wrap ml-7 rounded-xl overflow-hidden border border-slate-200 shadow-2xs bg-slate-100">
+                                                <img src="${step.img}" alt="UI Step ${sIdx + 1}" class="w-full h-auto object-cover">
+                                                <span class="zoom-hint-badge absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[10px] font-bold flex items-center gap-1 shadow-md pointer-events-none">
+                                                    <i class="fa-solid fa-magnifying-glass-plus"></i> Phóng to ảnh
+                                                </span>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- 1️⃣ GÓC TƯ VẤN BÁN HÀNG -->
+                        <div class="pt-3 border-t border-slate-200 space-y-2">
+                            <div class="flex flex-col sm:flex-row items-center justify-center gap-2 text-center">
+                                <h3 class="text-xs font-black uppercase tracking-wider text-slate-500">Góc tư vấn bán hàng:</h3>
+                                <div id="flashcard-status-${scope}-${index}">
+                                    ${getFlashcardStatusPillHTML(pageId)}
+                                </div>
+                            </div>
+                            
+                            <div class="flashcard-3d-scene mx-auto max-w-lg w-full my-3 cursor-pointer select-none" onclick="toggleFlashcard3D(this)">
+                                <div class="flashcard-3d-card">
+                                    <!-- MẶT TRƯỚC -->
+                                    <div class="flashcard-face bg-amber-50/95 border-2 border-amber-200 p-4 sm:p-6 shadow-xs flex flex-col justify-between gap-3">
+                                        <div class="flex items-center justify-between text-amber-950 border-b border-amber-200/80 pb-2">
+                                            <span class="text-xs font-black uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+                                                <i class="fa-solid fa-comments text-amber-600 text-sm"></i> Tình huống
+                                            </span>
+                                            <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full flex items-center gap-1 uppercase shadow-2xs whitespace-nowrap shrink-0">
+                                                Xem gợi ý <i class="fa-solid fa-rotate text-[9px]"></i>
+                                            </span>
+                                        </div>
+                                        
+                                        <div class="flex-1 flex items-center justify-center p-2">
+                                            <p class="text-xs sm:text-sm text-slate-800 font-bold leading-relaxed text-center italic">"${lesson.flashcard.situation}"</p>
+                                        </div>
+
+                                        <div class="text-[10px] text-amber-700/80 text-center font-medium italic pt-1 border-t border-amber-200/50 whitespace-nowrap truncate">
+                                            <i class="fa-solid fa-hand-pointer text-[9px] mr-1"></i> Bấm vào thẻ để lật xem gợi ý tư vấn
+                                        </div>
+                                    </div>
+
+                                    <!-- MẶT SAU -->
+                                    <div class="flashcard-face flashcard-face-back bg-teal-50/95 border-2 border-teal-200 p-4 sm:p-6 shadow-xs flex flex-col justify-between gap-3">
+                                        <div class="flex items-center justify-between text-teal-950 border-b border-teal-200/80 pb-2">
+                                            <span class="text-xs font-black uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+                                                <i class="fa-solid fa-lightbulb text-teal-600 text-sm"></i> Gợi ý tư vấn
+                                            </span>
+                                            <span class="text-[10px] font-bold bg-teal-100 text-teal-800 px-2.5 py-0.5 rounded-full flex items-center gap-1 uppercase shadow-2xs whitespace-nowrap shrink-0">
+                                                Lật lại <i class="fa-solid fa-rotate text-[9px]"></i>
+                                            </span>
+                                        </div>
+
+                                        <div class="flex-1 flex items-center justify-center p-2">
+                                            <p class="text-[11px] sm:text-sm text-slate-800 font-semibold leading-relaxed text-left">${lesson.flashcard.advice}</p>
+                                        </div>
+
+                                        <div class="text-[10px] text-teal-700/80 text-center font-medium italic pt-1 border-t border-teal-200/50 whitespace-nowrap truncate">
+                                            <i class="fa-solid fa-hand-pointer text-[9px] mr-1"></i> Bấm vào thẻ để quay lại tình huống
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2️⃣ KIỂM TRA NHANH KIẾN THỨC -->
+                        <div class="pt-3 border-t border-slate-200 space-y-2">
+                            <div class="flex flex-col sm:flex-row items-center justify-center gap-2 text-center">
+                                <h3 class="text-xs font-black uppercase tracking-wider text-slate-500">Kiểm tra nhanh kiến thức:</h3>
+                                <div id="quiz-status-${scope}-${index}">
+                                    ${getQuizStatusPillHTML(scope, index)}
+                                </div>
+                            </div>
+
+                            <div class="mx-auto max-w-lg w-full min-h-[210px] h-auto my-3 p-4 sm:p-6 rounded-2xl bg-white border-2 border-slate-200 shadow-xs flex flex-col justify-between gap-3 select-none">
+                                <div class="flex items-center justify-between text-slate-800 border-b border-slate-100 pb-2">
+                                    <span class="text-xs font-black uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap" style="color: ${scopeColor}">
+                                        <i class="fa-solid fa-circle-question text-sm"></i> Câu hỏi
+                                    </span>
+                                    <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full uppercase whitespace-nowrap shrink-0">
+                                        Đúng / Sai
+                                    </span>
+                                </div>
+
+                                <div class="flex-1 flex flex-col justify-center items-center py-2 text-center">
+                                    <p class="text-xs sm:text-sm text-slate-800 font-bold leading-relaxed">${lesson.quiz.question}</p>
+                                    ${feedbackHTML}
+                                </div>
+
+                                <div class="flex items-center gap-2.5 sm:gap-3 pt-2 border-t border-slate-100">
+                                    <button id="btn-quiz-${scope}-${index}-true" onclick="checkQuiz('${scope}', ${index}, true)" class="flex-1 py-2 sm:py-2.5 px-2 rounded-xl font-black text-xs border-2 transition-all cursor-pointer ${btnTrueClass}">
+                                        ✓ ĐÚNG
+                                    </button>
+                                    <button id="btn-quiz-${scope}-${index}-false" onclick="checkQuiz('${scope}', ${index}, false)" class="flex-1 py-2 sm:py-2.5 px-2 rounded-xl font-black text-xs border-2 transition-all cursor-pointer ${btnFalseClass}">
+                                        ✕ SAI
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3️⃣ BANNER FULL-WIDTH CHÚC MỪNG HOÀN THÀNH (CHỈ Ở CUỐI BÀI CƠ BẢN CUỐI CÙNG) -->
+                        ${isLastBasicLesson ? `
+                            <div id="basic-completion-banner-wrap" class="pt-5 sm:pt-6">
+                                ${getBasicCompletionBannerHTML()}
+                            </div>
+                        ` : ''}
+
+                    </div>
+                `;
+            }
+        }
+
+        function toggleFlashcard3D(sceneEl) {
+            const cardEl = sceneEl ? sceneEl.querySelector('.flashcard-3d-card') : null;
+            if (cardEl) cardEl.classList.toggle('is-flipped');
+
+            if (currentPage && (currentPage.startsWith('basic-') || currentPage.startsWith('advanced-'))) {
+                flippedCards.add(currentPage);
+                saveProgressState();
+                const parts = currentPage.split('-');
+                updateLiveLessonCompletionUI(parts[0], parseInt(parts[1], 10));
+            }
+        }
+
+        function checkQuiz(scope, index, choice) {
+            const lessons = scope === 'basic' ? BASIC_LESSONS : ADVANCED_LESSONS;
+            if (!lessons || !lessons[index]) return;
+            const lesson = lessons[index];
+            const isCorrect = (choice === lesson.quiz.answer);
+            userAnswers[`${scope}_${index}`] = { userChoice: choice, isCorrect: isCorrect };
+            saveProgressState();
+
+            const btnTrue = document.getElementById(`btn-quiz-${scope}-${index}-true`);
+            const btnFalse = document.getElementById(`btn-quiz-${scope}-${index}-false`);
+            if (btnTrue && btnFalse) {
+                const baseBtn = 'flex-1 py-2 sm:py-2.5 px-2 rounded-xl font-black text-xs border-2 transition-all cursor-pointer ';
+                if (choice === true) {
+                    btnTrue.className = baseBtn + (isCorrect ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-rose-600 text-white border-rose-600 shadow-sm');
+                    btnFalse.className = baseBtn + 'bg-rose-50 hover:bg-rose-100 text-rose-800 border-rose-300 shadow-2xs';
+                } else {
+                    btnFalse.className = baseBtn + (isCorrect ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-rose-600 text-white border-rose-600 shadow-sm');
+                    btnTrue.className = baseBtn + 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300 shadow-2xs';
+                }
+            }
+
+            const feedbackEl = document.getElementById(`quiz-feedback-${scope}-${index}`);
+            if (feedbackEl) {
+                feedbackEl.className = `w-full mt-3 p-3 rounded-xl ${isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'} space-y-1 block text-left`;
+                feedbackEl.innerHTML = `
+                    <p class="font-black text-xs flex items-center gap-1.5">
+                        <i class="fa-solid ${isCorrect ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'}"></i>
+                        ${isCorrect ? 'CHÍNH XÁC!' : 'CHƯA CHÍNH XÁC!'}
+                    </p>
+                    <p class="text-[11px] sm:text-xs leading-relaxed text-slate-700">${lesson.quiz.explanation}</p>
+                `;
+            }
+
+            updateLiveLessonCompletionUI(scope, index);
+        }
+
+        function closeModal(id) { 
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden'); 
+        }
+
+        // BẢO TOÀN HỢP ĐỒNG TRACKING FLEET AGENT (AHASLIDES API CONTRACT)
+        window.navGoToPage = navGoToPage;
+        window.toggleFlashcard3D = toggleFlashcard3D;
+        window.checkQuiz = checkQuiz;
+        window.navStepLinear = navStepLinear;
+        window.getBasicCompletionStats = getBasicCompletionStats;
+    </script>
+</body>
+</html>
