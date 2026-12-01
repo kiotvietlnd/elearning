@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full w-full overflow-hidden" style="font-size: 13px;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>KiotViet E-Learning - Trả hàng nhập</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { 
+                extend: {
+                    colors: {
+                        kvPrimary: '#166def',
+                        kvBlue: '#166def',
+                        kvNavy: '#1e3a8a',
+                        kvGreen: '#16a34a',
+                        kvOrange: '#f97316'
+                    }
+                } 
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* TỐI ƯU VIEWPORT ĐỘNG TƯƠNG THÍCH MỌI MÔI TRƯỜNG VÀ IFRAME LMS */
+        html, body { 
+            height: 100%; 
+            height: 100dvh;
+            min-height: -webkit-fill-available;
+            width: 100%; 
+            margin: 0; 
+            padding: 0; 
+            overflow: hidden; 
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        button, button:focus, button:focus-visible, button:active,
+        a, a:focus, a:focus-visible {
+            outline: none !important;
+            box-shadow: none !important;
+            -webkit-tap-highlight-color: transparent !important;
+        }
+
+        .sidebar-sub-btn { transition: all 0.15s ease; outline: none !important; }
+        .sidebar-sub-btn.active-sub { background-color: #166def !important; color: #ffffff !important; font-weight: 700; }
+        .sidebar-sub-btn.active-sub i { color: #ffffff !important; }
+        .sidebar-sub-btn.active-sub i.check-icon { color: #86efac !important; }
+
+        .sidebar-item-btn { transition: all 0.15s ease; outline: none !important; }
+        .sidebar-item-btn.active-lesson-basic { background-color: #166def !important; color: #ffffff !important; font-weight: 700; }
+        .sidebar-item-btn.active-lesson-basic i.lesson-icon { color: #ffffff !important; }
+        .sidebar-item-btn.active-lesson-basic i.check-icon { color: #86efac !important; }
+        .sidebar-item-btn.active-lesson-basic i.progress-icon { color: #fde68a !important; }
+        
+        .sidebar-item-btn.active-lesson-advanced { background-color: #16a34a !important; color: #ffffff !important; font-weight: 700; }
+        .sidebar-item-btn.active-lesson-advanced i.lesson-icon { color: #ffffff !important; }
+        .sidebar-item-btn.active-lesson-advanced i.check-icon { color: #bbf7d0 !important; }
+        .sidebar-item-btn.active-lesson-advanced i.progress-icon { color: #fde68a !important; }
+
+        #app-sidebar {
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), width 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+        }
+
+        .flashcard-3d-scene { perspective: 1000px; }
+        .flashcard-3d-card {
+            display: grid;
+            grid-template-areas: "face";
+            position: relative;
+            width: 100%;
+            min-height: 220px;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flashcard-3d-card.is-flipped { transform: rotateY(-180deg); }
+        .flashcard-face {
+            grid-area: face;
+            width: 100%;
+            min-height: 220px;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.25rem;
+            box-sizing: border-box;
+        }
+        .flashcard-face-back { transform: rotateY(-180deg); }
+
+        .side-nav-btn {
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .side-nav-btn:hover:not(:disabled) {
+            transform: translateY(-50%) scale(1.08);
+        }
+        .side-nav-btn:active:not(:disabled) {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        @media (max-width: 767px) {
+            .safe-bottom-padding {
+                padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6.5rem) !important;
+            }
+        }
+        @media (min-width: 768px) {
+            .safe-bottom-padding {
+                padding-bottom: 1.5rem !important;
+            }
+        }
+    
+        .zoomable-img-wrap {
+            position: relative;
+            cursor: zoom-in;
+        }
+        .zoomable-img-wrap .zoom-hint-badge {
+            opacity: 0;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            transform: translateY(2px);
+        }
+        .zoomable-img-wrap:hover .zoom-hint-badge {
+            opacity: 1;
+            transform: translateY(0);
+        }</style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col h-[100dvh] w-screen bg-[#f1f5f9] overflow-hidden select-none">
+
+    <!-- NAVBAR CHUẨN RESPONSIVE (42px) -->
+    <header class="h-[42px] shrink-0 text-white shadow-xs z-30 flex items-center justify-between px-2.5 sm:px-4 bg-gradient-to-r from-[#166def] via-[#166def] to-[#1d4ed8]">
+        <div class="flex items-center gap-1.5 sm:gap-2 truncate">
+            <button onclick="toggleSidebarCollapse()" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-all cursor-pointer shrink-0" title="Đóng/Mở thanh danh mục">
+                <i id="sidebar-toggle-icon" class="fa-solid fa-bars-staggered text-xs"></i>
+            </button>
+            
+            <span class="text-white/40 text-xs sm:text-sm font-light">|</span>
+            <div class="truncate">
+                <h1 class="text-xs sm:text-sm font-black tracking-tight text-white uppercase truncate">Trả hàng nhập</h1>
+            </div>
+        </div>
+
+        <!-- HUY HIỆU NGÀNH HÀNG TIẾNG ANH (FNB) -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- CẶP NÚT ZOOM OUT / ZOOM IN NHỎ GỌN TRÊN NAVBAR (70% - 150%) -->
+            <div class="flex items-center gap-1">
+                <button onclick="stepZoom(-1)" id="nav-zoom-out-btn" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-all cursor-pointer shrink-0 disabled:opacity-30 disabled:cursor-not-allowed" title="Thu nhỏ giao diện (70% - 150%)">
+                    <i class="fa-solid fa-magnifying-glass-minus text-xs"></i>
+                </button>
+                <button onclick="stepZoom(1)" id="nav-zoom-in-btn" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-all cursor-pointer shrink-0 disabled:opacity-30 disabled:cursor-not-allowed" title="Phóng to giao diện (70% - 150%)">
+                    <i class="fa-solid fa-magnifying-glass-plus text-xs"></i>
+                </button>
+            </div>
+
+            <!-- BADGE NGÀNH HÀNG -->
+            <div class="shrink-0 font-bold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-[11px] text-white shadow-xs bg-orange-500 border border-orange-400/40 uppercase tracking-wider">
+            FNB
+        </div>
+        </div>
+    </header>
+
+    <!-- KHUNG BODY -->
+    <div class="flex-1 flex flex-row min-h-0 w-full overflow-hidden relative">
+
+        <!-- LỚP BACKDROP MỜ TRÊN MOBILE -->
+        <div id="sidebar-backdrop" onclick="toggleSidebarCollapse()" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden backdrop-blur-2xs transition-opacity"></div>
+
+        <!-- SIDEBAR DRAWER CHO MOBILE & SIBLING CHO DESKTOP -->
+        <aside id="app-sidebar" class="w-[275px] sm:w-[275px] lg:w-[280px] min-w-[270px] fixed md:static inset-y-0 left-0 z-50 md:z-20 bg-white border-r border-slate-200 shrink-0 h-full flex flex-col shadow-xl md:shadow-xs overflow-hidden -translate-x-full md:translate-x-0">
+            <div class="md:hidden h-10 px-3 border-b border-slate-100 flex items-center justify-between bg-slate-50 shrink-0">
+                <span class="text-xs font-black text-slate-700 uppercase tracking-wider">Danh mục bài học</span>
+                <button onclick="toggleSidebarCollapse()" class="w-6 h-6 rounded-md text-slate-400 hover:text-slate-700 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <div class="p-2 space-y-2 overflow-y-auto flex-1 custom-scrollbar">
+                
+                <!-- CỤM 1: GIỚI THIỆU CHUNG (LUÔN MỞ SẴN) -->
+                <div class="p-2 rounded-2xl bg-blue-50/70 border border-blue-100 space-y-1 shadow-2xs">
+                    <div class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-slate-800 text-xs font-black select-none">
+                        <div class="flex items-center gap-2 truncate">
+                            <i class="fa-solid fa-compass text-sm text-[#166def] shrink-0"></i>
+                            <span class="truncate text-left uppercase tracking-wider text-[11px] text-[#166def]">Giới thiệu chung</span>
+                        </div>
+                        <span id="intro-progress-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-100/90 text-[#166def] shrink-0">0/3</span>
+                    </div>
+                    
+                    <div id="intro-subgroup-panel" class="space-y-1 pl-1 pt-1 border-t border-blue-100/60">
+                        <button onclick="navGoToPage('intro-video')" id="subbtn-intro-video" class="sidebar-sub-btn active-sub w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer">
+                            <div class="flex items-center gap-2 min-w-0 flex-1">
+                                <i class="fa-solid fa-circle-play text-xs shrink-0 text-[#166def]"></i>
+                                <span class="truncate flex-1 text-left">Video hướng dẫn</span>
+                            </div>
+                            <i id="check-intro-video" class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 hidden" title="Đã xem"></i>
+                        </button>
+                        <button onclick="navGoToPage('intro-infographic')" id="subbtn-intro-infographic" class="sidebar-sub-btn w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer">
+                            <div class="flex items-center gap-2 min-w-0 flex-1">
+                                <i class="fa-solid fa-image text-xs shrink-0 text-[#166def]"></i>
+                                <span class="truncate flex-1 text-left">Infographic</span>
+                            </div>
+                            <i id="check-intro-infographic" class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 hidden" title="Đã xem"></i>
+                        </button>
+                        <button onclick="navGoToPage('intro-overview')" id="subbtn-intro-overview" class="sidebar-sub-btn w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer">
+                            <div class="flex items-center gap-2 min-w-0 flex-1">
+                                <i class="fa-solid fa-star text-xs shrink-0 text-[#166def]"></i>
+                                <span class="truncate flex-1 text-left">Lợi ích nổi bật</span>
+                            </div>
+                            <i id="check-intro-overview" class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 hidden" title="Đã xem"></i>
+                        </button>
+                        <button onclick="navGoToPage('intro-glossary')" id="subbtn-intro-glossary" class="sidebar-sub-btn w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer">
+                            <div class="flex items-center gap-2 min-w-0 flex-1">
+                                <i class="fa-solid fa-book-bookmark text-xs shrink-0 text-[#166def]"></i>
+                                <span class="truncate flex-1 text-left">Thuật ngữ</span>
+                            </div>
+                            <i id="check-intro-glossary" class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 hidden" title="Đã xem"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CỤM 2: KIẾN THỨC CƠ BẢN (LUÔN MỞ SẴN) -->
+                <div class="p-2 rounded-2xl bg-blue-50/70 border border-blue-100 space-y-1.5 shadow-2xs">
+                    <div class="w-full flex items-center justify-between gap-2 px-2.5 pt-1.5 pb-0.5 rounded-xl text-slate-800 text-xs font-black select-none">
+                        <div class="flex items-center gap-2 truncate">
+                            <i class="fa-solid fa-list-check text-sm text-[#166def] shrink-0"></i>
+                            <span class="truncate text-left uppercase tracking-wider text-[11px] text-[#166def]">Kiến thức cơ bản</span>
+                        </div>
+                        <span id="basic-progress-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-100/90 text-[#166def] shrink-0 transition-colors">0/6</span>
+                    </div>
+                    <div class="px-2.5 pb-1">
+                        <div class="w-full h-1.5 bg-blue-100/80 rounded-full overflow-hidden">
+                            <div id="basic-progress-bar" class="h-full bg-[#166def] transition-all duration-300 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div id="accordion-panel-basic" class="space-y-1 pt-1 border-t border-blue-100/60"></div>
+                </div>
+
+                <!-- CỤM 3: KIẾN THỨC NÂNG CAO (KHI MỞ KHÓA) -->
+                <div id="sidebar-advanced-cluster" class="p-2 rounded-2xl bg-emerald-50/70 border border-emerald-100 space-y-1 shadow-2xs">
+                    <div class="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl text-slate-800 select-none">
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-sliders text-xs text-emerald-600 shrink-0"></i>
+                            <span class="text-left uppercase tracking-wider text-[10px] sm:text-[10.5px] font-black text-emerald-700 whitespace-nowrap">Kiến thức nâng cao</span>
+                        </div>
+
+                        <!-- TOGGLE SWITCH VỚI TOOLTIP HOVER (LUÔN CẠNH TEXT, KHÔNG BAO GIỜ ĐÈ LÊN TEXT) -->
+                        <div class="relative flex items-center shrink-0" onmouseenter="showAdvTooltip(this)" onmouseleave="hideAdvTooltip()">
+                            <label class="relative inline-flex items-center cursor-pointer" title="Bật/Tắt kiến thức nâng cao">
+                                <input type="checkbox" id="sidebar-advanced-toggle" onchange="handleAdvancedToggle(this.checked)" class="sr-only peer">
+                                <div class="w-7 h-4 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-600"></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- NỘI DUNG 3 NHÓM NÂNG CAO (MẶC ĐỊNH ẨN DẠNG #CB, HIỆN KHI TOGGLE ON HOẶC URL #NC) -->
+                    <div id="sidebar-advanced-content" class="hidden rounded-xl overflow-hidden border border-emerald-200/60 bg-white divide-y divide-emerald-100 shadow-2xs mt-1">
+                        <div id="sidebar-subgroup-features">
+                            <button onclick="toggleAdvChildGroup('features')" class="w-full flex items-center justify-between px-2.5 py-1.5 text-slate-700 hover:bg-emerald-50 text-[11px] font-bold cursor-pointer">
+                                <span class="truncate">Tính năng nâng cao</span>
+                                <i id="icon-adv-features" class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                            </button>
+                            <div id="panel-adv-features" class="hidden space-y-1 p-1 bg-emerald-50/40 border-t border-emerald-100"></div>
+                        </div>
+
+                        <div id="sidebar-subgroup-mobile">
+                            <button onclick="toggleAdvChildGroup('mobile')" class="w-full flex items-center justify-between px-2.5 py-1.5 text-slate-700 hover:bg-emerald-50 text-[11px] font-bold cursor-pointer">
+                                <span class="truncate">Giao diện Điện thoại</span>
+                                <i id="icon-adv-mobile" class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                            </button>
+                            <div id="panel-adv-mobile" class="hidden space-y-1 p-1 bg-emerald-50/40 border-t border-emerald-100"></div>
+                        </div>
+
+                        <div id="sidebar-subgroup-pos" class="hidden">
+                            <button onclick="toggleAdvChildGroup('pos')" class="w-full flex items-center justify-between px-2.5 py-1.5 text-slate-700 hover:bg-emerald-50 text-[11px] font-bold cursor-pointer">
+                                <span class="truncate">Giao diện Máy POS</span>
+                                <i id="icon-adv-pos" class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                            </button>
+                            <div id="panel-adv-pos" class="hidden space-y-1 p-1 bg-emerald-50/40 border-t border-emerald-100"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- MAIN VIEW TRUNG TÂM -->
+        <main class="flex-1 min-w-0 h-full relative overflow-hidden flex flex-col bg-[#f8fafc]">
+            
+            <!-- NÚT MŨI TÊN BÊN TRÁI -->
+            <button id="nav-btn-prev" onclick="navStepLinear('prev')" class="side-nav-btn absolute left-1 sm:left-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white text-slate-700 hover:text-[#166def] border border-slate-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none" title="Trang trước">
+                <i class="fa-solid fa-arrow-left text-[11px] sm:text-sm font-black"></i>
+            </button>
+
+            <!-- NÚT MŨI TÊN BÊN PHẢI -->
+            <button id="nav-btn-next" onclick="navStepLinear('next')" class="side-nav-btn absolute right-1 sm:right-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#166def] hover:bg-[#1259c7] text-white flex items-center justify-center cursor-pointer" title="Trang tiếp">
+                <i class="fa-solid fa-arrow-right text-[11px] sm:text-sm font-black"></i>
+            </button>
+
+            <!-- VÙNG HIỂN THỊ NỘI DUNG -->
+            <div id="dynamic-content-view" class="w-full h-full overflow-y-auto px-7 sm:px-14 pt-2 sm:pt-3 safe-bottom-padding custom-scrollbar flex flex-col">
+                <!-- Nội dung được render tự động -->
+            </div>
+        </main>
+
+    </div>
+
+    <!-- TOOLTIP NỔI BÊN PHẢI SIDEBAR (KHÔNG BỊ CHE BỞI DANH MỤC BÀI HỌC) -->
+    <div id="adv-cluster-tooltip" class="fixed z-[9999] hidden w-72 p-3 bg-amber-50 text-amber-900 border border-amber-300 rounded-2xl shadow-2xl text-[11px] leading-relaxed font-normal pointer-events-none transition-all duration-150">
+        <div class="flex items-start gap-2">
+            <i class="fa-solid fa-circle-info text-amber-600 shrink-0 text-xs mt-0.5"></i>
+            <span>Các nội dung nâng cao không nằm trong phạm vi ưu tiên của khóa học, Các bạn có thể tìm hiểu nếu nhiều thời gian, hoặc cần làm bài tập nâng cao, hoặc các tính năng trên Mobile / POS.</span>
+        </div>
+        <!-- Mũi tên tooltip chỉ về bên trái (về phía Sidebar) -->
+        <div class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-3 h-3 bg-amber-50 border-l border-b border-amber-300 transform rotate-45"></div>
+    </div>
+
+    <!-- POPUP HOÀN THÀNH BÀI HỌC CƠ BẢN -->
+    <div id="modal-basic-complete" class="fixed inset-0 bg-black/75 z-[100] hidden flex items-center justify-center p-3 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-6 text-center space-y-3 shadow-2xl border border-slate-200 relative max-h-[92dvh] overflow-y-auto">
+            <button onclick="closeModal('modal-basic-complete')" class="absolute top-3.5 right-3.5 text-slate-400 hover:text-slate-600 text-sm cursor-pointer p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="w-11 h-11 sm:w-12 sm:h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-xl shadow-xs">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            
+            <div class="space-y-1">
+                <h3 class="text-sm sm:text-base font-black text-slate-900">Chúc mừng hoàn thành bài học.</h3>
+                <p class="text-xs text-slate-600">
+                    Bạn đã hoàn thành nội dung học cơ bản của tính năng:
+                </p>
+                <div class="text-xs sm:text-sm font-black text-[#166def] uppercase tracking-wide pt-0.5">
+                    Trả hàng nhập
+                </div>
+            </div>
+
+            <div class="w-full aspect-video rounded-xl overflow-hidden border border-slate-200 shadow-2xs bg-slate-100 my-2">
+                <img src="https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/25103854/2b-hdsd-fnb-qu-n-l-google-t-i-li-u-4.jpg" 
+                     alt="Infographic Trả hàng nhập" 
+                     class="w-full h-full object-contain select-none">
+            </div>
+
+            <p class="text-xs text-slate-600 leading-relaxed font-medium">
+                Bạn có thể học lại bài học này hoặc tiếp tục học <strong>Bài tiếp theo</strong>.
+            </p>
+
+            <div class="pt-1.5">
+                <button onclick="restartFromBeginning()" class="w-full py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs cursor-pointer transition-all border border-slate-200 shadow-2xs">
+                    Học lại bài học này
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP HOÀN THÀNH TOÀN BỘ KHÓA HỌC -->
+    <div id="modal-advanced-complete" class="fixed inset-0 bg-black/75 z-[100] hidden flex items-center justify-center p-3 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 text-center space-y-3.5 shadow-2xl border-2 border-emerald-600">
+            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-base font-black text-slate-900">Hoàn thành toàn bộ khóa học!</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">Tuyệt vời! Bạn đã hoàn thành tất cả các thao tác cơ bản và nâng cao của tính năng Trả hàng nhập.</p>
+            </div>
+            <div class="pt-2">
+                <button onclick="restartFromBeginning()" class="w-full py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs cursor-pointer">
+                    Học lại từ đầu
+                </button>
+            </div>
+        </div>
+
+    <!-- LIGHTBOX PHONG TO HINH ANH SAC NET -->
+    <div id="image-lightbox-modal" onclick="closeImageLightbox()" class="fixed inset-0 bg-slate-950/85 z-[110] hidden flex flex-col items-center justify-center p-3 sm:p-6 backdrop-blur-xs cursor-zoom-out select-none">
+        <div class="relative max-w-6xl w-full max-h-[90dvh] flex flex-col items-center justify-center" onclick="event.stopPropagation()">
+            <button onclick="closeImageLightbox()" class="absolute -top-3 -right-2 sm:-top-4 sm:-right-4 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-slate-800 hover:bg-rose-500 hover:text-white shadow-lg flex items-center justify-center transition-all cursor-pointer z-10" title="Đóng (ESC)">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <div class="bg-white p-1.5 sm:p-2 rounded-2xl shadow-2xl border border-white/20 overflow-hidden max-h-[85dvh] flex items-center justify-center">
+                <img id="lightbox-img-target" src="" alt="Phóng to hình ảnh" class="max-w-full max-h-[81dvh] w-auto h-auto object-contain rounded-xl">
+            </div>
+            <div id="lightbox-img-caption" class="mt-2.5 px-3.5 py-1 rounded-full bg-slate-900/80 text-white/90 text-xs font-medium text-center max-w-xl truncate border border-white/10"></div>
+        </div>
+    </div>
+    </div>
+
+    <!-- JAVASCRIPT ENGINE -->
+    <script>// =========================================================================
+        // CẤU HÌNH BÀI HỌC (LESSON CONFIGURATION)
+        // Nhập YouTube Video ID (ví dụ: 'GtohqbprAqU'). Nếu chưa có video, để trống ''
+        // Khi để trống, mục "Video hướng dẫn" sẽ tự động ẩn khỏi Sidebar và thanh chuyển trang.
+        // =========================================================================
+        const LESSON_VIDEO_ID = ''; // TÀI LIỆU GỐC KHÔNG CÓ LINK VIDEO CỤ THỂ -> ZERO-HALLUCINATION AUTO-OMIT
+
+        const BASIC_LESSONS = [
+            {
+                title: "Trả hàng nhập nhanh",
+                situation: "Nhà hàng phát hiện một số chai <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">si-rô bị lỗi</b>, <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">không nhớ rõ phiếu nhập</b> và cần trả lại ngay cho nhà cung cấp để <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">đối trừ công nợ</b>.",
+                steps: [
+                    {
+                        text: "Tại màn hình <b class=\"font-bold text-[#166def]\">Quản lý</b>, vào menu <b class=\"font-bold text-[#166def]\">Kho hàng</b> → chọn <b class=\"font-bold text-[#166def]\">Trả hàng nhập</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/09071744/THNF_090526-2.png"
+                    },
+                    {
+                        text: "Trên màn hình <b class=\"font-bold text-[#166def]\">Phiếu trả hàng nhập</b>, nhấn nút <b class=\"font-bold text-[#166def]\">+ Trả hàng nhập</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/09071739/THNF_090526-3.png"
+                    },
+                    {
+                        text: "Chọn hàng hóa cần trả: Sử dụng ô tìm kiếm (phím tắt <b class=\"font-bold text-[#166def]\">F6</b> để nhập nhanh) hoặc nhấn <b class=\"font-bold text-[#166def]\">Chọn file</b> để import danh sách từ file Excel mẫu.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/09071717/THNF_090526-5.png"
+                    },
+                    {
+                        text: "Nhập <b class=\"font-bold text-[#166def]\">Số lượng</b> và điều chỉnh lại <b class=\"font-bold text-[#166def]\">Giá trả</b> cho từng mặt hàng (nếu có thỏa thuận khác với NCC).",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/09071636/THNF_090526-7.png"
+                    },
+                    {
+                        text: "Chọn nhà cung cấp cần trả: Tìm tên nhà cung cấp trong ô <b class=\"font-bold text-[#166def]\">Tìm nhà cung cấp (F4)</b> hoặc bấm <b class=\"font-bold text-[#166def]\">+ Tạo nhà cung cấp</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/09071620/THNF_090526-8.png"
+                    },
+                    {
+                        text: "Nhập thông tin thanh toán: Điền số tiền nhà cung cấp hoàn trả ngay tại ô <b class=\"font-bold text-[#166def]\">Tiền nhà cung cấp trả (F8)</b> (hoặc để trống để tự động <b class=\"font-bold text-[#166def]\">Tính vào công nợ</b>). Kiểm tra Ghi chú, Ngày/giờ trả và nhấn <b class=\"font-bold text-[#166def]\">Hoàn thành</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/09071613/THNF_090526-9.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Anh ơi, bếp kiểm tra thấy 3 chai si-rô bị cặn đục mà không tìm thấy hóa đơn nhập đâu, giờ trả cho bên cung cấp thì phần mềm có làm phiếu được không?",
+                    advice: "Dạ hoàn toàn được anh nhé! Anh chỉ cần vào Kho hàng -> Trả hàng nhập -> bấm '+ Trả hàng nhập'. Anh chọn đúng mã si-rô, điền số lượng và tên nhà cung cấp rồi bấm Hoàn thành là hệ thống tự động trừ kho và trừ công nợ ngay ạ!"
+                },
+                quiz: {
+                    question: "Khi thực hiện Trả hàng nhập nhanh trên KiotViet, người dùng bắt buộc phải tìm và chọn đúng mã phiếu nhập hàng ban đầu.",
+                    answer: false,
+                    explanation: "Tính năng Trả hàng nhập nhanh cho phép bạn lập phiếu trả độc lập để trừ tồn kho và giảm công nợ ngay mà không cần liên kết với phiếu nhập gốc."
+                }
+            },
+            {
+                title: "Trả hàng nhập theo phiếu nhập hàng",
+                situation: "Lô hàng <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">nước khoáng nhập hôm qua</b> bị sai quy cách. Cần tạo phiếu trả dựa theo đúng <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">phiếu nhập gốc</b> để đảm bảo <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">giá trả lại chính xác tuyệt đối</b>.",
+                steps: [
+                    {
+                        text: "Tại màn hình <b class=\"font-bold text-[#166def]\">Quản lý</b>, vào menu <b class=\"font-bold text-[#166def]\">Kho hàng</b> → chọn <b class=\"font-bold text-[#166def]\">Nhập hàng</b>.",
+                        img: null
+                    },
+                    {
+                        text: "Tìm và chọn phiếu nhập hàng bạn cần trả → nhấn nút <b class=\"font-bold text-[#166def]\">Trả hàng</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/09071601/THNF_090526-10.png"
+                    },
+                    {
+                        text: "Hệ thống tự động chuyển sang màn hình <b class=\"font-bold text-[#166def]\">Trả hàng nhập</b> với toàn bộ thông tin hàng hóa và nhà cung cấp được điền sẵn từ phiếu nhập gốc.",
+                        img: null
+                    },
+                    {
+                        text: "Nhập số lượng từng mặt hàng cần trả lại vào cột <b class=\"font-bold text-[#166def]\">Số lượng</b>. Hệ thống tự động tính tiền hàng trả theo đúng giá nhập ban đầu.",
+                        img: null
+                    },
+                    {
+                        text: "Nhập thông tin thanh toán (<b class=\"font-bold text-[#166def]\">Tiền nhà cung cấp trả</b> hoặc công nợ) và nhấn <b class=\"font-bold text-[#166def]\">Hoàn thành</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/09071551/THNF_090526-11.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Em ơi, chị muốn trả lại 5 thùng nước khoáng trong đơn nhập hôm qua, làm sao để hệ thống tự lấy đúng giá nhập của đơn đó cho chuẩn?",
+                    advice: "Dạ rất tiện chị ạ! Chị vào mục Kho hàng -> Nhập hàng, mở đúng phiếu nhập hôm qua và bấm nút 'Trả hàng'. Hệ thống sẽ tự động điền sẵn nhà cung cấp cùng giá nhập gốc, chị chỉ cần gõ số lượng 5 thùng rồi bấm Hoàn thành là chuẩn xác 100% ạ!"
+                },
+                quiz: {
+                    question: "Khi tạo phiếu trả hàng trực tiếp từ phiếu nhập gốc, KiotViet tự động điền sẵn thông tin nhà cung cấp và áp dụng đúng giá nhập ban đầu.",
+                    answer: true,
+                    explanation: "Trả hàng theo phiếu nhập giúp kế thừa toàn bộ dữ liệu hàng hóa, nhà cung cấp và đơn giá nhập gốc, tránh nhầm lẫn và sai lệch số liệu kế toán."
+                }
+            }
+        ];
+
+        const ADVANCED_LESSONS = [
+            {
+                category: 'feature',
+                title: "Cập nhật thông tin phiếu trả hàng nhập",
+                situation: "Bạn đã tạo phiếu <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">Trả hàng nhập</b> nhưng quên thêm <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">ghi chú</b> hoặc cần sửa lại <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">thời gian trả / nhà cung cấp</b>.",
+                steps: [
+                    {
+                        text: "Với phiếu ở trạng thái <b class=\"font-bold text-[#166def]\">Đã trả hàng</b>: Bạn có thể sửa <b class=\"font-bold text-[#166def]\">Người tạo</b>, <b class=\"font-bold text-[#166def]\">Thời gian trả</b>, <b class=\"font-bold text-[#166def]\">Ghi chú</b> và cập nhật <b class=\"font-bold text-[#166def]\">Nhà cung cấp</b> (nếu chưa gán). Đưa trỏ chuột vào thông tin cần sửa → nhấn biểu tượng bút chì → sửa và chọn tick xanh.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/09071532/THNF_090526-12.png"
+                    },
+                    {
+                        text: "Với <b class=\"font-bold text-[#166def]\">Phiếu tạm</b>: Bạn có thể sửa đổi mọi thông tin bao gồm danh sách hàng hóa, số lượng và giá trả bằng cách nhấn nút <b class=\"font-bold text-[#166def]\">Chỉnh sửa</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/09071522/THNF_090526-13.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Phiếu trả hàng nhập đã lưu Hoàn thành rồi thì có vào đổi lại số lượng nguyên liệu trả được không em?",
+                    advice: "Dạ đối với phiếu 'Đã trả hàng' thì để đảm bảo tính toàn vẹn tồn kho và công nợ, hệ thống chỉ cho phép sửa Người tạo, Thời gian, Ghi chú và Nhà cung cấp thôi ạ. Nếu muốn đổi số lượng hàng trả, chị có thể bấm Hủy phiếu cũ và tạo lại phiếu mới rất nhanh ạ!"
+                },
+                quiz: {
+                    question: "Đối với phiếu trả hàng nhập ở trạng thái 'Đã trả hàng', người dùng có thể trực tiếp sửa lại số lượng mặt hàng trong phiếu.",
+                    answer: false,
+                    explanation: "Phiếu đã ở trạng thái Đã trả hàng chỉ cho phép chỉnh sửa thông tin chung (Người tạo, Ngày trả, Ghi chú, NCC) nhằm bảo vệ tính chính xác của tồn kho và dòng tiền."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Hủy phiếu trả hàng nhập",
+                situation: "Nhân viên <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tạo nhầm phiếu trả hàng nhập</b> và cần hủy bỏ để <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">khôi phục lại tồn kho</b> cùng <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">công nợ nhà cung cấp</b>.",
+                steps: [
+                    {
+                        text: "Vào <b class=\"font-bold text-[#166def]\">Kho hàng</b> → <b class=\"font-bold text-[#166def]\">Trả hàng nhập</b>, tìm và mở chi tiết phiếu cần hủy (trạng thái <b class=\"font-bold text-[#166def]\">Đã trả hàng</b>).",
+                        img: null
+                    },
+                    {
+                        text: "Nhấn nút <b class=\"font-bold text-[#166def]\">Hủy bỏ</b> và xác nhận <b class=\"font-bold text-[#166def]\">Hủy phiếu</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/09071510/THNF_090526-14.png"
+                    },
+                    {
+                        text: "Nếu phiếu trả hàng có phiếu thu hoàn tiền liên quan, chọn <b class=\"font-bold text-[#166def]\">Đồng ý</b> tại thông báo hủy liên kết thanh toán. Hệ thống tự động cộng lại tồn kho và khôi phục công nợ chuẩn xác.",
+                        img: null
+                    }
+                ],
+                flashcard: {
+                    situation: "Hôm qua nhân viên lỡ tạo nhầm một phiếu trả hàng nhập nguyên liệu, giờ hủy phiếu thì tồn kho và công nợ NCC có tự hoàn lại không em?",
+                    advice: "Dạ có chị nhé! Khi chị bấm Hủy bỏ phiếu trả hàng nhập, KiotViet sẽ tự động cộng lại tồn kho các nguyên liệu đã trả và khôi phục lại công nợ ban đầu với nhà cung cấp ngay lập tức ạ!"
+                },
+                quiz: {
+                    question: "Sau khi hủy phiếu trả hàng nhập, KiotViet sẽ tự động cộng bù lại số lượng tồn kho của các mặt hàng trong phiếu.",
+                    answer: true,
+                    explanation: "Hệ thống sẽ hoàn nguyên toàn bộ số lượng tồn kho và cập nhật lại công nợ/dòng tiền đối với nhà cung cấp tương ứng."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Sao chép phiếu trả hàng nhập",
+                situation: "Bạn vừa tạo phiếu trả hàng cho lô rau củ hỏng và lại <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">phát hiện thêm một lô tương tự</b> cần trả tiếp cho nhà cung cấp.",
+                steps: [
+                    {
+                        text: "Vào <b class=\"font-bold text-[#166def]\">Kho hàng</b> → <b class=\"font-bold text-[#166def]\">Trả hàng nhập</b>, tìm và mở phiếu trả hàng mẫu cần dùng.",
+                        img: null
+                    },
+                    {
+                        text: "Nhấn nút <b class=\"font-bold text-[#166def]\">Sao chép</b> trên thanh thao tác của phiếu.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/09071451/THNF_090526-15.png"
+                    },
+                    {
+                        text: "Hệ thống tạo phiếu mới ở trạng thái <b class=\"font-bold text-[#166def]\">Phiếu tạm</b> với danh mục hàng hóa y hệt. Điều chỉnh lại số lượng/giá và nhấn <b class=\"font-bold text-[#166def]\">Hoàn thành</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/09071443/THNF_090526-16.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Chị muốn tạo phiếu trả thêm hàng hóa giống hệt phiếu hôm qua mà không muốn gõ tìm lại từng mã thì làm thế nào nhanh em?",
+                    advice: "Dạ chị chỉ cần mở phiếu hôm qua ra và bấm nút 'Sao chép' là xong ạ! Hệ thống sẽ nhân bản sang một phiếu mới với đầy đủ thông tin, chị chỉ cần chỉnh lại số lượng rồi bấm Hoàn thành là xong trong 5 giây ạ!"
+                },
+                quiz: {
+                    question: "Khi nhấn Sao chép phiếu trả hàng nhập, hệ thống sẽ tạo một phiếu mới ở trạng thái Phiếu tạm.",
+                    answer: true,
+                    explanation: "Phiếu sao chép được mở dưới dạng Phiếu tạm để bạn thoải mái kiểm tra, sửa số lượng hoặc thêm bớt hàng hóa trước khi xác nhận Hoàn thành."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Xuất danh sách phiếu trả hàng nhập ra file Excel",
+                situation: "Quản lý nhà hàng cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">xuất file Excel</b> toàn bộ phiếu trả hàng nhập trong tháng để <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">báo cáo và đối soát kế toán</b>.",
+                steps: [
+                    {
+                        text: "Vào <b class=\"font-bold text-[#166def]\">Kho hàng</b> → <b class=\"font-bold text-[#166def]\">Trả hàng nhập</b>, thiết lập bộ lọc thời gian, chi nhánh hoặc trạng thái theo yêu cầu.",
+                        img: null
+                    },
+                    {
+                        text: "Nhấn nút <b class=\"font-bold text-[#166def]\">Xuất file</b> → chọn <b class=\"font-bold text-[#166def]\">File tổng quan</b> (danh sách các phiếu) hoặc <b class=\"font-bold text-[#166def]\">File chi tiết</b> (chi tiết từng mặt hàng trong phiếu).",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/09071432/THNF_090526-17.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Kế toán bên chị cần xem chi tiết từng mặt hàng nguyên liệu đã trả NCC trong tháng trên Excel thì KiotViet có xuất được không?",
+                    advice: "Dạ có đầy đủ chị nhé! Tại màn hình Trả hàng nhập, chị chọn bộ lọc Tháng này rồi nhấn 'Xuất file' -> chọn 'File chi tiết'. File Excel sẽ liệt kê chi tiết từng tên nguyên liệu, số lượng, đơn giá và NCC rất rõ ràng ạ!"
+                },
+                quiz: {
+                    question: "KiotViet hỗ trợ xuất dữ liệu trả hàng nhập ra 2 định dạng file Excel: File tổng quan và File chi tiết.",
+                    answer: true,
+                    explanation: "File tổng quan giúp đối soát danh sách phiếu, còn File chi tiết phân rã từng mặt hàng và nguyên vật liệu trả lại."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Xem/in/xuất file từng phiếu trả hàng nhập",
+                situation: "Nhân viên kho cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">in phiếu trả hàng nhập</b> để ký biên bản <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">bàn giao nguyên vật liệu</b> với đại diện nhà cung cấp.",
+                steps: [
+                    {
+                        text: "Vào menu <b class=\"font-bold text-[#166def]\">Kho hàng</b> → <b class=\"font-bold text-[#166def]\">Trả hàng nhập</b>, tìm và mở chi tiết phiếu cần in.",
+                        img: null
+                    },
+                    {
+                        text: "Tại màn hình chi tiết phiếu, nhấn nút <b class=\"font-bold text-[#166def]\">In</b> để in phiếu bàn giao hoặc chọn <b class=\"font-bold text-[#166def]\">Xuất file</b> để tải file chi tiết riêng của phiếu đó.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/09071426/THNF_090526-18.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Bên em giao trả lại hàng cho nhà cung cấp cần in phiếu ra giấy A4/A5 để tài xế ký xác nhận thì thao tác ở đâu?",
+                    advice: "Dạ anh chỉ cần vào Kho hàng -> Trả hàng nhập, mở đúng phiếu trả đó ra và bấm nút 'In'. Hệ thống sẽ kết nối máy in để in ra mẫu phiếu bàn giao đầy đủ chữ ký 2 bên ạ!"
+                },
+                quiz: {
+                    question: "Người dùng có thể in hoặc xuất file Excel chi tiết của riêng từng phiếu trả hàng nhập trực tiếp trong giao diện xem phiếu.",
+                    answer: true,
+                    explanation: "Tại chi tiết mỗi phiếu trả hàng nhập luôn tích hợp sẵn nút In và nút Xuất file riêng biệt phục vụ công tác giao nhận chứng từ."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Tìm kiếm, sắp xếp phiếu trả hàng nhập",
+                situation: "Kế toán cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tra cứu nhanh</b> các phiếu trả hàng nhập của một <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">nhà cung cấp cụ thể</b> trong quý.",
+                steps: [
+                    {
+                        text: "Vào menu <b class=\"font-bold text-[#166def]\">Kho hàng</b> → <b class=\"font-bold text-[#166def]\">Trả hàng nhập</b>.",
+                        img: null
+                    },
+                    {
+                        text: "Sử dụng các bộ lọc ở cột trái và thanh tìm kiếm: lọc theo mã phiếu trả, mã phiếu nhập gốc, tên/mã hàng hóa, tên/mã NCC, người tạo, trạng thái (Đã trả, Đã hủy) hoặc thời gian.",
+                        img: null
+                    },
+                    {
+                        text: "Nhấp chuột vào tiêu đề các cột dữ liệu (Mã trả hàng nhập, Thời gian, Nhà cung cấp...) để sắp xếp tăng hoặc giảm dần theo ý muốn.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/09071420/THNF_090526-19.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Chị muốn tìm lại tất cả phiếu trả hàng bia cho Nhà cung cấp A trong tháng trước thì lọc thế nào nhanh nhất?",
+                    advice: "Dạ chị chỉ cần vào Trả hàng nhập, gõ tên 'Nhà cung cấp A' vào ô tìm kiếm NCC và chọn bộ lọc thời gian là 'Tháng trước'. Toàn bộ các phiếu trả liên quan sẽ hiển thị ngay tức thì ạ!"
+                },
+                quiz: {
+                    question: "KiotViet cho phép người dùng click trực tiếp vào tiêu đề cột để sắp xếp danh sách phiếu trả hàng nhập theo thứ tự tăng hoặc giảm dần.",
+                    answer: true,
+                    explanation: "Tính năng nhấp chuột vào tiêu đề cột giúp sắp xếp dữ liệu linh hoạt theo Mã phiếu, Thời gian hoặc Nhà cung cấp."
+                }
+            },
+            {
+                category: 'mobile',
+                title: "Xem danh sách và chi tiết trên điện thoại",
+                situation: "Chủ nhà hàng muốn <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">kiểm tra nhanh lịch sử</b> các phiếu trả hàng nhập phát sinh trong ngày bằng <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">ứng dụng di động</b>.",
+                steps: [
+                    {
+                        text: "Trên ứng dụng <b class=\"font-bold text-[#166def]\">KiotViet Quản lý Nhà hàng</b>, vào menu <b class=\"font-bold text-[#166def]\">Nhiều hơn</b> → chạm vào mục <b class=\"font-bold text-[#166def]\">Trả hàng nhập</b> để xem danh sách.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/09071415/THNF_090526-20.png"
+                    },
+                    {
+                        text: "Chạm vào một phiếu bất kỳ trong danh sách để xem thông tin chi tiết về hàng hóa, số lượng, giá trị trả và nhà cung cấp.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/06175656/THNF_071225-17.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Chị đang đi công tác bên ngoài, muốn kiểm tra xem kho nhà hàng đã làm phiếu trả lô rượu vang hỏng cho NCC chưa thì xem trên điện thoại được không?",
+                    advice: "Dạ được chứ chị! Chị chỉ cần mở app KiotViet Quản lý trên điện thoại, vào mục Nhiều hơn -> Trả hàng nhập là thấy ngay danh sách phiếu phát sinh cùng chi tiết mặt hàng và số tiền ạ!"
+                },
+                quiz: {
+                    question: "Ứng dụng KiotViet Quản lý trên điện thoại hỗ trợ xem chi tiết danh sách hàng hóa và trạng thái của từng phiếu trả hàng nhập.",
+                    answer: true,
+                    explanation: "App di động cung cấp đầy đủ thông tin chi tiết của từng phiếu trả hàng nhập giúp người quản lý giám sát kho từ xa tiện lợi."
+                }
+            },
+            {
+                category: 'mobile',
+                title: "Hủy phiếu trả hàng nhập trên điện thoại",
+                situation: "Quản lý cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">hủy ngay phiếu trả nhập tạo sai</b> trực tiếp từ xa trên <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">điện thoại cá nhân</b>.",
+                steps: [
+                    {
+                        text: "Mở chi tiết phiếu trả hàng nhập trên điện thoại, chạm vào biểu tượng <b class=\"font-bold text-[#166def]\">thùng rác</b> góc trên → chọn <b class=\"font-bold text-[#166def]\">Hủy</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/06175703/THNF_071225-18.png"
+                    },
+                    {
+                        text: "Nếu phiếu trả hàng có liên kết phiếu thu hoàn tiền, tích chọn <b class=\"font-bold text-[#166def]\">Đồng thời hủy phiếu thanh toán</b> và xác nhận hủy để hoàn nguyên công nợ.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/06175711/THNF_071225-19.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Nhân viên báo tạo nhầm phiếu trả hàng nhập mà chị không ngồi ở máy tính, chị hủy ngay trên điện thoại được không em?",
+                    advice: "Dạ được chị nhé! Chị chỉ cần mở chi tiết phiếu đó trên app điện thoại, bấm biểu tượng thùng rác và chọn Hủy là phiếu sẽ được hủy ngay, kho và công nợ sẽ tự động hoàn lại chuẩn xác ạ!"
+                },
+                quiz: {
+                    question: "Khi hủy phiếu trả hàng nhập trên điện thoại, hệ thống có tùy chọn hủy đồng thời các phiếu thanh toán liên quan.",
+                    answer: true,
+                    explanation: "Tùy chọn 'Đồng thời hủy phiếu thanh toán' giúp đồng bộ hủy cả phiếu thu hoàn tiền, đảm bảo công nợ không bị sai lệch."
+                }
+            },
+            {
+                category: 'mobile',
+                title: "Tìm kiếm, lọc trên điện thoại",
+                situation: "Quản lý chuỗi muốn <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">lọc phiếu trả hàng nhập</b> theo từng <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">chi nhánh hoặc nhà cung cấp thực phẩm</b> ngay trên app.",
+                steps: [
+                    {
+                        text: "Tại màn hình danh sách Trả hàng nhập trên điện thoại, sử dụng các bộ lọc có sẵn để lọc theo: <b class=\"font-bold text-[#166def]\">Thời gian</b>, <b class=\"font-bold text-[#166def]\">Chi nhánh</b>, <b class=\"font-bold text-[#166def]\">Trạng thái</b> hoặc tìm theo mã phiếu, tên hàng, tên nhà cung cấp.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/06175719/THNF_071225-20.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Nhà hàng bên anh có 3 chi nhánh, trên app điện thoại có lọc riêng phiếu trả nhập của từng chi nhánh được không?",
+                    advice: "Dạ có ạ! Anh chỉ cần bấm vào bộ lọc 'Chi nhánh' ở trên cùng màn hình danh sách và chọn chi nhánh cần xem là app sẽ lọc ra các phiếu tương ứng ngay ạ!"
+                },
+                quiz: {
+                    question: "Trên ứng dụng di động, bạn có thể lọc danh sách phiếu trả hàng nhập đồng thời theo Chi nhánh và Khoảng thời gian.",
+                    answer: true,
+                    explanation: "Bộ lọc thông minh trên di động hỗ trợ kết hợp nhiều điều kiện lọc như Chi nhánh, Thời gian và Trạng thái phiếu."
+                }
+            },
+            {
+                category: 'mobile',
+                title: "Sắp xếp trên điện thoại",
+                situation: "Muốn đảo chiều hiển thị danh sách phiếu trả hàng nhập từ <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">mới nhất sang cũ nhất</b> để <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">kiểm tra lại chứng từ cũ</b>.",
+                steps: [
+                    {
+                        text: "Chạm vào biểu tượng sắp xếp (mũi tên hai chiều lên xuống) ở góc trên màn hình danh sách.",
+                        img: null
+                    },
+                    {
+                        text: "Chọn tiêu chí sắp xếp <b class=\"font-bold text-[#166def]\">Mới nhất</b> hoặc <b class=\"font-bold text-[#166def]\">Cũ nhất</b> tùy theo nhu cầu theo dõi.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/06175729/THNF_071225-21.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Làm sao để xem các phiếu trả hàng nhập cũ từ đầu tháng hiện lên trước trên app điện thoại vậy em?",
+                    advice: "Dạ chị chạm vào biểu tượng 2 mũi tên sắp xếp ở góc trên bên phải màn hình rồi chọn 'Cũ nhất', app sẽ tự động đảo danh sách hiển thị phiếu cũ lên đầu cho chị ạ!"
+                },
+                quiz: {
+                    question: "Ứng dụng KiotViet Mobile cho phép người dùng linh hoạt đổi thứ tự hiển thị danh sách phiếu trả hàng nhập theo 'Mới nhất' hoặc 'Cũ nhất'.",
+                    answer: true,
+                    explanation: "Chức năng sắp xếp theo thời gian tạo phiếu giúp người dùng dễ dàng tra cứu chứng từ theo thứ tự mong muốn."
+                }
+            }
+        ];
+
+                let currentPage = (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '') ? 'intro-video' : 'intro-infographic';
+        let currentZoom = 100;
+        let isAdvancedUnlocked = false;
+        let isSidebarCollapsed = false;
+        let viewedPages = new Set();
+        let flippedCards = new Set();
+        let userAnswers = {};
+
+        const STORAGE_KEY = 'kv_elearning_v21_' + (window.location.pathname || 'tra_hang_nhap').replace(/[^a-zA-Z0-9_-]/g, '_');
+
+        function loadProgressState() {
+            try {
+                const raw = sessionStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (Array.isArray(data.viewed)) data.viewed.forEach(p => viewedPages.add(p));
+                if (Array.isArray(data.flipped)) data.flipped.forEach(k => flippedCards.add(k));
+                if (data.answers && typeof data.answers === 'object') userAnswers = data.answers;
+            } catch (e) {}
+        }
+
+        function saveProgressState() {
+            try {
+                const data = {
+                    viewed: Array.from(viewedPages),
+                    flipped: Array.from(flippedCards),
+                    answers: userAnswers
+                };
+                sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (e) {}
+        }
+
+        function isPageCompleted(pageId) {
+            if (!pageId) return false;
+            if (pageId.startsWith('intro-')) {
+                return viewedPages.has(pageId);
+            }
+            if (pageId.startsWith('basic-') || pageId.startsWith('advanced-')) {
+                const parts = pageId.split('-');
+                const scope = parts[0];
+                const idx = parts[1];
+                const ans = userAnswers[`${scope}_${idx}`];
+                const isQuizCorrect = Boolean(ans && ans.isCorrect === true);
+                const isCardFlipped = flippedCards.has(pageId);
+                return isCardFlipped && isQuizCorrect;
+            }
+            return false;
+        }
+
+        function getBasicCompletionStats() {
+            const total = (typeof BASIC_LESSONS !== 'undefined') ? BASIC_LESSONS.length : 0;
+            let completed = 0;
+            let firstIncompleteId = null;
+            let firstIncompleteTitle = '';
+            for (let i = 0; i < total; i++) {
+                const pid = `basic-${i}`;
+                if (isPageCompleted(pid)) {
+                    completed++;
+                } else if (!firstIncompleteId) {
+                    firstIncompleteId = pid;
+                    firstIncompleteTitle = BASIC_LESSONS[i].title;
+                }
+            }
+            return { completed, total, isAllCompleted: (total > 0 && completed === total), firstIncompleteId, firstIncompleteTitle };
+        }
+
+        function isMobile() {
+            return window.innerWidth < 768;
+        }
+
+        function getLinearNavigationList() {
+            let list = [];
+
+            if (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '') {
+                list.push({ id: 'intro-video', title: 'Video hướng dẫn' });
+            }
+
+            list.push({ id: 'intro-infographic', title: 'Infographic' });
+            list.push({ id: 'intro-overview', title: 'Lợi ích nổi bật' });
+            list.push({ id: 'intro-glossary', title: 'Thuật ngữ nền tảng' });
+
+            if (typeof BASIC_LESSONS !== 'undefined') {
+                BASIC_LESSONS.forEach((l, idx) => {
+                    list.push({ id: `basic-${idx}`, title: l.title, scope: 'basic', index: idx });
+                });
+            }
+
+            if (typeof isAdvancedUnlocked !== 'undefined' && isAdvancedUnlocked && typeof ADVANCED_LESSONS !== 'undefined') {
+                ADVANCED_LESSONS.forEach((l, idx) => {
+                    list.push({ id: `advanced-${idx}`, title: l.title, scope: 'advanced', index: idx });
+                });
+            }
+            return list;
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            loadProgressState();
+            applyStateFromHash(true);
+            window.addEventListener('hashchange', function() {
+                applyStateFromHash(false);
+            });
+            window.addEventListener('keydown', function(e) {
+                if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+                const lb = document.getElementById('image-lightbox-modal');
+                if (e.key === 'Escape') {
+                    if (lb && !lb.classList.contains('hidden')) {
+                        closeImageLightbox();
+                        return;
+                    }
+                    closeModal('modal-basic-complete');
+                    closeModal('modal-advanced-complete');
+                    return;
+                }
+                if (lb && !lb.classList.contains('hidden')) return;
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    navStepLinear('next');
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    navStepLinear('prev');
+                }
+            });
+        });
+
+        function openImageLightbox(src, caption) {
+            const modal = document.getElementById('image-lightbox-modal');
+            const img = document.getElementById('lightbox-img-target');
+            const cap = document.getElementById('lightbox-img-caption');
+            if (!modal || !img) return;
+            img.src = src;
+            if (cap) {
+                cap.textContent = caption || 'Hình ảnh minh họa giao diện KiotViet';
+                cap.classList.toggle('hidden', !caption);
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeImageLightbox() {
+            const modal = document.getElementById('image-lightbox-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function syncStateToHash() {
+            const parts = [];
+            parts.push(currentZoom);
+            parts.push(isAdvancedUnlocked ? 'nc' : 'cb');
+            const newHash = '#' + parts.join('&');
+            if (window.location.hash !== newHash) {
+                try {
+                    if (window.location.protocol === 'file:') {
+                        window.location.hash = newHash;
+                    } else {
+                        history.replaceState(null, '', newHash);
+                    }
+                } catch(e) {
+                    try { window.location.hash = newHash; } catch(err) {}
+                }
+            }
+        }
+
+        function applyStateFromHash(isInitial = false) {
+            const rawHash = (window.location.hash || '').replace(/^#/, '').toLowerCase().trim();
+
+            let targetZoom = 100;
+            const zoomMatch = rawHash.match(/\b(70|80|90|100|120|150)\b/) || rawHash.match(/(?:zoom[=:]?|z)(\d{2,3})/);
+            if (zoomMatch) {
+                const zVal = parseInt(zoomMatch[1], 10);
+                if ([70, 80, 90, 100, 120, 150].includes(zVal)) {
+                    targetZoom = zVal;
+                }
+            }
+            setAppZoom(targetZoom, false);
+
+            let targetAdv = false;
+            if (/\b(nc|adv|advanced|nangcao|full|all)\b/.test(rawHash) || /adv(?:anced)?=(?:1|true)/.test(rawHash)) {
+                targetAdv = true;
+            }
+            handleAdvancedToggle(targetAdv, false);
+
+            const pageMatch = rawHash.match(/(intro-(?:video|infographic|overview|glossary)|basic-\d+|advanced-\d+)/);
+            if (pageMatch) {
+                navGoToPage(pageMatch[1]);
+            } else if (isInitial) {
+                const defaultPage = (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '') ? 'intro-video' : 'intro-infographic';
+                navGoToPage(defaultPage);
+            }
+        }
+
+        function stepZoom(delta) {
+            const levels = [70, 80, 90, 100, 120, 150];
+            let idx = levels.indexOf(currentZoom);
+            if (idx === -1) idx = levels.indexOf(100);
+            const nextIdx = Math.max(0, Math.min(levels.length - 1, idx + delta));
+            setAppZoom(levels[nextIdx]);
+        }
+
+        function showAdvTooltip(targetEl) {
+            const tip = document.getElementById('adv-cluster-tooltip');
+            if (!tip) return;
+            const sidebar = document.getElementById('app-sidebar');
+            const targetRect = targetEl.getBoundingClientRect();
+            const sidebarRect = sidebar ? sidebar.getBoundingClientRect() : targetRect;
+            
+            tip.classList.remove('hidden');
+
+            if (window.innerWidth < 640) {
+                tip.style.left = '16px';
+                tip.style.right = '16px';
+                tip.style.width = 'auto';
+                tip.style.top = (targetRect.bottom + 8) + 'px';
+            } else {
+                tip.style.width = '18rem';
+                tip.style.right = 'auto';
+                const leftPos = Math.max(sidebarRect.right, targetRect.right) + 12;
+                tip.style.left = leftPos + 'px';
+                const tipHeight = tip.offsetHeight || 80;
+                let topPos = targetRect.top + (targetRect.height / 2) - (tipHeight / 2);
+                if (topPos + tipHeight > window.innerHeight - 20) {
+                    topPos = window.innerHeight - tipHeight - 20;
+                }
+                tip.style.top = Math.max(10, topPos) + 'px';
+            }
+        }
+
+        function hideAdvTooltip() {
+            const tip = document.getElementById('adv-cluster-tooltip');
+            if (tip) tip.classList.add('hidden');
+        }
+
+        function setAppZoom(val, syncHash = true) {
+            currentZoom = val;
+            const fontMap = {
+                70: '11.5px',
+                80: '13px',
+                90: '14.5px',
+                100: '16px',
+                120: '19.2px',
+                150: '24px'
+            };
+            document.documentElement.style.fontSize = fontMap[val] || '16px';
+
+            const zoomOutBtn = document.getElementById('nav-zoom-out-btn');
+            const zoomInBtn = document.getElementById('nav-zoom-in-btn');
+            if (zoomOutBtn) {
+                zoomOutBtn.disabled = (val <= 70);
+            }
+            if (zoomInBtn) {
+                zoomInBtn.disabled = (val >= 150);
+            }
+
+            if (syncHash) syncStateToHash();
+        }
+
+        function handleAdvancedToggle(checked, syncHash = true) {
+            isAdvancedUnlocked = checked;
+            const contentEl = document.getElementById('sidebar-advanced-content');
+            const sidebarToggle = document.getElementById('sidebar-advanced-toggle');
+            if (sidebarToggle) sidebarToggle.checked = checked;
+
+            if (checked) {
+                if (contentEl) contentEl.classList.remove('hidden');
+            } else {
+                if (contentEl) contentEl.classList.add('hidden');
+                if (currentPage && currentPage.startsWith('advanced-')) {
+                    navGoToPage('basic-0');
+                }
+            }
+            renderSidebar();
+            renderCurrentPageView();
+            updateSideNavButtons();
+            if (syncHash) syncStateToHash();
+        }
+
+        function toggleSidebarCollapse() {
+            const sidebar = document.getElementById('app-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const icon = document.getElementById('sidebar-toggle-icon');
+
+            if (isMobile()) {
+                const isOpen = !sidebar.classList.contains('-translate-x-full');
+                if (isOpen) {
+                    sidebar.classList.add('-translate-x-full');
+                    backdrop.classList.add('hidden');
+                    icon.className = 'fa-solid fa-bars-staggered text-xs';
+                } else {
+                    sidebar.classList.remove('-translate-x-full');
+                    backdrop.classList.remove('hidden');
+                    icon.className = 'fa-solid fa-xmark text-xs';
+                }
+            } else {
+                isSidebarCollapsed = !isSidebarCollapsed;
+                if (isSidebarCollapsed) {
+                    sidebar.style.width = '0px';
+                    sidebar.style.minWidth = '0px';
+                    sidebar.style.transform = 'translateX(-100%)';
+                    sidebar.style.opacity = '0';
+                    icon.className = 'fa-solid fa-arrow-right-to-bracket text-xs';
+                } else {
+                    sidebar.style.width = '';
+                    sidebar.style.minWidth = '';
+                    sidebar.style.transform = 'translateX(0)';
+                    sidebar.style.opacity = '1';
+                    icon.className = 'fa-solid fa-bars-staggered text-xs';
+                }
+            }
+        }
+
+        function toggleAdvChildGroup(sub) {
+            const p = document.getElementById(`panel-adv-${sub}`);
+            const icon = document.getElementById(`icon-adv-${sub}`);
+            if (p && icon) {
+                p.classList.toggle('hidden');
+                icon.style.transform = p.classList.contains('hidden') ? 'rotate(-90deg)' : 'rotate(0deg)';
+            }
+        }
+
+        function renderSidebar() {
+            const basicStats = getBasicCompletionStats();
+            const basicBadge = document.getElementById('basic-progress-badge');
+            const basicBar = document.getElementById('basic-progress-bar');
+            if (basicBadge) {
+                basicBadge.textContent = `${basicStats.completed}/${basicStats.total}`;
+                basicBadge.className = basicStats.isAllCompleted
+                    ? 'text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0 transition-colors'
+                    : 'text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-100/90 text-[#166def] shrink-0 transition-colors';
+            }
+            if (basicBar) {
+                const pct = basicStats.total > 0 ? Math.round((basicStats.completed / basicStats.total) * 100) : 0;
+                basicBar.style.width = `${pct}%`;
+                basicBar.className = basicStats.isAllCompleted
+                    ? 'h-full bg-emerald-500 transition-all duration-300 rounded-full'
+                    : 'h-full bg-[#166def] transition-all duration-300 rounded-full';
+            }
+
+            const basicContainer = document.getElementById('accordion-panel-basic');
+            if (basicContainer && typeof BASIC_LESSONS !== 'undefined') {
+                basicContainer.innerHTML = BASIC_LESSONS.map((lesson, idx) => {
+                    const pid = `basic-${idx}`;
+                    const isCompleted = isPageCompleted(pid);
+                    const isViewed = viewedPages.has(pid);
+                    const isActive = (currentPage === pid);
+                    let statusIcon = '';
+                    if (isCompleted) {
+                        statusIcon = `<i class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 mt-0.5" title="Đã hoàn thành (Đã lật thẻ & trả lời đúng Quiz)"></i>`;
+                    } else if (isViewed) {
+                        statusIcon = `<i class="fa-solid fa-circle-half-stroke progress-icon text-amber-500 text-[11px] shrink-0 mt-0.5" title="Đang học (Cần lật thẻ Flashcard & trả lời đúng Quiz)"></i>`;
+                    }
+                    return `
+                        <button onclick="navGoToPage('basic-${idx}')" class="sidebar-item-btn w-full text-left p-1.5 rounded-lg text-xs flex items-start justify-between gap-1.5 cursor-pointer leading-tight ${isActive ? 'active-lesson-basic text-white' : 'text-slate-700 hover:bg-blue-100/60 font-medium'}">
+                            <div class="flex items-start gap-1.5 flex-1 min-w-0">
+                                <i class="fa-regular fa-lightbulb lesson-icon text-xs shrink-0 mt-0.5 ${isActive ? 'text-white' : 'text-[#166def]'}"></i>
+                                <span class="break-words flex-1">${lesson.title}</span>
+                            </div>
+                            ${statusIcon}
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            if (isAdvancedUnlocked && typeof ADVANCED_LESSONS !== 'undefined') {
+                const fPanel = document.getElementById('panel-adv-features');
+                const mPanel = document.getElementById('panel-adv-mobile');
+                const pPanel = document.getElementById('panel-adv-pos');
+
+                let fHTML = '', mHTML = '', pHTML = '';
+
+                ADVANCED_LESSONS.forEach((lesson, idx) => {
+                    const pid = `advanced-${idx}`;
+                    const isCompleted = isPageCompleted(pid);
+                    const isViewed = viewedPages.has(pid);
+                    const isActive = (currentPage === pid);
+                    let statusIcon = '';
+                    if (isCompleted) {
+                        statusIcon = `<i class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 mt-0.5" title="Đã hoàn thành (Đã lật thẻ & trả lời đúng Quiz)"></i>`;
+                    } else if (isViewed) {
+                        statusIcon = `<i class="fa-solid fa-circle-half-stroke progress-icon text-amber-500 text-[11px] shrink-0 mt-0.5" title="Đang học (Cần lật thẻ Flashcard & trả lời đúng Quiz)"></i>`;
+                    }
+                    const btnHTML = `
+                        <button onclick="navGoToPage('advanced-${idx}')" class="sidebar-item-btn w-full text-left p-1.5 rounded-lg text-xs flex items-start justify-between gap-1.5 cursor-pointer leading-tight ${isActive ? 'active-lesson-advanced text-white' : 'text-slate-700 hover:bg-emerald-100/60 font-medium'}">
+                            <div class="flex items-start gap-1.5 flex-1 min-w-0">
+                                <i class="fa-regular fa-lightbulb lesson-icon text-xs shrink-0 mt-0.5 ${isActive ? 'text-white' : 'text-emerald-600'}"></i>
+                                <span class="break-words flex-1">${lesson.title}</span>
+                            </div>
+                            ${statusIcon}
+                        </button>
+                    `;
+                    if (lesson.category === 'feature') fHTML += btnHTML;
+                    else if (lesson.category === 'mobile') mHTML += btnHTML;
+                    else if (lesson.category === 'pos') pHTML += btnHTML;
+                });
+
+                if (fPanel) fPanel.innerHTML = fHTML;
+                if (mPanel) mPanel.innerHTML = mHTML;
+                if (pPanel) pPanel.innerHTML = pHTML;
+            }
+
+            const hasVid = (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '');
+            const videoBtn = document.getElementById('subbtn-intro-video');
+            if (videoBtn) {
+                videoBtn.classList.toggle('hidden', !hasVid);
+            }
+
+            const introIds = hasVid
+                ? ['intro-video', 'intro-infographic', 'intro-overview', 'intro-glossary']
+                : ['intro-infographic', 'intro-overview', 'intro-glossary'];
+            let introDone = 0;
+
+            ['intro-video', 'intro-infographic', 'intro-overview', 'intro-glossary'].forEach(id => {
+                const el = document.getElementById(`subbtn-${id}`);
+                const checkEl = document.getElementById(`check-${id}`);
+                const seen = viewedPages.has(id);
+                if (seen && introIds.includes(id)) introDone++;
+                if (el) {
+                    el.classList.toggle('active-sub', currentPage === id);
+                }
+                if (checkEl) {
+                    checkEl.classList.toggle('hidden', !seen);
+                }
+            });
+
+            const introBadge = document.getElementById('intro-progress-badge');
+            if (introBadge) {
+                introBadge.textContent = `${introDone}/${introIds.length}`;
+                introBadge.className = (introDone === introIds.length)
+                    ? 'text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0 transition-colors'
+                    : 'text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-100/90 text-[#166def] shrink-0 transition-colors';
+            }
+        }
+
+        function updateSideNavButtons() {
+            const list = getLinearNavigationList();
+            const curIdx = list.findIndex(item => item.id === currentPage);
+            const prevBtn = document.getElementById('nav-btn-prev');
+            const nextBtn = document.getElementById('nav-btn-next');
+            if (!prevBtn || !nextBtn) return;
+
+            if (curIdx <= 0) {
+                prevBtn.disabled = true;
+                prevBtn.classList.add('opacity-0', 'pointer-events-none');
+            } else {
+                prevBtn.disabled = false;
+                prevBtn.classList.remove('opacity-0', 'pointer-events-none');
+            }
+        }
+
+        function navGoToPage(pageId) {
+            if (pageId === 'intro-video' && (!LESSON_VIDEO_ID || LESSON_VIDEO_ID.trim() === '')) {
+                pageId = 'intro-infographic';
+            }
+            currentPage = pageId;
+            viewedPages.add(pageId);
+            saveProgressState();
+            renderSidebar();
+            renderCurrentPageView();
+            updateSideNavButtons();
+            
+            if (isMobile()) {
+                const sidebar = document.getElementById('app-sidebar');
+                const backdrop = document.getElementById('sidebar-backdrop');
+                const icon = document.getElementById('sidebar-toggle-icon');
+                if (sidebar && backdrop && !sidebar.classList.contains('-translate-x-full')) {
+                    sidebar.classList.add('-translate-x-full');
+                    backdrop.classList.add('hidden');
+                    icon.className = 'fa-solid fa-bars-staggered text-xs';
+                }
+            }
+
+            const container = document.getElementById('dynamic-content-view');
+            if (container) container.scrollTop = 0;
+        }
+
+        function navStepLinear(direction) {
+            const list = getLinearNavigationList();
+            const curIdx = list.findIndex(item => item.id === currentPage);
+            if (curIdx === -1) return;
+
+            if (direction === 'next') {
+                if (curIdx === list.length - 1) {
+                    if (!isAdvancedUnlocked) {
+                        const m = document.getElementById('modal-basic-complete');
+                        if (m) m.classList.remove('hidden');
+                    } else {
+                        const m = document.getElementById('modal-advanced-complete');
+                        if (m) m.classList.remove('hidden');
+                    }
+                    return;
+                }
+                const nextItem = list[curIdx + 1];
+                navGoToPage(nextItem.id);
+            } else if (direction === 'prev') {
+                if (curIdx > 0) {
+                    const prevItem = list[curIdx - 1];
+                    navGoToPage(prevItem.id);
+                }
+            }
+        }
+
+        function restartFromBeginning() {
+            closeModal('modal-basic-complete');
+            closeModal('modal-advanced-complete');
+            const defaultPage = (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '') ? 'intro-video' : 'intro-infographic';
+            navGoToPage(defaultPage);
+        }
+
+        function getLessonHeaderStatusHTML(pageId) {
+            if (isPageCompleted(pageId)) {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 shadow-2xs"><i class="fa-solid fa-circle-check text-emerald-600"></i> Đã hoàn thành</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200"><i class="fa-solid fa-circle-half-stroke text-amber-500"></i> Cần lật thẻ & làm đúng Quiz</span>`;
+        }
+
+        function getFlashcardStatusPillHTML(pageId) {
+            if (flippedCards.has(pageId)) {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-circle-check text-emerald-600"></i> Bước 1: Đã xem gợi ý tư vấn</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200"><i class="fa-regular fa-hand-pointer"></i> Bước 1: Bấm vào thẻ để lật xem gợi ý</span>`;
+        }
+
+        function getQuizStatusPillHTML(scope, index) {
+            const ans = userAnswers[`${scope}_${index}`];
+            if (ans && ans.isCorrect) {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-circle-check text-emerald-600"></i> Bước 2: Đã trả lời chính xác</span>`;
+            }
+            if (ans && !ans.isCorrect) {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200"><i class="fa-solid fa-circle-exclamation text-rose-600"></i> Bước 2: Hãy chọn lại đáp án đúng</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-[#166def] border border-blue-200"><i class="fa-regular fa-circle-question"></i> Bước 2: Trả lời câu hỏi Đúng / Sai</span>`;
+        }
+
+        function getBasicCompletionBannerHTML() {
+            const stats = getBasicCompletionStats();
+            if (stats.isAllCompleted) {
+                return `
+                    <div onclick="document.getElementById('modal-basic-complete').classList.remove('hidden')" 
+                         class="w-full p-3.5 sm:p-5 rounded-2xl bg-gradient-to-r from-[#166def] via-teal-600 to-[#16a34a] text-white cursor-pointer shadow-md transition-all hover:scale-[1.008] active:scale-[0.99] flex items-center justify-between gap-2.5 sm:gap-3.5">
+                        <div class="flex items-center gap-2.5 sm:gap-3.5">
+                            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-lg sm:text-xl shrink-0 shadow-xs">
+                                <i class="fa-solid fa-trophy text-amber-300"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs sm:text-base font-black uppercase tracking-tight text-white">Chúc mừng hoàn thành ${stats.completed}/${stats.total} bài cơ bản!</h4>
+                                <p class="text-[11px] sm:text-xs text-white/90 font-medium mt-0.5">Bạn đã lật thẻ và trả lời đúng toàn bộ câu hỏi kiến thức cơ bản. Chạm vào đây để xem tổng kết.</p>
+                            </div>
+                        </div>
+                        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-chevron-right text-xs"></i>
+                        </div>
+                    </div>
+                `;
+            }
+            return `
+                <div class="w-full p-3.5 sm:p-5 rounded-2xl bg-gradient-to-r from-slate-800 via-blue-950 to-slate-900 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-blue-400/30">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-lg sm:text-xl shrink-0">
+                            <i class="fa-solid fa-list-check text-amber-300"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xs sm:text-sm font-black uppercase tracking-tight text-white">Tiến độ Kiến thức cơ bản: ${stats.completed}/${stats.total} bài hoàn thành</h4>
+                            <p class="text-[11px] sm:text-xs text-slate-300 font-medium mt-0.5">Còn bài chưa lật thẻ Flashcard hoặc chưa trả lời đúng Quiz. Hãy hoàn thành đủ để đạt 100% tick xanh!</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        ${stats.firstIncompleteId ? `
+                            <button onclick="navGoToPage('${stats.firstIncompleteId}')" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer transition-all shadow-xs whitespace-nowrap">
+                                <i class="fa-solid fa-arrow-turn-up mr-1"></i> Đến bài còn thiếu
+                            </button>
+                        ` : ''}
+                        <button onclick="document.getElementById('modal-basic-complete').classList.remove('hidden')" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs cursor-pointer transition-all whitespace-nowrap">
+                            Tổng kết
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateLiveLessonCompletionUI(scope, index) {
+            const pageId = `${scope}-${index}`;
+            const headerStatusEl = document.getElementById(`lesson-header-status-${scope}-${index}`);
+            if (headerStatusEl) headerStatusEl.innerHTML = getLessonHeaderStatusHTML(pageId);
+
+            const fcStatusEl = document.getElementById(`flashcard-status-${scope}-${index}`);
+            if (fcStatusEl) fcStatusEl.innerHTML = getFlashcardStatusPillHTML(pageId);
+
+            const quizStatusEl = document.getElementById(`quiz-status-${scope}-${index}`);
+            if (quizStatusEl) quizStatusEl.innerHTML = getQuizStatusPillHTML(scope, index);
+
+            const bannerWrapEl = document.getElementById('basic-completion-banner-wrap');
+            if (bannerWrapEl) bannerWrapEl.innerHTML = getBasicCompletionBannerHTML();
+
+            renderSidebar();
+        }
+
+        function renderCurrentPageView() {
+            const container = document.getElementById('dynamic-content-view');
+            if (!container) return;
+
+            
+            // TRANG 1: VIDEO HƯỚNG DẪN (ƯU TIÊN ĐẦU TIÊN NẾU CÓ)
+            if (currentPage === 'intro-video') {
+                if (!LESSON_VIDEO_ID || LESSON_VIDEO_ID.trim() === '') {
+                    navGoToPage('intro-infographic');
+                    return;
+                }
+                container.innerHTML = `
+                    <div class="w-full flex-1 flex flex-col items-center justify-center py-2">
+                        <div class="w-full rounded-2xl overflow-hidden shadow-md bg-black border border-slate-200 my-auto" 
+                             style="aspect-ratio: 16/9; max-height: calc(100dvh - 84px); max-width: calc((100dvh - 84px) * 16 / 9);">
+                            <iframe class="w-full h-full" src="https://www.youtube.com/embed/${LESSON_VIDEO_ID}?rel=0&cc_load_policy=0&iv_load_policy=3&playsinline=1&modestbranding=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // TRANG 2: INFOGRAPHIC
+            if (currentPage === 'intro-infographic') {
+                container.innerHTML = `
+                    <div class="w-full flex-1 flex flex-col items-center justify-center py-2">
+                        <div onclick="openImageLightbox(this.querySelector('img').src, this.querySelector('img').alt || 'Infographic')" class="zoomable-img-wrap w-full rounded-2xl overflow-hidden shadow-xs border border-slate-200 bg-white flex items-center justify-center my-auto" 
+                             style="aspect-ratio: 16/9; max-height: calc(100dvh - 84px); max-width: calc((100dvh - 84px) * 16 / 9);">
+                            <img src="https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/25103854/2b-hdsd-fnb-qu-n-l-google-t-i-li-u-4.jpg" 
+                                 alt="Infographic Trả hàng nhập" 
+                                 class="w-full h-full object-contain select-none">
+                            <span class="zoom-hint-badge absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[10px] font-bold flex items-center gap-1 shadow-md pointer-events-none">
+                                <i class="fa-solid fa-magnifying-glass-plus"></i> Bấm để phóng to
+                            </span>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // TRANG 2: LỢI ÍCH NỔI BẬT
+            if (currentPage === 'intro-overview') {
+                container.innerHTML = `
+                    <div class="w-full space-y-3.5 pb-6">
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-blue-200 shadow-xs space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider text-white bg-[#166def]">Giới thiệu chung</span>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700"><i class="fa-solid fa-circle-check"></i> Đã xem</span>
+                            </div>
+                            <h2 class="text-base sm:text-lg font-black text-slate-900">Tính năng Trả hàng nhập</h2>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Sau khi nhập hàng từ nhà cung cấp, vì một lý do nào đó (nguyên vật liệu bị lỗi, hàng không đúng quy cách, đồ uống cận hạn sử dụng...) mà nhà hàng cần trả lại hàng, KiotViet hỗ trợ tính năng <strong>Trả hàng nhập</strong>. Thao tác này sẽ tự động giảm số lượng tồn kho của hàng hóa và cập nhật lại công nợ chính xác với nhà cung cấp.
+                            </p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3">
+                            <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-star text-amber-500"></i> Lợi ích nổi bật dành cho Nhà hàng
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100 space-y-1.5">
+                                    <div class="w-7 h-7 rounded-lg bg-[#166def] text-white flex items-center justify-center font-black text-xs">
+                                        <i class="fa-solid fa-shield-halved"></i>
+                                    </div>
+                                    <h4 class="font-bold text-xs text-slate-800">Kiểm soát đầu vào</h4>
+                                    <p class="text-[11px] text-slate-600 leading-relaxed">Xử lý kịp thời các lô nguyên vật liệu, thực phẩm, đồ uống bị lỗi hoặc không đạt tiêu chuẩn chế biến.</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100 space-y-1.5">
+                                    <div class="w-7 h-7 rounded-lg bg-[#166def] text-white flex items-center justify-center font-black text-xs">
+                                        <i class="fa-solid fa-boxes-stacked"></i>
+                                    </div>
+                                    <h4 class="font-bold text-xs text-slate-800">Quản lý tồn kho chuẩn</h4>
+                                    <p class="text-[11px] text-slate-600 leading-relaxed">Tự động trừ số lượng tồn kho của hàng hóa trả lại, đảm bảo số liệu thực tế khớp hoàn toàn với phần mềm.</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100 space-y-1.5">
+                                    <div class="w-7 h-7 rounded-lg bg-[#166def] text-white flex items-center justify-center font-black text-xs">
+                                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                                    </div>
+                                    <h4 class="font-bold text-xs text-slate-800">Minh bạch công nợ</h4>
+                                    <p class="text-[11px] text-slate-600 leading-relaxed">Tự động cập nhật công nợ phải trả NCC hoặc ghi nhận khoản tiền hoàn trả lại minh bạch, chuẩn xác.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 shadow-2xs space-y-1">
+                            <h4 class="text-xs font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-exclamation text-amber-600"></i> Lưu ý quan trọng khi vận hành tại quầy / nhà hàng:
+                            </h4>
+                            <ul class="text-xs text-amber-950 space-y-0.5 list-disc pl-5 font-medium leading-relaxed">
+                                <li>Đối với phiếu ở trạng thái <strong>Đã trả hàng</strong>, hệ thống chỉ cho phép sửa Người tạo, Ngày trả, Ghi chú và NCC để đảm bảo toàn vẹn dữ liệu kho và tài chính.</li>
+                                <li>Khi hủy phiếu trả hàng nhập, KiotViet sẽ tự động cộng bù lại số lượng tồn kho và khôi phục công nợ ban đầu với nhà cung cấp.</li>
+                            </ul>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // TRANG 3: THUẬT NGỮ
+            if (currentPage === 'intro-glossary') {
+                container.innerHTML = `
+                    <div class="w-full space-y-3 pb-6">
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-blue-800 shadow-xs space-y-1">
+                            <div class="flex items-center gap-2 text-blue-800">
+                                <i class="fa-solid fa-book-bookmark text-base"></i>
+                                <h2 class="text-sm sm:text-base font-black uppercase">Thuật ngữ nền tảng</h2>
+                                </div>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700"><i class="fa-solid fa-circle-check"></i> Đã xem</span>
+                            <p class="text-xs text-slate-600">Tra cứu các khái niệm, từ khóa nghiệp vụ và thuật ngữ để hiểu bối cảnh vận dụng tính năng.</p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">1. Phiếu trả hàng nhập</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Chứng từ ghi nhận giao dịch hoàn trả nguyên vật liệu/hàng hóa cho nhà cung cấp, làm căn cứ tự động trừ tồn kho và giảm công nợ hoặc ghi nhận tiền hoàn lại.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">2. Trả hàng nhập nhanh</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Phương thức tạo phiếu trả hàng nhập độc lập mà không cần tra cứu hay liên kết với phiếu nhập hàng gốc, phù hợp khi cần xử lý tức thì hoặc không nhớ mã đơn nhập.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">3. Trả hàng theo phiếu nhập</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Thao tác tạo phiếu trả trực tiếp từ phiếu nhập gốc đã lưu, giúp hệ thống tự động kế thừa thông tin nhà cung cấp, tên hàng và đơn giá nhập ban đầu chuẩn xác.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">4. Công nợ nhà cung cấp</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Khoản tiền nhà hàng phải thanh toán cho nhà cung cấp; khi trả hàng nhập, hệ thống tự động trừ tiền hàng trả vào công nợ nếu nhà cung cấp chưa hoàn tiền mặt ngay.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">5. Phiếu tạm trả hàng nhập</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Trạng thái phiếu trả hàng nhập đang được soạn thảo hoặc sao chép, chưa làm thay đổi số lượng tồn kho và công nợ thực tế cho đến khi bấm nút Hoàn thành.</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // CHI TIẾT BÀI HỌC CƠ BẢN HOẶC NÂNG CAO
+            let scope = '';
+            let index = 0;
+            if (currentPage.startsWith('basic-')) {
+                scope = 'basic';
+                index = parseInt(currentPage.split('-')[1]);
+            } else if (currentPage.startsWith('advanced-')) {
+                scope = 'advanced';
+                index = parseInt(currentPage.split('-')[1]);
+            }
+
+            if (scope) {
+                const lessons = (scope === 'basic') ? BASIC_LESSONS : ADVANCED_LESSONS;
+                if (!lessons || !lessons[index]) return;
+                const lesson = lessons[index];
+                const scopeColor = (scope === 'basic') ? '#166def' : '#16a34a';
+                const isLastBasicLesson = (scope === 'basic' && index === BASIC_LESSONS.length - 1);
+                const pageId = `${scope}-${index}`;
+                const savedAns = userAnswers[`${scope}_${index}`];
+
+                const btnTrueClass = (savedAns && savedAns.userChoice === true)
+                    ? (savedAns.isCorrect ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-rose-600 text-white border-rose-600 shadow-sm')
+                    : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300 shadow-2xs';
+
+                const btnFalseClass = (savedAns && savedAns.userChoice === false)
+                    ? (savedAns.isCorrect ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-rose-600 text-white border-rose-600 shadow-sm')
+                    : 'bg-rose-50 hover:bg-rose-100 text-rose-800 border-rose-300 shadow-2xs';
+
+                const feedbackHTML = savedAns ? `
+                    <div id="quiz-feedback-${scope}-${index}" class="w-full mt-3 p-3 rounded-xl ${savedAns.isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'} space-y-1 text-left">
+                        <p class="font-black text-xs flex items-center gap-1.5">
+                            <i class="fa-solid ${savedAns.isCorrect ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'}"></i>
+                            ${savedAns.isCorrect ? 'CHÍNH XÁC!' : 'CHƯA CHÍNH XÁC!'}
+                        </p>
+                        <p class="text-[11px] sm:text-xs leading-relaxed text-slate-700">${lesson.quiz.explanation}</p>
+                    </div>
+                ` : `<div id="quiz-feedback-${scope}-${index}" class="hidden w-full mt-3 text-left"></div>`;
+
+                container.innerHTML = `
+                    <div class="w-full space-y-3.5 pb-20 md:pb-6">
+                        <!-- TIÊU ĐỀ BÀI HỌC -->
+                        <div class="space-y-1.5 border-b border-slate-200 pb-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="px-2.5 py-0.5 text-[10px] font-black text-white rounded-full uppercase tracking-wider" style="background-color: ${scopeColor}">
+                                    ${scope === 'basic' ? 'Kiến thức cơ bản' : 'Kiến thức nâng cao'} - Thao tác ${index + 1}/${lessons.length}
+                                </span>
+                                <div id="lesson-header-status-${scope}-${index}">
+                                    ${getLessonHeaderStatusHTML(pageId)}
+                                </div>
+                            </div>
+                            <h2 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                                <span>${lesson.title}</span>
+                            </h2>
+                        </div>
+
+                        <!-- TÌNH HUỐNG THỰC TẾ -->
+                        <div class="p-3.5 sm:p-4 rounded-xl bg-gradient-to-r from-amber-50 via-orange-50/80 to-amber-50/50 border-2 border-amber-300 shadow-2xs space-y-1.5">
+                            <div class="flex items-center gap-2 text-amber-900">
+                                <div class="w-5 h-5 rounded-md bg-amber-500 text-white flex items-center justify-center text-[11px] shadow-xs shrink-0">
+                                    <i class="fa-solid fa-lightbulb"></i>
+                                </div>
+                                <h3 class="text-xs font-black uppercase tracking-wider text-amber-900">Tình huống thực tế:</h3>
+                            </div>
+                            <p class="text-xs sm:text-sm text-amber-950 leading-relaxed font-medium pl-7">${lesson.situation}</p>
+                        </div>
+
+                        <!-- QUY TRÌNH THỰC HIỆN -->
+                        <div class="space-y-3">
+                            <h3 class="text-xs font-black uppercase tracking-wider text-slate-500">Quy trình thực hiện:</h3>
+                            <div class="space-y-3">
+                                ${lesson.steps.map((step, sIdx) => `
+                                    <div class="space-y-1.5">
+                                        <div class="flex items-start gap-2.5">
+                                            <span class="w-5 h-5 rounded-full text-white text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5 shadow-2xs" style="background-color: ${scopeColor}">${sIdx + 1}</span>
+                                            <div class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">${step.text}</div>
+                                        </div>
+                                        ${step.img ? `
+                                            <div onclick="openImageLightbox('${step.img}', '${lesson.title.replace(/'/g, "\\\'")} - Bước ${sIdx + 1}')"
+                                                 class="zoomable-img-wrap ml-7 rounded-xl overflow-hidden border border-slate-200 shadow-2xs bg-slate-100">
+                                                <img src="${step.img}" alt="UI Step ${sIdx + 1}" class="w-full h-auto object-cover">
+                                                <span class="zoom-hint-badge absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[10px] font-bold flex items-center gap-1 shadow-md pointer-events-none">
+                                                    <i class="fa-solid fa-magnifying-glass-plus"></i> Phóng to ảnh
+                                                </span>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- 1️⃣ GÓC TƯ VẤN BÁN HÀNG -->
+                        <div class="pt-3 border-t border-slate-200 space-y-2">
+                            <div class="flex flex-col sm:flex-row items-center justify-center gap-2 text-center">
+                                <h3 class="text-xs font-black uppercase tracking-wider text-slate-500">Góc tư vấn bán hàng:</h3>
+                                <div id="flashcard-status-${scope}-${index}">
+                                    ${getFlashcardStatusPillHTML(pageId)}
+                                </div>
+                            </div>
+                            
+                            <div class="flashcard-3d-scene mx-auto max-w-lg w-full my-3 cursor-pointer select-none" onclick="toggleFlashcard3D(this)">
+                                <div class="flashcard-3d-card">
+                                    <!-- MẶT TRƯỚC -->
+                                    <div class="flashcard-face bg-amber-50/95 border-2 border-amber-200 p-4 sm:p-6 shadow-xs flex flex-col justify-between gap-3">
+                                        <div class="flex items-center justify-between text-amber-950 border-b border-amber-200/80 pb-2">
+                                            <span class="text-xs font-black uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+                                                <i class="fa-solid fa-comments text-amber-600 text-sm"></i> Tình huống
+                                            </span>
+                                            <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full flex items-center gap-1 uppercase shadow-2xs whitespace-nowrap shrink-0">
+                                                Xem gợi ý <i class="fa-solid fa-rotate text-[9px]"></i>
+                                            </span>
+                                        </div>
+                                        
+                                        <div class="flex-1 flex items-center justify-center p-2">
+                                            <p class="text-xs sm:text-sm text-slate-800 font-bold leading-relaxed text-center italic">"${lesson.flashcard.situation}"</p>
+                                        </div>
+
+                                        <div class="text-[10px] text-amber-700/80 text-center font-medium italic pt-1 border-t border-amber-200/50 whitespace-nowrap truncate">
+                                            <i class="fa-solid fa-hand-pointer text-[9px] mr-1"></i> Bấm vào thẻ để lật xem gợi ý tư vấn
+                                        </div>
+                                    </div>
+
+                                    <!-- MẶT SAU -->
+                                    <div class="flashcard-face flashcard-face-back bg-teal-50/95 border-2 border-teal-200 p-4 sm:p-6 shadow-xs flex flex-col justify-between gap-3">
+                                        <div class="flex items-center justify-between text-teal-950 border-b border-teal-200/80 pb-2">
+                                            <span class="text-xs font-black uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+                                                <i class="fa-solid fa-lightbulb text-teal-600 text-sm"></i> Gợi ý tư vấn
+                                            </span>
+                                            <span class="text-[10px] font-bold bg-teal-100 text-teal-800 px-2.5 py-0.5 rounded-full flex items-center gap-1 uppercase shadow-2xs whitespace-nowrap shrink-0">
+                                                Lật lại <i class="fa-solid fa-rotate text-[9px]"></i>
+                                            </span>
+                                        </div>
+
+                                        <div class="flex-1 flex items-center justify-center p-2">
+                                            <p class="text-[11px] sm:text-sm text-slate-800 font-semibold leading-relaxed text-left">${lesson.flashcard.advice}</p>
+                                        </div>
+
+                                        <div class="text-[10px] text-teal-700/80 text-center font-medium italic pt-1 border-t border-teal-200/50 whitespace-nowrap truncate">
+                                            <i class="fa-solid fa-hand-pointer text-[9px] mr-1"></i> Bấm vào thẻ để quay lại tình huống
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2️⃣ KIỂM TRA NHANH KIẾN THỨC -->
+                        <div class="pt-3 border-t border-slate-200 space-y-2">
+                            <div class="flex flex-col sm:flex-row items-center justify-center gap-2 text-center">
+                                <h3 class="text-xs font-black uppercase tracking-wider text-slate-500">Kiểm tra nhanh kiến thức:</h3>
+                                <div id="quiz-status-${scope}-${index}">
+                                    ${getQuizStatusPillHTML(scope, index)}
+                                </div>
+                            </div>
+
+                            <div class="mx-auto max-w-lg w-full min-h-[210px] h-auto my-3 p-4 sm:p-6 rounded-2xl bg-white border-2 border-slate-200 shadow-xs flex flex-col justify-between gap-3 select-none">
+                                <div class="flex items-center justify-between text-slate-800 border-b border-slate-100 pb-2">
+                                    <span class="text-xs font-black uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap" style="color: ${scopeColor}">
+                                        <i class="fa-solid fa-circle-question text-sm"></i> Câu hỏi
+                                    </span>
+                                    <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full uppercase whitespace-nowrap shrink-0">
+                                        Đúng / Sai
+                                    </span>
+                                </div>
+
+                                <div class="flex-1 flex flex-col justify-center items-center py-2 text-center">
+                                    <p class="text-xs sm:text-sm text-slate-800 font-bold leading-relaxed">${lesson.quiz.question}</p>
+                                    ${feedbackHTML}
+                                </div>
+
+                                <div class="flex items-center gap-2.5 sm:gap-3 pt-2 border-t border-slate-100">
+                                    <button id="btn-quiz-${scope}-${index}-true" onclick="checkQuiz('${scope}', ${index}, true)" class="flex-1 py-2 sm:py-2.5 px-2 rounded-xl font-black text-xs border-2 transition-all cursor-pointer ${btnTrueClass}">
+                                        ✓ ĐÚNG
+                                    </button>
+                                    <button id="btn-quiz-${scope}-${index}-false" onclick="checkQuiz('${scope}', ${index}, false)" class="flex-1 py-2 sm:py-2.5 px-2 rounded-xl font-black text-xs border-2 transition-all cursor-pointer ${btnFalseClass}">
+                                        ✕ SAI
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3️⃣ BANNER FULL-WIDTH CHÚC MỪNG HOÀN THÀNH -->
+                        ${isLastBasicLesson ? `
+                            <div id="basic-completion-banner-wrap" class="pt-5 sm:pt-6">
+                                ${getBasicCompletionBannerHTML()}
+                            </div>
+                        ` : ''}
+
+                    </div>
+                `;
+            }
+        }
+
+        function toggleFlashcard3D(sceneEl) {
+            const cardEl = sceneEl ? sceneEl.querySelector('.flashcard-3d-card') : null;
+            if (cardEl) cardEl.classList.toggle('is-flipped');
+
+            if (currentPage && (currentPage.startsWith('basic-') || currentPage.startsWith('advanced-'))) {
+                flippedCards.add(currentPage);
+                saveProgressState();
+                const parts = currentPage.split('-');
+                updateLiveLessonCompletionUI(parts[0], parseInt(parts[1], 10));
+            }
+        }
+
+        function checkQuiz(scope, index, choice) {
+            const lessons = scope === 'basic' ? BASIC_LESSONS : ADVANCED_LESSONS;
+            if (!lessons || !lessons[index]) return;
+            const lesson = lessons[index];
+            const isCorrect = (choice === lesson.quiz.answer);
+            userAnswers[`${scope}_${index}`] = { userChoice: choice, isCorrect: isCorrect };
+            saveProgressState();
+
+            const btnTrue = document.getElementById(`btn-quiz-${scope}-${index}-true`);
+            const btnFalse = document.getElementById(`btn-quiz-${scope}-${index}-false`);
+            if (btnTrue && btnFalse) {
+                const baseBtn = 'flex-1 py-2 sm:py-2.5 px-2 rounded-xl font-black text-xs border-2 transition-all cursor-pointer ';
+                if (choice === true) {
+                    btnTrue.className = baseBtn + (isCorrect ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-rose-600 text-white border-rose-600 shadow-sm');
+                    btnFalse.className = baseBtn + 'bg-rose-50 hover:bg-rose-100 text-rose-800 border-rose-300 shadow-2xs';
+                } else {
+                    btnFalse.className = baseBtn + (isCorrect ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-rose-600 text-white border-rose-600 shadow-sm');
+                    btnTrue.className = baseBtn + 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300 shadow-2xs';
+                }
+            }
+
+            const feedbackEl = document.getElementById(`quiz-feedback-${scope}-${index}`);
+            if (feedbackEl) {
+                feedbackEl.className = `w-full mt-3 p-3 rounded-xl ${isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'} space-y-1 block text-left`;
+                feedbackEl.innerHTML = `
+                    <p class="font-black text-xs flex items-center gap-1.5">
+                        <i class="fa-solid ${isCorrect ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'}"></i>
+                        ${isCorrect ? 'CHÍNH XÁC!' : 'CHƯA CHÍNH XÁC!'}
+                    </p>
+                    <p class="text-[11px] sm:text-xs leading-relaxed text-slate-700">${lesson.quiz.explanation}</p>
+                `;
+            }
+
+            updateLiveLessonCompletionUI(scope, index);
+        }
+
+        function closeModal(id) { 
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden'); 
+        }
+
+    </script>
+</body>
+</html>
