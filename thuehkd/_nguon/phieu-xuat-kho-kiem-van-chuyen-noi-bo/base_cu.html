@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full w-full overflow-hidden" style="font-size: 13px;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>KiotViet E-Learning - Phiếu xuất kho kiêm vận chuyển nội bộ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { 
+                extend: {
+                    colors: {
+                        kvPrimary: '#166def',
+                        kvBlue: '#166def',
+                        kvNavy: '#1e3a8a',
+                        kvGreen: '#16a34a'
+                    }
+                } 
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* TỐI ƯU VIEWPORT ĐỘNG TƯƠNG THÍCH MỌI MÔI TRƯỜNG IFRAME LMS & MOBILE */
+        html, body { 
+            height: 100%; 
+            height: 100dvh;
+            min-height: -webkit-fill-available;
+            width: 100%; 
+            margin: 0; 
+            padding: 0; 
+            overflow: hidden; 
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        button, button:focus, button:focus-visible, button:active,
+        a, a:focus, a:focus-visible {
+            outline: none !important;
+            box-shadow: none !important;
+            -webkit-tap-highlight-color: transparent !important;
+        }
+
+        .sidebar-sub-btn { transition: all 0.15s ease; outline: none !important; }
+        .sidebar-sub-btn.active-sub { background-color: #166def !important; color: #ffffff !important; font-weight: 700; }
+        .sidebar-sub-btn.active-sub i { color: #ffffff !important; }
+
+        .sidebar-item-btn { transition: all 0.15s ease; outline: none !important; }
+        .sidebar-item-btn.active-lesson-basic { background-color: #166def !important; color: #ffffff !important; font-weight: 700; }
+        .sidebar-item-btn.active-lesson-basic i.lesson-icon { color: #ffffff !important; }
+        .sidebar-item-btn.active-lesson-basic i.check-icon { color: #86efac !important; }
+        
+        .sidebar-item-btn.active-lesson-advanced { background-color: #16a34a !important; color: #ffffff !important; font-weight: 700; }
+        .sidebar-item-btn.active-lesson-advanced i.lesson-icon { color: #ffffff !important; }
+        .sidebar-item-btn.active-lesson-advanced i.check-icon { color: #bbf7d0 !important; }
+
+        #app-sidebar {
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), width 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+        }
+
+        .flashcard-3d-scene { perspective: 1000px; }
+        .flashcard-3d-card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flashcard-3d-card.is-flipped { transform: rotateY(-180deg); }
+        .flashcard-face {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.25rem;
+            box-sizing: border-box;
+        }
+        .flashcard-face-back { transform: rotateY(-180deg); }
+
+        .side-nav-btn {
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .side-nav-btn:hover:not(:disabled) {
+            transform: translateY(-50%) scale(1.08);
+        }
+        .side-nav-btn:active:not(:disabled) {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        /* PHÂN TÁCH SAFE AREA RIÊNG BIỆT: CHỈ ÁP DỤNG ĐỆM ĐÁY CAO TRÊN MOBILE */
+        @media (max-width: 767px) {
+            .safe-bottom-padding {
+                padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6.5rem) !important;
+            }
+        }
+        @media (min-width: 768px) {
+            .safe-bottom-padding {
+                padding-bottom: 1.5rem !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col h-[100dvh] w-screen bg-[#f1f5f9] overflow-hidden select-none">
+
+    <!-- NAVBAR CHUẨN RESPONSIVE (42px) -->
+    <header class="h-[42px] shrink-0 text-white shadow-xs z-30 flex items-center justify-between px-2.5 sm:px-4 bg-gradient-to-r from-[#166def] via-[#166def] to-[#1d4ed8]">
+        <div class="flex items-center gap-1.5 sm:gap-2 truncate">
+            <button onclick="toggleSidebarCollapse()" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-all cursor-pointer shrink-0" title="Đóng/Mở thanh danh mục">
+                <i id="sidebar-toggle-icon" class="fa-solid fa-bars-staggered text-xs"></i>
+            </button>
+            
+            <span class="text-white/40 text-xs sm:text-sm font-light">|</span>
+            <div class="truncate">
+                <h1 class="text-xs sm:text-sm font-black tracking-tight text-white uppercase truncate">Phiếu xuất kho kiêm vận chuyển nội bộ</h1>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- CẶP NÚT ZOOM OUT / ZOOM IN NHỎ GỌN TRÊN NAVBAR (70% - 150%) -->
+            <div class="flex items-center gap-1">
+                <button onclick="stepZoom(-1)" id="nav-zoom-out-btn" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-all cursor-pointer shrink-0 disabled:opacity-30 disabled:cursor-not-allowed" title="Thu nhỏ giao diện (70% - 150%)">
+                    <i class="fa-solid fa-magnifying-glass-minus text-xs"></i>
+                </button>
+                <button onclick="stepZoom(1)" id="nav-zoom-in-btn" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-all cursor-pointer shrink-0 disabled:opacity-30 disabled:cursor-not-allowed" title="Phóng to giao diện (70% - 150%)">
+                    <i class="fa-solid fa-magnifying-glass-plus text-xs"></i>
+                </button>
+            </div>
+
+            <!-- BADGE NGÀNH HÀNG -->
+            <div class="shrink-0 font-bold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-[11px] text-white shadow-xs bg-cyan-400 border border-cyan-400/40 uppercase tracking-wider">
+            Retail
+        </div>
+        </div>
+    </header>
+
+    <!-- KHUNG BODY -->
+    <div class="flex-1 flex flex-row min-h-0 w-full overflow-hidden relative">
+
+        <!-- LỚP BACKDROP MỜ TRÊN MOBILE -->
+        <div id="sidebar-backdrop" onclick="toggleSidebarCollapse()" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden backdrop-blur-2xs transition-opacity"></div>
+
+        <!-- SIDEBAR DRAWER CHO MOBILE & SIBLING CHO DESKTOP -->
+        <aside id="app-sidebar" class="w-[275px] sm:w-[275px] lg:w-[280px] min-w-[270px] fixed md:static inset-y-0 left-0 z-50 md:z-20 bg-white border-r border-slate-200 shrink-0 h-full flex flex-col shadow-xl md:shadow-xs overflow-hidden -translate-x-full md:translate-x-0">
+            <div class="md:hidden h-10 px-3 border-b border-slate-100 flex items-center justify-between bg-slate-50 shrink-0">
+                <span class="text-xs font-black text-slate-700 uppercase tracking-wider">Danh mục bài học</span>
+                <button onclick="toggleSidebarCollapse()" class="w-6 h-6 rounded-md text-slate-400 hover:text-slate-700 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <div class="p-2 space-y-2 overflow-y-auto flex-1 custom-scrollbar">
+                
+                <!-- CỤM 1: GIỚI THIỆU CHUNG (LUÔN MỞ SẴN - TỰ ĐỘNG BỎ VIDEO DO TÀI LIỆU GỐC KHÔNG CÓ) -->
+                <div class="p-2 rounded-2xl bg-blue-50/70 border border-blue-100 space-y-1 shadow-2xs">
+                    <div class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-slate-800 text-xs font-black select-none">
+                        <i class="fa-solid fa-compass text-sm text-[#166def] shrink-0"></i>
+                        <span class="truncate text-left uppercase tracking-wider text-[11px] text-[#166def]">Giới thiệu chung</span>
+                    </div>
+                    
+                    <div id="intro-subgroup-panel" class="space-y-1 pl-1 pt-1 border-t border-blue-100/60">
+                        <button onclick="navGoToPage('intro-video')" id="subbtn-intro-video" class="sidebar-sub-btn active-sub w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer">
+                            <i class="fa-solid fa-circle-play text-xs shrink-0 text-[#166def]"></i>
+                            <span class="truncate flex-1 text-left">Video hướng dẫn</span>
+                        </button>
+                        <button onclick="navGoToPage('intro-infographic')" id="subbtn-intro-infographic" class="sidebar-sub-btn w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer">
+                            <i class="fa-solid fa-image text-xs shrink-0 text-[#166def]"></i>
+                            <span class="truncate flex-1 text-left">Infographic</span>
+                        </button>
+                        <button onclick="navGoToPage('intro-overview')" id="subbtn-intro-overview" class="sidebar-sub-btn w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer">
+                            <i class="fa-solid fa-star text-xs shrink-0 text-[#166def]"></i>
+                            <span class="truncate flex-1 text-left">Lợi ích nổi bật</span>
+                        </button>
+                        <button onclick="navGoToPage('intro-glossary')" id="subbtn-intro-glossary" class="sidebar-sub-btn w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer">
+                            <i class="fa-solid fa-book-bookmark text-xs shrink-0 text-[#166def]"></i>
+                            <span class="truncate flex-1 text-left">Thuật ngữ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CỤM 2: KIẾN THỨC CƠ BẢN (LUÔN MỞ SẴN) -->
+                <div class="p-2 rounded-2xl bg-blue-50/70 border border-blue-100 space-y-1 shadow-2xs">
+                    <div class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-slate-800 text-xs font-black select-none">
+                        <i class="fa-solid fa-list-check text-sm text-[#166def] shrink-0"></i>
+                        <span class="truncate text-left uppercase tracking-wider text-[11px] text-[#166def]">Kiến thức cơ bản</span>
+                    </div>
+                    <div id="accordion-panel-basic" class="space-y-1 pt-1 border-t border-blue-100/60"></div>
+                </div>
+
+                <!-- CỤM 3: KIẾN THỨC NÂNG CAO (KHI MỞ KHÓA) -->
+                <div id="sidebar-advanced-cluster" class="p-2 rounded-2xl bg-emerald-50/70 border border-emerald-100 space-y-1 shadow-2xs">
+                    <div class="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl text-slate-800 select-none">
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-sliders text-xs text-emerald-600 shrink-0"></i>
+                            <span class="text-left uppercase tracking-wider text-[10px] sm:text-[10.5px] font-black text-emerald-700 whitespace-nowrap">Kiến thức nâng cao</span>
+                        </div>
+
+                        <!-- TOGGLE SWITCH VỚI TOOLTIP HOVER (LUÔN CẠNH TEXT, KHÔNG BAO GIỜ ĐÈ LÊN TEXT) -->
+                        <div class="relative flex items-center shrink-0" onmouseenter="showAdvTooltip(this)" onmouseleave="hideAdvTooltip()">
+                            <label class="relative inline-flex items-center cursor-pointer" title="Bật/Tắt kiến thức nâng cao">
+                                <input type="checkbox" id="sidebar-advanced-toggle" onchange="handleAdvancedToggle(this.checked)" class="sr-only peer">
+                                <div class="w-7 h-4 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-600"></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- NỘI DUNG 3 NHÓM NÂNG CAO (MẶC ĐỊNH ẨN DẠNG #CB, HIỆN KHI TOGGLE ON HOẶC URL #NC) -->
+                    <div id="sidebar-advanced-content" class="hidden rounded-xl overflow-hidden border border-emerald-200/60 bg-white divide-y divide-emerald-100 shadow-2xs mt-1">
+                        <div id="sidebar-subgroup-features">
+                            <button onclick="toggleAdvChildGroup('features')" class="w-full flex items-center justify-between px-2.5 py-1.5 text-slate-700 hover:bg-emerald-50 text-[11px] font-bold cursor-pointer">
+                                <span class="truncate">Tính năng nâng cao</span>
+                                <i id="icon-adv-features" class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                            </button>
+                            <div id="panel-adv-features" class="space-y-1 p-1 bg-emerald-50/40 border-t border-emerald-100"></div>
+                        </div>
+
+                        <div id="sidebar-subgroup-mobile" class="hidden">
+                            <button onclick="toggleAdvChildGroup('mobile')" class="w-full flex items-center justify-between px-2.5 py-1.5 text-slate-700 hover:bg-emerald-50 text-[11px] font-bold cursor-pointer">
+                                <span class="truncate">Giao diện Điện thoại</span>
+                                <i id="icon-adv-mobile" class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                            </button>
+                            <div id="panel-adv-mobile" class="hidden space-y-1 p-1 bg-emerald-50/40 border-t border-emerald-100"></div>
+                        </div>
+
+                        <div id="sidebar-subgroup-pos" class="hidden">
+                            <button onclick="toggleAdvChildGroup('pos')" class="w-full flex items-center justify-between px-2.5 py-1.5 text-slate-700 hover:bg-emerald-50 text-[11px] font-bold cursor-pointer">
+                                <span class="truncate">Giao diện Máy POS</span>
+                                <i id="icon-adv-pos" class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                            </button>
+                            <div id="panel-adv-pos" class="hidden space-y-1 p-1 bg-emerald-50/40 border-t border-emerald-100"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- MAIN VIEW TRUNG TÂM -->
+        <main class="flex-1 min-w-0 h-full relative overflow-hidden flex flex-col bg-[#f8fafc]">
+            
+            <!-- NÚT MŨI TÊN BÊN TRÁI -->
+            <button id="nav-btn-prev" onclick="navStepLinear('prev')" class="side-nav-btn absolute left-1 sm:left-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white text-slate-700 hover:text-[#166def] border border-slate-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none" title="Trang trước">
+                <i class="fa-solid fa-arrow-left text-[11px] sm:text-sm font-black"></i>
+            </button>
+
+            <!-- NÚT MŨI TÊN BÊN PHẢI -->
+            <button id="nav-btn-next" onclick="navStepLinear('next')" class="side-nav-btn absolute right-1 sm:right-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#166def] hover:bg-[#1259c7] text-white flex items-center justify-center cursor-pointer" title="Trang tiếp">
+                <i class="fa-solid fa-arrow-right text-[11px] sm:text-sm font-black"></i>
+            </button>
+
+            <!-- VÙNG HIỂN THỊ NỘI DUNG -->
+            <div id="dynamic-content-view" class="w-full h-full overflow-y-auto px-7 sm:px-14 pt-2 sm:pt-3 safe-bottom-padding custom-scrollbar flex flex-col">
+                <!-- Nội dung được render tự động -->
+            </div>
+        </main>
+
+    </div>
+
+    <!-- TOOLTIP NỔI BÊN PHẢI SIDEBAR (KHÔNG BỊ CHE BỞI DANH MỤC BÀI HỌC) -->
+    <div id="adv-cluster-tooltip" class="fixed z-[9999] hidden w-72 p-3 bg-amber-50 text-amber-900 border border-amber-300 rounded-2xl shadow-2xl text-[11px] leading-relaxed font-normal pointer-events-none transition-all duration-150">
+        <div class="flex items-start gap-2">
+            <i class="fa-solid fa-circle-info text-amber-600 shrink-0 text-xs mt-0.5"></i>
+            <span>Các nội dung nâng cao không nằm trong phạm vi ưu tiên của khóa học, Các bạn có thể tìm hiểu nếu nhiều thời gian, hoặc cần làm bài tập nâng cao, hoặc các tính năng trên Mobile / POS.</span>
+        </div>
+        <!-- Mũi tên tooltip chỉ về bên trái (về phía Sidebar) -->
+        <div class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-3 h-3 bg-amber-50 border-l border-b border-amber-300 transform rotate-45"></div>
+    </div>
+
+    <!-- POPUP HOÀN THÀNH BÀI HỌC -->
+    <div id="modal-basic-complete" class="fixed inset-0 bg-black/75 z-[100] hidden flex items-center justify-center p-3 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-6 text-center space-y-3 shadow-2xl border border-slate-200 relative max-h-[92dvh] overflow-y-auto">
+            <button onclick="closeModal('modal-basic-complete')" class="absolute top-3.5 right-3.5 text-slate-400 hover:text-slate-600 text-sm cursor-pointer p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="w-11 h-11 sm:w-12 sm:h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-xl shadow-xs">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            
+            <div class="space-y-1">
+                <h3 class="text-sm sm:text-base font-black text-slate-900">Chúc mừng hoàn thành bài học.</h3>
+                <p class="text-xs text-slate-600">
+                    Bạn đã hoàn thành nội dung học cơ bản của tính năng:
+                </p>
+                <div class="text-xs sm:text-sm font-black text-[#166def] uppercase tracking-wide pt-0.5">
+                    Phiếu xuất kho kiêm vận chuyển nội bộ
+                </div>
+            </div>
+
+            <div class="w-full aspect-video rounded-xl overflow-hidden border border-slate-200 shadow-2xs bg-slate-100 my-2">
+                <img src="https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070859/PXKKVCNB_220826-1.jpg" 
+                     alt="Infographic Phiếu xuất kho kiêm vận chuyển nội bộ" 
+                     class="w-full h-full object-contain select-none">
+            </div>
+
+            <p class="text-xs text-slate-600 leading-relaxed font-medium">
+                Bạn có thể học lại bài học này hoặc tiếp tục học <strong>Bài tiếp theo</strong>.
+            </p>
+
+            <div class="pt-1.5">
+                <button onclick="restartFromBeginning()" class="w-full py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs cursor-pointer transition-all border border-slate-200 shadow-2xs">
+                    Học lại bài học này
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP HOÀN THÀNH TOÀN BỘ KHÓA HỌC -->
+    <div id="modal-advanced-complete" class="fixed inset-0 bg-black/75 z-[100] hidden flex items-center justify-center p-3 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 text-center space-y-3.5 shadow-2xl border-2 border-emerald-600">
+            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-base font-black text-slate-900">Hoàn thành toàn bộ khóa học!</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">Tuyệt vời! Bạn đã hoàn thành tất cả các thao tác cơ bản và nâng cao của tính năng Phiếu xuất kho kiêm vận chuyển nội bộ.</p>
+            </div>
+            <div class="pt-2">
+                <button onclick="restartFromBeginning()" class="w-full py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs cursor-pointer">
+                    Học lại từ đầu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT ENGINE -->
+    <script>// =========================================================================
+        // CẤU HÌNH BÀI HỌC (LESSON CONFIGURATION)
+        // Nhập YouTube Video ID (ví dụ: 'GtohqbprAqU'). Nếu chưa có video, để trống ''
+        // Khi để trống, mục "Video hướng dẫn" sẽ tự động ẩn khỏi Sidebar và thanh chuyển trang.
+        // =========================================================================
+        const LESSON_VIDEO_ID = ''; // Tài liệu gốc không có video YouTube cụ thể -> Tự động bỏ qua
+
+        const BASIC_LESSONS = [
+            {
+                title: "Đăng ký sử dụng phiếu trên Tờ khai",
+                situation: "Trước khi có thể thiết lập mẫu hay lập phiếu trên hệ thống, doanh nghiệp cần thực hiện <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">khai báo với Cơ quan Thuế</b> để được phép sử dụng <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">Phiếu xuất kho kiêm vận chuyển nội bộ</b>.",
+                steps: [
+                    {
+                        text: "Vào menu <b class=\"font-bold text-[#166def]\">Tờ khai</b>, chọn <b class=\"font-bold text-[#166def]\">Tờ khai SD hóa đơn điện tử</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070849/PXKKVCNB_220826-2.png"
+                    },
+                    {
+                        text: "Nhấn <b class=\"font-bold text-[#166def]\">+ Tạo tờ khai</b> → chọn <b class=\"font-bold text-[#166def]\">Bắt đầu Lập tờ khai</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070840/PXKKVCNB_220826-3.png"
+                    },
+                    {
+                        text: "Khi <b class=\"font-bold text-[#166def]\">Đăng ký mới</b> hoặc <b class=\"font-bold text-[#166def]\">Thay đổi thông tin</b> (nếu đã có tờ khai trước đó) → tại mục <b class=\"font-bold text-[#166def]\">Loại hóa đơn sử dụng</b>, tích chọn <b class=\"font-bold text-[#166def]\">Phiếu xuất kho kiêm vận chuyển nội bộ</b>.",
+                        img: null
+                    },
+                    {
+                        text: "Điền đầy đủ các thông tin khác trên tờ khai và nhấn <b class=\"font-bold text-[#166def]\">Nộp tờ khai cho CQT</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070825/PXKKVCNB_220826-4.png"
+                    },
+                    {
+                        text: "Sau khi Cơ quan Thuế phản hồi chấp nhận, phân hệ <b class=\"font-bold text-[#166def]\">Phiếu xuất kho kiêm vận chuyển nội bộ</b> sẽ tự động xuất hiện trong menu <b class=\"font-bold text-[#166def]\">Hóa đơn</b>. <i>(Lưu ý: Thao tác này chỉ cần thực hiện 1 lần duy nhất).</i>",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070815/PXKKVCNB_220826-5.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Bên em mới mở thêm 2 chi nhánh và muốn dùng phiếu xuất kho kiêm vận chuyển nội bộ điện tử trên KiotViet thì phải bắt đầu từ đâu hả anh/chị?",
+                    advice: "Dạ em chào anh/chị! Trước tiên bên mình chỉ cần vào menu Tờ khai trên KiotViet, tích chọn đăng ký 'Phiếu xuất kho kiêm vận chuyển nội bộ' và nộp lên Thuế. Ngay khi Cơ quan Thuế phản hồi chấp thuận, tính năng sẽ tự động kích hoạt trong menu Hóa đơn để mình dùng ngay ạ!"
+                },
+                quiz: {
+                    question: "Thao tác Đăng ký sử dụng Phiếu xuất kho kiêm vận chuyển nội bộ trên Tờ khai cần phải thực hiện lại định kỳ hàng tháng.",
+                    answer: false,
+                    explanation: "Thao tác đăng ký sử dụng trên tờ khai chỉ cần thực hiện 1 lần duy nhất khi đăng ký mới hoặc khi có thay đổi thông tin doanh nghiệp gửi Cơ quan Thuế."
+                }
+            },
+            {
+                title: "Thiết lập và quản lý mẫu phiếu",
+                situation: "Khi cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tạo mới, tùy chỉnh giao diện</b>, cấu hình thông tin hiển thị, <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">nhân bản hoặc quản lý trạng thái</b> mẫu Phiếu xuất kho kiêm vận chuyển nội bộ theo đúng Nghị định 123/2020/NĐ-CP và Thông tư 78/2021/TT-BTC.",
+                steps: [
+                    {
+                        text: "Truy cập biểu tượng thiết lập góc phải màn hình → chọn <b class=\"font-bold text-[#166def]\">Mẫu hóa đơn</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070754/PXKKVCNB_220826-7.png"
+                    },
+                    {
+                        text: "Nhấn <b class=\"font-bold text-[#166def]\">+ Tạo mẫu hoá đơn</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070744/PXKKVCNB_220826-8.png"
+                    },
+                    {
+                        text: "Tại mục <b class=\"font-bold text-[#166def]\">Loại hoá đơn</b> → chọn <b class=\"font-bold text-[#166def]\">Phiếu xuất kho kiêm vận chuyển nội bộ</b> → chọn <b class=\"font-bold text-[#166def]\">Ngôn ngữ</b> → nhấn trực tiếp vào bản xem trước hiển thị trên màn hình và nhấn <b class=\"font-bold text-[#166def]\">Tiếp tục</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070734/PXKKVCNB_220826-9.png"
+                    },
+                    {
+                        text: "Tại màn hình Chỉnh sửa mẫu: Nhập <b class=\"font-bold text-[#166def]\">Tên mẫu phiếu</b> (tối đa 100 ký tự) và <b class=\"font-bold text-[#166def]\">Ký hiệu</b> (2 ký tự cuối gồm chữ in hoa và số).",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070724/PXKKVCNB_220826-10.png"
+                    },
+                    {
+                        text: "Cấu hình <b class=\"font-bold text-[#166def]\">Nội dung phiếu</b>: Tích chọn/kéo thả trường bên xuất và bên nhận, nhập số dòng hàng hóa, cấu hình thông tin phiếu chuyển đổi và ngắt trang.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070714/PXKKVCNB_220826-11.png"
+                    },
+                    {
+                        text: "Thiết lập <b class=\"font-bold text-[#166def]\">Giao diện &amp; màu sắc</b>: Chọn phông chữ, màu sắc, tải ảnh Logo (tối đa 2MB), ảnh nền, viền và kiểm tra với các chế độ Phiếu gốc, Phiếu chuyển đổi, Dữ liệu mẫu.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070700/PXKKVCNB_220826-12.png"
+                    },
+                    {
+                        text: "Xem trước và nhấn <b class=\"font-bold text-[#166def]\">Lưu</b> để hoàn tất. Bạn có thể Chỉnh sửa, Sao chép (nhân bản) hoặc quản lý Ngừng sử dụng / Xóa mẫu tại danh sách mẫu.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070640/PXKKVCNB_220826-14.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Mẫu phiếu xuất kho nội bộ sau khi bên chị đã phát hành cho các chuyến hàng tuần trước rồi thì có đổi lại ký hiệu mẫu hoặc xóa bỏ được không em?",
+                    advice: "Dạ nếu một mẫu phiếu đã được sử dụng để phát hành dù chỉ 1 lần thì hệ thống sẽ khóa ký hiệu và không cho xóa mẫu để bảo toàn tính pháp lý của dữ liệu Thuế ạ. Nếu cần ký hiệu mới, chị chỉ cần bấm Sao chép để tạo mẫu mới sử dụng song song rất tiện lợi ạ!"
+                },
+                quiz: {
+                    question: "Mẫu phiếu xuất kho kiêm vận chuyển nội bộ đã từng được phát hành thành công có thể bị xóa hoàn toàn khỏi hệ thống.",
+                    answer: false,
+                    explanation: "Mẫu phiếu đã phát sinh phát hành sẽ không thể chỉnh sửa Ký hiệu và không thể xóa bỏ để đảm bảo tính toàn vẹn dữ liệu kế toán và thuế."
+                }
+            },
+            {
+                title: "Lập phiếu và phát hành ngay",
+                situation: "Khi cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tạo, ký số và phát hành phiếu</b> xuất kho nội bộ chính thức gửi Cơ quan Thuế cho <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">chuyến hàng điều chuyển thực tế</b>.",
+                steps: [
+                    {
+                        text: "Truy cập menu <b class=\"font-bold text-[#166def]\">Hóa đơn</b> → chọn <b class=\"font-bold text-[#166def]\">Phiếu xuất kho kiêm vận chuyển nội bộ</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070601/PXKKVCNB_220826-18.png"
+                    },
+                    {
+                        text: "Nhấn <b class=\"font-bold text-[#166def]\">+ Lập phiếu xuất kho</b> → chọn <b class=\"font-bold text-[#166def]\">Phiếu xuất kho</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070549/PXKKVCNB_220826-19.png"
+                    },
+                    {
+                        text: "Ghi nhận đầy đủ thông tin: Chọn <b class=\"font-bold text-[#166def]\">Ký hiệu</b> mẫu, <b class=\"font-bold text-[#166def]\">Ngày</b> lập, Thông tin bên xuất (Lệnh điều động, địa chỉ, phương tiện), Thông tin bên nhận (Tên đơn vị, MST, địa chỉ) và chi tiết Hàng hóa.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070539/PXKKVCNB_220826-20.png"
+                    },
+                    {
+                        text: "Nhấn <b class=\"font-bold text-[#166def]\">Xem trước</b> để kiểm tra PDF, sau đó nhấn <b class=\"font-bold text-[#166def]\">Phát hành</b> (xác nhận cảnh báo nếu phát hành phiếu lùi ngày).",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070529/PXKKVCNB_220826-21.png"
+                    },
+                    {
+                        text: "Chọn loại <b class=\"font-bold text-[#166def]\">Chữ ký số</b> (KiotViet IntrustCA từ xa hoặc USB Token) → nhấn <b class=\"font-bold text-[#166def]\">Ký số và phát hành</b>. Hệ thống tự động sinh số phiếu và gửi CQT cấp mã.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070511/PXKKVCNB_220826-23.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Nếu bên anh lập phiếu xuất kho mà chọn ngày trong quá khứ so với hôm nay thì phần mềm có cảnh báo gì không em?",
+                    advice: "Dạ có anh nhé! Khi phát hành phiếu có ngày lập khác ngày hiện tại (ghi lùi ngày), KiotViet sẽ hiển thị ngay thông báo cảnh báo để anh xác nhận trước khi tiếp tục, giúp tránh sơ suất phát hành sai thời điểm quy định ạ!"
+                },
+                quiz: {
+                    question: "Sau khi thực hiện Ký số và phát hành thành công, nội dung thông tin trên phiếu xuất kho sẽ bị khóa và gửi lên Cơ quan Thuế.",
+                    answer: true,
+                    explanation: "Sau khi hoàn tất bước ký số và phát hành, dữ liệu phiếu bị khóa để đảm bảo tính toàn vẹn và hợp lệ theo quy định chứng từ điện tử của Cơ quan Thuế."
+                }
+            },
+            {
+                title: "Lưu nháp và phát hành sau",
+                situation: "Khi đang tạo phiếu nhưng <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">chưa điền đủ thông tin giao hàng</b> hoặc <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">chưa muốn ký số ngay</b>, bạn có thể lưu nháp để tiếp tục hoàn thiện và phát hành sau.",
+                steps: [
+                    {
+                        text: "Thực hiện nhập liệu các thông tin sẵn có trên màn hình lập phiếu.",
+                        img: null
+                    },
+                    {
+                        text: "Nhấn <b class=\"font-bold text-[#166def]\">Lưu &amp; Tạo mới</b> để lưu nháp phiếu hiện tại và mở màn lập phiếu mới, hoặc nhấn mũi tên cạnh nút chọn <b class=\"font-bold text-[#166def]\">Lưu</b> để lưu nháp và quay về danh sách.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070502/PXKKVCNB_220826-24.png"
+                    },
+                    {
+                        text: "Phiếu lưu nháp hiển thị ở danh sách với trạng thái <b class=\"font-bold text-[#166def]\">Nháp</b> (chưa cấp số). Khi cần xử lý tiếp, mở phiếu và nhấn <b class=\"font-bold text-[#166def]\">Chỉnh sửa</b> để hoàn thiện và phát hành.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070441/PXKKVCNB_220826-26.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Bên chị muốn thủ kho kê danh sách hàng xuất trước, rồi chiều kế toán trưởng mới cắm chữ ký số để phát hành thì làm thế nào?",
+                    advice: "Dạ quy trình này rất tiện lợi trên KiotViet ạ! Thủ kho chỉ cần lập phiếu và chọn Lưu nháp. Khi nào sẵn sàng phát hành, kế toán chỉ việc mở lại phiếu nháp, kiểm tra lại thông tin và cắm Token bấm Ký số và phát hành là xong ạ!"
+                },
+                quiz: {
+                    question: "Phiếu xuất kho ở trạng thái Lưu nháp đã được hệ thống tự động sinh số phiếu chính thức.",
+                    answer: false,
+                    explanation: "Phiếu lưu nháp chỉ lưu tạm dữ liệu trên hệ thống nội bộ và chưa được cấp số phiếu chính thức cho đến khi được Ký số và phát hành."
+                }
+            },
+            {
+                title: "Import phiếu",
+                situation: "Doanh nghiệp có sẵn danh sách nhiều phiếu xuất kho từ nguồn khác và muốn <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">đẩy hàng loạt lên hệ thống</b> (<b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tối đa 1.000 phiếu/lần</b>) để lưu nháp hoặc phát hành nhanh chóng.",
+                steps: [
+                    {
+                        text: "Trên màn hình PXK kiêm VC nội bộ, nhấn nút <b class=\"font-bold text-[#166def]\">Import file</b> → chọn Mẫu phiếu → nhấn <b class=\"font-bold text-[#166def]\">Tải file mẫu</b>. Điền dữ liệu vào sheet DU_LIEU_IMPORT (sử dụng <b class=\"font-bold text-[#166def]\">Mã nhóm phiếu</b> để gộp dòng hàng thành 1 phiếu).",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070432/PXKKVCNB_220826-27.png"
+                    },
+                    {
+                        text: "Tải file Excel lên popup (nếu bảng đã có dữ liệu, chọn <b class=\"font-bold text-[#166def]\">Ghi đè</b> hoặc <b class=\"font-bold text-[#166def]\">Thêm vào</b> dữ liệu hiện tại) → nhấn <b class=\"font-bold text-[#166def]\">Thực hiện</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070356/PXKKVCNB_220826-31.png"
+                    },
+                    {
+                        text: "Hệ thống phân loại thành 2 tab: <b class=\"font-bold text-[#166def]\">Phiếu xuất kho hợp lệ</b> và <b class=\"font-bold text-[#166def]\">Phiếu xuất kho bị sai định dạng thông tin</b>. Tại tab lỗi, các ô sai tô màu đỏ, rê chuột xem lý do và bấm vào để sửa trực tiếp.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070317/PXKKVCNB_220826-35.png"
+                    },
+                    {
+                        text: "Nếu có nhiều lỗi, nhấn <b class=\"font-bold text-[#166def]\">Tải file mô tả lỗi</b> để sửa trực tiếp trong Excel (các ô lỗi có ghi chú hướng dẫn chi tiết) rồi tải lại lên hệ thống.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070250/PXKKVCNB_220826-38.png"
+                    },
+                    {
+                        text: "Khi dữ liệu đã chuẩn, chọn <b class=\"font-bold text-[#166def]\">Ghi tạm</b> để lưu thành trạng thái Nháp hoặc chọn <b class=\"font-bold text-[#166def]\">Phát hành phiếu</b> để thực hiện ký số đồng loạt.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070231/PXKKVCNB_220826-40.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Khi import file Excel nhiều mặt hàng vào một phiếu xuất kho thì làm thế nào để KiotViet biết gom lại thành cùng 1 phiếu hả em?",
+                    advice: "Dạ rất đơn giản ạ! Trong file Excel mẫu, chị chỉ cần điền cùng một 'Mã nhóm phiếu' cho các dòng hàng đó. Hệ thống KiotViet sẽ tự động gộp tất cả các dòng có chung mã nhóm thành 1 phiếu xuất kho duy nhất ạ!"
+                },
+                quiz: {
+                    question: "Tính năng Tải file mô tả lỗi khi import cho phép tải về file Excel có gắn sẵn comment hướng dẫn chi tiết tại các ô bị sai.",
+                    answer: true,
+                    explanation: "File mô tả lỗi giữ nguyên cấu trúc chuẩn, tô đỏ các ô lỗi và đính kèm comment Excel hướng dẫn cụ thể điều kiện vi phạm và cách sửa đúng."
+                }
+            }
+        ];
+
+        const ADVANCED_LESSONS = [
+            {
+                category: 'feature',
+                title: "Quản lý danh sách phiếu",
+                situation: "Khi bạn cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">theo dõi, tìm kiếm</b>, xuất file Excel và <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">thao tác nhanh hàng loạt</b> với các phiếu xuất kho nội bộ đã lập.",
+                steps: [
+                    {
+                        text: "Sử dụng các tab trạng thái trên đầu màn hình để lọc nhanh: <b class=\"font-bold text-[#166def]\">Tất cả, Nháp, Phát hành lỗi, Gửi CQT lỗi, Chờ CQT cấp mã, Đã cấp mã, CQT từ chối</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070147/PXKKVCNB_220826-45.png"
+                    },
+                    {
+                        text: "Sử dụng thanh tìm kiếm và bộ lọc để tra cứu theo: Số hóa đơn, MST, đơn vị nhận, Lệnh điều động số, người xuất, phương tiện, tên hàng, kỳ xuất...",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070136/PXKKVCNB_220826-46.png"
+                    },
+                    {
+                        text: "Tùy biến cột hiển thị bằng biểu tượng thiết lập cột hoặc nhấn <b class=\"font-bold text-[#166def]\">Xuất file</b> để tải danh sách về máy tính dưới dạng file Excel.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070100/PXKKVCNB_220826-49.png"
+                    },
+                    {
+                        text: "Tích chọn một hoặc nhiều phiếu để kích hoạt thanh thao tác nhanh: <b class=\"font-bold text-[#166def]\">Phát hành hàng loạt, Gửi email, Xem PDF, Tải file (PDF/ZIP), Sao chép, Chuyển đổi phiếu giấy, Xóa phiếu</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070048/PXKKVCNB_220826-50.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Chị muốn xuất báo cáo danh sách tất cả các chuyến hàng xuất kho nội bộ trong tháng ra file Excel để gửi giám đốc thì làm ở đâu em?",
+                    advice: "Dạ chị chỉ cần vào danh sách Phiếu xuất kho, chọn bộ lọc thời gian trong tháng rồi nhấn nút 'Xuất file' ở góc trên bên phải là hệ thống sẽ tải ngay file Excel chi tiết về máy tính cho chị ạ!"
+                },
+                quiz: {
+                    question: "Thanh công cụ thao tác nhanh trên danh sách cho phép người dùng phát hành hàng loạt nhiều phiếu đang ở trạng thái Nháp cùng lúc.",
+                    answer: true,
+                    explanation: "KiotViet hỗ trợ tích chọn nhiều phiếu Nháp trên danh sách và bấm nút Phát hành để ký số và gửi Cơ quan Thuế đồng loạt."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Xem chi tiết phiếu và Lịch sử truyền nhận",
+                situation: "Khi bạn cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">xem lại nội dung phiếu đã lưu</b>, kiểm tra lý do bị <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">Cơ quan Thuế từ chối</b> hoặc theo dõi <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">lịch sử gửi nhận file XML</b>.",
+                steps: [
+                    {
+                        text: "Nhấn vào phiếu cần xem trên danh sách để mở màn hình chi tiết.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070037/PXKKVCNB_220826-51.png"
+                    },
+                    {
+                        text: "Tùy theo trạng thái của phiếu, hệ thống hỗ trợ các nút: <b class=\"font-bold text-[#166def]\">Xóa, Sao chép, Tải xuống, Gửi email, Phát hành, Chỉnh sửa, Xem PDF, Xử lý phiếu</b> (điều chỉnh, thay thế, thông báo sai sót, chuyển đổi giấy).",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070027/PXKKVCNB_220826-52.png"
+                    },
+                    {
+                        text: "Với phiếu ở trạng thái <b class=\"font-bold text-[#166def]\">CQT từ chối</b>, hệ thống hiển thị chi tiết lý do từ chối từ Cơ quan Thuế ngay trên màn hình.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070011/PXKKVCNB_220826-53.png"
+                    },
+                    {
+                        text: "Chuyển sang tab <b class=\"font-bold text-[#166def]\">Lịch sử truyền nhận với CQT</b> để theo dõi các mốc thời gian, Mã thông điệp và tải file XML của từng bước truyền nhận.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070000/PXKKVCNB_220826-54.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Nếu phiếu xuất kho của chị bị Cơ quan Thuế báo từ chối cấp mã thì làm sao chị biết cụ thể bị lỗi gì để sửa hả em?",
+                    advice: "Dạ chị chỉ cần nhấn mở chi tiết phiếu đó ra, hệ thống KiotViet sẽ hiển thị trực tiếp dòng thông báo nguyên nhân từ chối do Thuế trả về để mình nắm rõ và điều chỉnh lại cho chuẩn xác ạ!"
+                },
+                quiz: {
+                    question: "Tab Lịch sử truyền nhận với CQT cho phép tải file dữ liệu định dạng XML của từng bước gửi và nhận thông điệp với Thuế.",
+                    answer: true,
+                    explanation: "Người dùng có thể tra cứu Mã thông điệp và tải về file XML nguyên bản ở mọi mốc truyền nhận dữ liệu với Cơ quan Thuế."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Tự động tính toán số lượng thực nhập",
+                situation: "Hệ thống hỗ trợ <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tự động điền số lượng thực nhập</b> dựa trên số lượng thực xuất nhằm giảm bớt thao tác và <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">kiểm soát số liệu giao nhận</b> chuẩn xác.",
+                steps: [
+                    {
+                        text: "Tại bảng thông tin hàng hóa trên màn hình lập phiếu, nhập số lượng vào cột <b class=\"font-bold text-[#166def]\">SL thực xuất</b>.",
+                        img: null
+                    },
+                    {
+                        text: "Hệ thống tự động sao chép giá trị này sang cột <b class=\"font-bold text-[#166def]\">SL thực nhập</b>. Người dùng có thể chủ động chỉnh sửa lại số lượng thực nhập nếu thực tế giao nhận có chênh lệch.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22065951/PXKKVCNB_220826-55.png"
+                    },
+                    {
+                        text: "<i>Lưu ý:</i> Số lượng thực nhập không được phép lớn hơn số lượng thực xuất.",
+                        img: null
+                    }
+                ],
+                flashcard: {
+                    situation: "Khi xuất kho điều chuyển 100 sản phẩm nhưng bên chi nhánh nhận phát hiện lỗi 2 cái, thực nhận 98 cái thì ghi nhận thế nào em?",
+                    advice: "Dạ mặc định hệ thống tự điền 100 vào cột thực nhập, nhưng anh/chị hoàn toàn có thể gõ sửa lại cột SL thực nhập thành 98 cho đúng thực tế nhận hàng ạ. Hệ thống chỉ kiểm soát không cho phép nhập số thực nhập lớn hơn 100 thôi ạ!"
+                },
+                quiz: {
+                    question: "Hệ thống KiotViet cho phép người dùng nhập Số lượng thực nhập lớn hơn Số lượng thực xuất trên Phiếu xuất kho nội bộ.",
+                    answer: false,
+                    explanation: "KiotViet ràng buộc chặt chẽ quy tắc nghiệp vụ: Số lượng thực nhập không được phép lớn hơn số lượng thực xuất."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Gửi email phiếu xuất kho",
+                situation: "Khi bạn cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">gửi trực tiếp bản mềm phiếu</b> (kèm file XML và PDF) cho người nhận hàng, tài xế vận chuyển hoặc các bộ phận liên quan <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">qua email để đối chiếu</b>.",
+                steps: [
+                    {
+                        text: "Gửi từ màn chi tiết: Mở chi tiết phiếu → nhấn <b class=\"font-bold text-[#166def]\">Gửi email</b> → nhập các địa chỉ email (ngăn cách bằng Enter hoặc dấu phẩy) → nhấn <b class=\"font-bold text-[#166def]\">Gửi mail</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22065942/PXKKVCNB_220826-56.png"
+                    },
+                    {
+                        text: "Gửi hàng loạt từ danh sách: Tích chọn nhiều phiếu → nhấn <b class=\"font-bold text-[#166def]\">Gửi email</b> trên thanh thao tác nhanh → nhập địa chỉ email → nhấn <b class=\"font-bold text-[#166def]\">Gửi mail</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22065934/PXKKVCNB_220826-57.png"
+                    },
+                    {
+                        text: "Hệ thống tự động gửi email chứa tệp XML và bản PDF thể hiện của phiếu xuất kho đến danh sách địa chỉ đã nhập.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22065916/PXKKVCNB_220826-59.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Một phiếu xuất kho chị muốn gửi cùng lúc cho cả tài xế và bạn quản lý kho nhận thì có gửi nhiều email được không em?",
+                    advice: "Dạ được chứ ạ! Trong ô Email, chị có thể gõ nhiều địa chỉ email khác nhau, chỉ cần bấm Enter hoặc dùng dấu phẩy để phân tách là hệ thống sẽ tự động gửi đồng thời đến tất cả mọi người ạ!"
+                },
+                quiz: {
+                    question: "Email gửi đi từ KiotViet tự động đính kèm cả tệp dữ liệu XML gốc và bản thể hiện PDF của phiếu xuất kho.",
+                    answer: true,
+                    explanation: "Hệ thống gửi email tích hợp đầy đủ file XML chuẩn thuế và file PDF thể hiện để các bên thuận tiện lưu trữ và đối soát."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Chuyển đổi phiếu giấy",
+                situation: "Khi bạn cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">bản in giấy chuyển đổi</b> của Phiếu xuất kho kiêm vận chuyển nội bộ để giao cho <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tài xế mang theo phương tiện</b> đi đường phục vụ kiểm tra lưu thông hàng hóa.",
+                steps: [
+                    {
+                        text: "Tại danh sách phiếu, tích chọn phiếu có trạng thái <b class=\"font-bold text-[#166def]\">Đã cấp mã</b> → chọn dấu 3 chấm → chọn <b class=\"font-bold text-[#166def]\">Chuyển đổi phiếu giấy</b> (hoặc mở chi tiết phiếu → chọn <b class=\"font-bold text-[#166def]\">Xử lý phiếu</b> → <b class=\"font-bold text-[#166def]\">Chuyển đổi phiếu giấy</b>).",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22065906/PXKKVCNB_220826-60.png"
+                    },
+                    {
+                        text: "Hệ thống hiển thị popup xác nhận, tự động điền tên từ tài khoản đăng nhập vào ô <b class=\"font-bold text-[#166def]\">Người chuyển đổi</b> (có thể sửa lại nếu cần).",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22065849/PXKKVCNB_220826-62.png"
+                    },
+                    {
+                        text: "Nhấn <b class=\"font-bold text-[#166def]\">Xác nhận</b> để phần mềm thực hiện chuyển đổi và hiển thị bản PDF có tiêu đề phiếu chuyển đổi để bạn in hoặc tải về.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22065841/PXKKVCNB_220826-63.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Tài xế giao hàng liên tỉnh cần mang chứng từ giấy gì của phiếu xuất kho nội bộ để kiểm tra trên đường không bị phạt em?",
+                    advice: "Dạ anh chỉ cần vào KiotViet, chọn phiếu xuất đã được Cơ quan Thuế cấp mã rồi bấm 'Chuyển đổi phiếu giấy' và in ra bản cứng. Trên phiếu sẽ có ghi chú chuyển đổi hợp pháp theo đúng quy định kiểm tra hàng hóa lưu thông ạ!"
+                },
+                quiz: {
+                    question: "Thao tác Chuyển đổi phiếu giấy có thể thực hiện trên các phiếu đang ở trạng thái Lưu nháp.",
+                    answer: false,
+                    explanation: "Chức năng Chuyển đổi phiếu giấy chỉ hiển thị và áp dụng đối với những phiếu đã được Cơ quan Thuế cấp mã (trạng thái Đã cấp mã)."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Xử lý các lỗi thường gặp",
+                situation: "Nhận biết nguyên nhân và cách xử lý nhanh khi hệ thống <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">cảnh báo lỗi thiết lập mẫu</b>, <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">lỗi lập phiếu/ký số</b> hoặc khi bị <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">Cơ quan Thuế từ chối cấp mã</b>.",
+                steps: [
+                    {
+                        text: "Lỗi thiết lập mẫu: <b class=\"font-bold text-[#166def]\">Tên mẫu/Ký hiệu đã tồn tại</b> (đổi tên/ký hiệu khác vì không được trùng trong năm); <b class=\"font-bold text-[#166def]\">Ảnh vượt quá 2MB</b> (nén dung lượng ảnh logo/nền trước khi tải).",
+                        img: null
+                    },
+                    {
+                        text: "Lỗi lập phiếu &amp; phát hành: <b class=\"font-bold text-[#166def]\">Thiếu trường bắt buộc</b> (hệ thống khoanh đỏ chặn ký số); <b class=\"font-bold text-[#166def]\">Mã số thuế không hợp lệ</b> (kiểm tra đúng định dạng 10, 12 hoặc 14 chữ số); <b class=\"font-bold text-[#166def]\">Chứng thư số không hợp lệ</b> (kiểm tra hạn dùng và cắm lại Token).",
+                        img: null
+                    },
+                    {
+                        text: "Lỗi từ Cơ quan Thuế: Phiếu chuyển trạng thái <b class=\"font-bold text-[#166def]\">CQT từ chối</b>, mở chi tiết để đọc thông điệp lỗi của Thuế và khóa toàn bộ nội dung phiếu.",
+                        img: null
+                    }
+                ],
+                flashcard: {
+                    situation: "Khi chị bấm Ký số và phát hành mà hệ thống báo lỗi không ký được thì cần kiểm tra những gì hả em?",
+                    advice: "Dạ chị kiểm tra 2 điểm chính giúp em: Một là xem trên màn hình có ô thông tin nào bị viền đỏ báo thiếu không; Hai là kiểm tra xem USB Token hoặc chữ ký số KiotViet IntrustCA có đang hoạt động tốt và còn hạn dùng không nhé ạ!"
+                },
+                quiz: {
+                    question: "Mã số thuế của đơn vị nhận hàng trên Phiếu xuất kho kiêm vận chuyển nội bộ phải có độ dài đúng 10, 12 hoặc 14 chữ số.",
+                    answer: true,
+                    explanation: "Theo quy định Thuế, mã số thuế doanh nghiệp phải đảm bảo chuẩn định dạng độ dài 10 chữ số (doanh nghiệp mẹ) hoặc 12, 14 chữ số (chi nhánh/đơn vị trực thuộc)."
+                }
+            }
+        ];
+
+        let currentPage = (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '') ? 'intro-video' : 'intro-infographic';
+        let currentZoom = 100;
+        let isAdvancedUnlocked = false;
+        let isSidebarCollapsed = false;
+        let viewedPages = new Set([currentPage]);
+        let userAnswers = {};
+
+        function isMobile() {
+            return window.innerWidth < 768;
+        }
+
+        function getLinearNavigationList() {
+            let list = [];
+
+            if (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '') {
+                list.push({ id: 'intro-video', title: 'Video hướng dẫn' });
+            }
+
+            list.push({ id: 'intro-infographic', title: 'Infographic' });
+            list.push({ id: 'intro-overview', title: 'Lợi ích nổi bật' });
+            list.push({ id: 'intro-glossary', title: 'Thuật ngữ nền tảng' });
+
+            BASIC_LESSONS.forEach((l, idx) => {
+                list.push({ id: `basic-${idx}`, title: l.title, scope: 'basic', index: idx });
+            });
+
+            if (typeof isAdvancedUnlocked !== 'undefined' && isAdvancedUnlocked && typeof ADVANCED_LESSONS !== 'undefined') {
+                ADVANCED_LESSONS.forEach((l, idx) => {
+                    list.push({ id: `advanced-${idx}`, title: l.title, scope: 'advanced', index: idx });
+                });
+            }
+            return list;
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            applyStateFromHash(true);
+            window.addEventListener('hashchange', function() {
+                applyStateFromHash(false);
+            });
+        });
+
+        function syncStateToHash() {
+            const parts = [];
+            parts.push(currentZoom);
+            parts.push(isAdvancedUnlocked ? 'nc' : 'cb');
+            const newHash = '#' + parts.join('&');
+            if (window.location.hash !== newHash) {
+                try {
+                    if (window.location.protocol === 'file:') {
+                        window.location.hash = newHash;
+                    } else {
+                        history.replaceState(null, '', newHash);
+                    }
+                } catch(e) {
+                    try { window.location.hash = newHash; } catch(err) {}
+                }
+            }
+        }
+
+        function applyStateFromHash(isInitial = false) {
+            const rawHash = (window.location.hash || '').replace(/^#/, '').toLowerCase().trim();
+
+            // 1. Phân tích Zoom (#100, #90, #80, #70, #120, #150): Mặc định là 100 nếu không có trong URL
+            let targetZoom = 100;
+            const zoomMatch = rawHash.match(/\b(70|80|90|100|120|150)\b/) || rawHash.match(/(?:zoom[=:]?|z)(\d{2,3})/);
+            if (zoomMatch) {
+                const zVal = parseInt(zoomMatch[1], 10);
+                if ([70, 80, 90, 100, 120, 150].includes(zVal)) {
+                    targetZoom = zVal;
+                }
+            }
+            setAppZoom(targetZoom, false);
+
+            // 2. Phân tích Chế độ Nâng cao: Mặc định là #cb (Toggle OFF, ẩn nội dung nâng cao)
+            // Chỉ bật khi trong hash có từ khóa 'nc' hoặc 'adv' hoặc 'advanced'
+            let targetAdv = false;
+            if (/\b(nc|adv|advanced|nangcao|full|all)\b/.test(rawHash) || /adv(?:anced)?=(?:1|true)/.test(rawHash)) {
+                targetAdv = true;
+            }
+            handleAdvancedToggle(targetAdv, false);
+
+            // 3. Tùy chọn: Nhảy thẳng đến trang cụ thể nếu hash có ID trang (#basic-1, #intro-video...)
+            const pageMatch = rawHash.match(/(intro-(?:video|infographic|overview|glossary)|basic-\d+|advanced-\d+)/);
+            if (pageMatch) {
+                navGoToPage(pageMatch[1]);
+            } else if (isInitial) {
+                const defaultPage = (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '') ? 'intro-video' : 'intro-infographic';
+                navGoToPage(defaultPage);
+            }
+        }
+
+        function stepZoom(delta) {
+            const levels = [70, 80, 90, 100, 120, 150];
+            let idx = levels.indexOf(currentZoom);
+            if (idx === -1) idx = levels.indexOf(100);
+            const nextIdx = Math.max(0, Math.min(levels.length - 1, idx + delta));
+            setAppZoom(levels[nextIdx]);
+        }
+
+        function showAdvTooltip(targetEl) {
+            const tip = document.getElementById('adv-cluster-tooltip');
+            if (!tip) return;
+            const sidebar = document.getElementById('app-sidebar');
+            const targetRect = targetEl.getBoundingClientRect();
+            const sidebarRect = sidebar ? sidebar.getBoundingClientRect() : targetRect;
+            
+            tip.classList.remove('hidden');
+
+            if (window.innerWidth < 640) {
+                tip.style.left = '16px';
+                tip.style.right = '16px';
+                tip.style.width = 'auto';
+                tip.style.top = (targetRect.bottom + 8) + 'px';
+            } else {
+                tip.style.width = '18rem';
+                tip.style.right = 'auto';
+                const leftPos = Math.max(sidebarRect.right, targetRect.right) + 12;
+                tip.style.left = leftPos + 'px';
+                const tipHeight = tip.offsetHeight || 80;
+                let topPos = targetRect.top + (targetRect.height / 2) - (tipHeight / 2);
+                if (topPos + tipHeight > window.innerHeight - 20) {
+                    topPos = window.innerHeight - tipHeight - 20;
+                }
+                tip.style.top = Math.max(10, topPos) + 'px';
+            }
+        }
+
+        function hideAdvTooltip() {
+            const tip = document.getElementById('adv-cluster-tooltip');
+            if (tip) tip.classList.add('hidden');
+        }
+
+        function setAppZoom(val, syncHash = true) {
+            currentZoom = val;
+            const fontMap = {
+                70: '11.5px',
+                80: '13px',
+                90: '14.5px',
+                100: '16px',
+                120: '19.2px',
+                150: '24px'
+            };
+            document.documentElement.style.fontSize = fontMap[val] || '16px';
+
+            const zoomOutBtn = document.getElementById('nav-zoom-out-btn');
+            const zoomInBtn = document.getElementById('nav-zoom-in-btn');
+            if (zoomOutBtn) {
+                zoomOutBtn.disabled = (val <= 70);
+            }
+            if (zoomInBtn) {
+                zoomInBtn.disabled = (val >= 150);
+            }
+
+            if (syncHash) syncStateToHash();
+        }
+
+        function handleAdvancedToggle(checked, syncHash = true) {
+            isAdvancedUnlocked = checked;
+            const contentEl = document.getElementById('sidebar-advanced-content');
+            const sidebarToggle = document.getElementById('sidebar-advanced-toggle');
+            if (sidebarToggle) sidebarToggle.checked = checked;
+
+            if (checked) {
+                if (contentEl) contentEl.classList.remove('hidden');
+            } else {
+                if (contentEl) contentEl.classList.add('hidden');
+                if (currentPage && currentPage.startsWith('advanced-')) {
+                    navGoToPage('basic-0');
+                }
+            }
+            renderSidebar();
+            renderCurrentPageView();
+            updateSideNavButtons();
+            if (syncHash) syncStateToHash();
+        }
+
+        function toggleSidebarCollapse() {
+            const sidebar = document.getElementById('app-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const icon = document.getElementById('sidebar-toggle-icon');
+
+            if (isMobile()) {
+                const isOpen = !sidebar.classList.contains('-translate-x-full');
+                if (isOpen) {
+                    sidebar.classList.add('-translate-x-full');
+                    backdrop.classList.add('hidden');
+                    icon.className = 'fa-solid fa-bars-staggered text-xs';
+                } else {
+                    sidebar.classList.remove('-translate-x-full');
+                    backdrop.classList.remove('hidden');
+                    icon.className = 'fa-solid fa-xmark text-xs';
+                }
+            } else {
+                isSidebarCollapsed = !isSidebarCollapsed;
+                if (isSidebarCollapsed) {
+                    sidebar.style.width = '0px';
+                    sidebar.style.minWidth = '0px';
+                    sidebar.style.transform = 'translateX(-100%)';
+                    sidebar.style.opacity = '0';
+                    icon.className = 'fa-solid fa-arrow-right-to-bracket text-xs';
+                } else {
+                    sidebar.style.width = '';
+                    sidebar.style.minWidth = '';
+                    sidebar.style.transform = 'translateX(0)';
+                    sidebar.style.opacity = '1';
+                    icon.className = 'fa-solid fa-bars-staggered text-xs';
+                }
+            }
+        }
+
+        function toggleAdvChildGroup(sub) {
+            const p = document.getElementById(`panel-adv-${sub}`);
+            const icon = document.getElementById(`icon-adv-${sub}`);
+            p.classList.toggle('hidden');
+            icon.style.transform = p.classList.contains('hidden') ? 'rotate(-90deg)' : 'rotate(0deg)';
+        }
+
+        function renderSidebar() {
+            const basicContainer = document.getElementById('accordion-panel-basic');
+            if (basicContainer) {
+                basicContainer.innerHTML = BASIC_LESSONS.map((lesson, idx) => {
+                    const isViewed = viewedPages.has(`basic-${idx}`);
+                    const isActive = (currentPage === `basic-${idx}`);
+                    return `
+                        <button onclick="navGoToPage('basic-${idx}')" class="sidebar-item-btn w-full text-left p-1.5 rounded-lg text-xs flex items-start justify-between gap-1.5 cursor-pointer leading-tight ${isActive ? 'active-lesson-basic text-white' : 'text-slate-700 hover:bg-blue-100/60 font-medium'}">
+                            <div class="flex items-start gap-1.5 flex-1 min-w-0">
+                                <i class="fa-regular fa-lightbulb lesson-icon text-xs shrink-0 mt-0.5 ${isActive ? 'text-white' : 'text-[#166def]'}"></i>
+                                <span class="break-words flex-1">${lesson.title}</span>
+                            </div>
+                            ${isViewed ? `<i class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 mt-0.5" title="Đã học"></i>` : ''}
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            if (isAdvancedUnlocked) {
+                const fPanel = document.getElementById('panel-adv-features');
+                const mPanel = document.getElementById('panel-adv-mobile');
+                const pPanel = document.getElementById('panel-adv-pos');
+
+                let fHTML = '', mHTML = '', pHTML = '';
+
+                ADVANCED_LESSONS.forEach((lesson, idx) => {
+                    const isViewed = viewedPages.has(`advanced-${idx}`);
+                    const isActive = (currentPage === `advanced-${idx}`);
+                    const btnHTML = `
+                        <button onclick="navGoToPage('advanced-${idx}')" class="sidebar-item-btn w-full text-left p-1.5 rounded-lg text-xs flex items-start justify-between gap-1.5 cursor-pointer leading-tight ${isActive ? 'active-lesson-advanced text-white' : 'text-slate-700 hover:bg-emerald-100/60 font-medium'}">
+                            <div class="flex items-start gap-1.5 flex-1 min-w-0">
+                                <i class="fa-regular fa-lightbulb lesson-icon text-xs shrink-0 mt-0.5 ${isActive ? 'text-white' : 'text-emerald-600'}"></i>
+                                <span class="break-words flex-1">${lesson.title}</span>
+                            </div>
+                            ${isViewed ? `<i class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 mt-0.5" title="Đã học"></i>` : ''}
+                        </button>
+                    `;
+                    if (lesson.category === 'feature') fHTML += btnHTML;
+                    else if (lesson.category === 'mobile') mHTML += btnHTML;
+                    else if (lesson.category === 'pos') pHTML += btnHTML;
+                });
+
+                if (fPanel) fPanel.innerHTML = fHTML;
+                if (mPanel) {
+                    mPanel.innerHTML = mHTML;
+                    document.getElementById('sidebar-subgroup-mobile').className = mHTML ? '' : 'hidden';
+                }
+                if (pPanel) {
+                    pPanel.innerHTML = pHTML;
+                    document.getElementById('sidebar-subgroup-pos').className = pHTML ? '' : 'hidden';
+                }
+            }
+
+            (function() {
+                const videoBtn = document.getElementById('subbtn-intro-video');
+                if (videoBtn) {
+                    if (!LESSON_VIDEO_ID || LESSON_VIDEO_ID.trim() === '') {
+                        videoBtn.classList.add('hidden');
+                    } else {
+                        videoBtn.classList.remove('hidden');
+                    }
+                }
+            })();
+
+            ['intro-video', 'intro-infographic', 'intro-overview', 'intro-glossary'].forEach(id => {
+                const el = document.getElementById(`subbtn-${id}`);
+                if (el) {
+                    if (currentPage === id) {
+                        el.classList.add('active-sub');
+                    } else {
+                        el.classList.remove('active-sub');
+                    }
+                }
+            });
+        }
+
+        function updateSideNavButtons() {
+            const list = getLinearNavigationList();
+            const curIdx = list.findIndex(item => item.id === currentPage);
+            const prevBtn = document.getElementById('nav-btn-prev');
+            const nextBtn = document.getElementById('nav-btn-next');
+            if (!prevBtn || !nextBtn) return;
+
+            if (curIdx <= 0) {
+                prevBtn.disabled = true;
+                prevBtn.classList.add('opacity-0', 'pointer-events-none');
+            } else {
+                prevBtn.disabled = false;
+                prevBtn.classList.remove('opacity-0', 'pointer-events-none');
+            }
+        }
+
+        function navGoToPage(pageId) {
+            if (pageId === 'intro-video' && (!LESSON_VIDEO_ID || LESSON_VIDEO_ID.trim() === '')) {
+                pageId = 'intro-infographic';
+            }
+            currentPage = pageId;
+            viewedPages.add(pageId);
+            renderSidebar();
+            renderCurrentPageView();
+            updateSideNavButtons();
+            
+            if (isMobile()) {
+                const sidebar = document.getElementById('app-sidebar');
+                const backdrop = document.getElementById('sidebar-backdrop');
+                const icon = document.getElementById('sidebar-toggle-icon');
+                if (sidebar && backdrop && !sidebar.classList.contains('-translate-x-full')) {
+                    sidebar.classList.add('-translate-x-full');
+                    backdrop.classList.add('hidden');
+                    icon.className = 'fa-solid fa-bars-staggered text-xs';
+                }
+            }
+
+            const container = document.getElementById('dynamic-content-view');
+            if (container) container.scrollTop = 0;
+        }
+
+        function navStepLinear(direction) {
+            const list = getLinearNavigationList();
+            const curIdx = list.findIndex(item => item.id === currentPage);
+            if (curIdx === -1) return;
+
+            if (direction === 'next') {
+                if (curIdx === list.length - 1) {
+                    if (!isAdvancedUnlocked) {
+                        document.getElementById('modal-basic-complete').classList.remove('hidden');
+                    } else {
+                        document.getElementById('modal-advanced-complete').classList.remove('hidden');
+                    }
+                    return;
+                }
+                const nextItem = list[curIdx + 1];
+                navGoToPage(nextItem.id);
+            } else if (direction === 'prev') {
+                if (curIdx > 0) {
+                    const prevItem = list[curIdx - 1];
+                    navGoToPage(prevItem.id);
+                }
+            }
+        }
+
+        function restartFromBeginning() {
+            closeModal('modal-basic-complete');
+            closeModal('modal-advanced-complete');
+            const defaultPage = (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '') ? 'intro-video' : 'intro-infographic';
+            navGoToPage(defaultPage);
+        }
+
+        // RENDER GIAO DIỆN CHÍNH
+        function renderCurrentPageView() {
+            const container = document.getElementById('dynamic-content-view');
+            if (!container) return;
+
+            
+            // TRANG 1: VIDEO HƯỚNG DẪN (ƯU TIÊN ĐẦU TIÊN NẾU CÓ)
+            if (currentPage === 'intro-video') {
+                if (!LESSON_VIDEO_ID || LESSON_VIDEO_ID.trim() === '') {
+                    navGoToPage('intro-infographic');
+                    return;
+                }
+                container.innerHTML = `
+                    <div class="w-full flex-1 flex flex-col items-center justify-center py-2">
+                        <div class="w-full rounded-2xl overflow-hidden shadow-md bg-black border border-slate-200 my-auto" 
+                             style="aspect-ratio: 16/9; max-height: calc(100dvh - 84px); max-width: calc((100dvh - 84px) * 16 / 9);">
+                            <iframe class="w-full h-full" src="https://www.youtube.com/embed/${LESSON_VIDEO_ID}?rel=0&cc_load_policy=0&iv_load_policy=3&playsinline=1&modestbranding=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // TRANG 2: INFOGRAPHIC
+            if (currentPage === 'intro-infographic') {
+                container.innerHTML = `
+                    <div class="w-full flex-1 flex flex-col items-center justify-center py-2">
+                        <div class="w-full rounded-2xl overflow-hidden shadow-xs border border-slate-200 bg-white flex items-center justify-center my-auto" 
+                             style="aspect-ratio: 16/9; max-height: calc(100dvh - 84px); max-width: calc((100dvh - 84px) * 16 / 9);">
+                            <img src="https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/22070859/PXKKVCNB_220826-1.jpg" 
+                                 alt="Infographic Phiếu xuất kho kiêm vận chuyển nội bộ" 
+                                 class="w-full h-full object-contain select-none">
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // TRANG 2: LỢI ÍCH NỔI BẬT
+            if (currentPage === 'intro-overview') {
+                container.innerHTML = `
+                    <div class="w-full space-y-3.5 pb-6">
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-blue-200 shadow-xs space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider text-white bg-[#166def]">Giới thiệu chung</span>
+                            </div>
+                            <h2 class="text-base sm:text-lg font-black text-slate-900">Phiếu xuất kho kiêm vận chuyển nội bộ</h2>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Tính năng Quản lý Phiếu xuất kho kiêm vận chuyển nội bộ cung cấp giải pháp toàn diện giúp đơn vị vận hành trơn tru quy trình luân chuyển hàng hóa giữa các kho hoặc chi nhánh. Phân hệ này bao gồm từ việc thiết lập mẫu phiếu mang dấu ấn thương hiệu, lập phiếu đơn lẻ, import hàng loạt, cho đến ký số và phát hành chứng từ điện tử (Mẫu 03/XKNB) lên Cơ quan Thuế.
+                            </p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3">
+                            <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-star text-amber-500"></i> Lợi ích nổi bật dành cho Doanh nghiệp
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100 space-y-1.5">
+                                    <div class="w-7 h-7 rounded-lg bg-[#166def] text-white flex items-center justify-center font-black text-xs">
+                                        <i class="fa-solid fa-shield-halved"></i>
+                                    </div>
+                                    <h4 class="font-bold text-xs text-slate-800">Chuẩn hóa pháp lý</h4>
+                                    <p class="text-[11px] text-slate-600 leading-relaxed">Đáp ứng đúng quy định pháp luật (NĐ 123/2020 &amp; NĐ 70/2025), tránh rủi ro pháp lý khi kiểm tra hàng hóa trên đường vận chuyển.</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100 space-y-1.5">
+                                    <div class="w-7 h-7 rounded-lg bg-[#166def] text-white flex items-center justify-center font-black text-xs">
+                                        <i class="fa-solid fa-signature"></i>
+                                    </div>
+                                    <h4 class="font-bold text-xs text-slate-800">Quy trình khép kín</h4>
+                                    <p class="text-[11px] text-slate-600 leading-relaxed">Luồng lập phiếu, ký số và gửi Cơ quan Thuế hoàn toàn nằm trong một màn hình, không cần xuất file hay dùng phần mềm bên ngoài.</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100 space-y-1.5">
+                                    <div class="w-7 h-7 rounded-lg bg-[#166def] text-white flex items-center justify-center font-black text-xs">
+                                        <i class="fa-solid fa-file-import"></i>
+                                    </div>
+                                    <h4 class="font-bold text-xs text-slate-800">Tối ưu tốc độ</h4>
+                                    <p class="text-[11px] text-slate-600 leading-relaxed">Hỗ trợ Import hàng loạt giúp tạo hàng chục đến hàng trăm phiếu xuất kho chỉ trong một thao tác tải tệp lên.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 shadow-2xs space-y-1">
+                            <h4 class="text-xs font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-exclamation text-amber-600"></i> Lưu ý quan trọng khi vận hành:
+                            </h4>
+                            <ul class="text-xs text-amber-950 space-y-0.5 list-disc pl-5 font-medium leading-relaxed">
+                                <li>Đảm bảo đã nộp tờ khai và được Cơ quan Thuế chấp thuận loại chứng từ Phiếu xuất kho kiêm vận chuyển nội bộ trước khi thực hiện phát hành.</li>
+                                <li>Mẫu phiếu sau khi đã ký số và phát hành thành công sẽ bị khóa cấu hình ký hiệu để bảo toàn tính toàn vẹn dữ liệu kế toán và thuế.</li>
+                            </ul>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // TRANG 3: THUẬT NGỮ
+            if (currentPage === 'intro-glossary') {
+                container.innerHTML = `
+                    <div class="w-full space-y-3 pb-6">
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-blue-800 shadow-xs space-y-1">
+                            <div class="flex items-center gap-2 text-blue-800">
+                                <i class="fa-solid fa-book-bookmark text-base"></i>
+                                <h2 class="text-sm sm:text-base font-black uppercase">Thuật ngữ nền tảng</h2>
+                            </div>
+                            <p class="text-xs text-slate-600">Tra cứu các khái niệm, từ khóa nghiệp vụ và thuật ngữ để hiểu bối cảnh vận dụng tính năng.</p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">1. Phiếu xuất kho kiêm vận chuyển nội bộ (Mẫu 03/XKNB)</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Chứng từ điện tử theo quy định của Cơ quan Thuế (Nghị định 123/2020 &amp; Thông tư 78/2021) dùng để quản lý, theo dõi việc xuất và lưu thông hàng hóa giữa các kho, chi nhánh hoặc đơn vị phụ thuộc trong cùng một doanh nghiệp.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">2. Tờ khai đăng ký sử dụng (Mẫu 01/ĐKTĐ-HĐĐT)</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Mẫu tờ khai điện tử nộp lên Cơ quan Thuế để đăng ký mới hoặc thay đổi thông tin sử dụng loại hóa đơn/chứng từ Phiếu xuất kho kiêm vận chuyển nội bộ.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">3. Ký số &amp; Phát hành</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Quy trình sử dụng chữ ký số điện tử (KiotViet IntrustCA từ xa hoặc USB Token) để ký xác nhận tính pháp lý của phiếu và truyền dữ liệu trực tiếp lên Cơ quan Thuế để được cấp mã.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">4. Mã nhóm phiếu (Khi Import)</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Mã định danh do người dùng tự đặt trong file Excel import. Tất cả các dòng hàng hóa có cùng một Mã nhóm phiếu sẽ được hệ thống KiotViet tự động gom lại thành 1 phiếu xuất kho hoàn chỉnh duy nhất.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">5. Phiếu chuyển đổi giấy</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Bản in bằng giấy được chuyển đổi hợp pháp từ Phiếu xuất kho điện tử đã được Cơ quan Thuế cấp mã, dùng làm chứng từ mang theo phương tiện để phục vụ kiểm tra lưu thông hàng hóa trên đường.</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // CHI TIẾT BÀI HỌC CƠ BẢN HOẶC NÂNG CAO
+            let scope = '';
+            let index = 0;
+            if (currentPage.startsWith('basic-')) {
+                scope = 'basic';
+                index = parseInt(currentPage.split('-')[1]);
+            } else if (currentPage.startsWith('advanced-')) {
+                scope = 'advanced';
+                index = parseInt(currentPage.split('-')[1]);
+            }
+
+            if (scope) {
+                const lessons = (scope === 'basic') ? BASIC_LESSONS : ADVANCED_LESSONS;
+                const lesson = lessons[index];
+                const scopeColor = (scope === 'basic') ? '#166def' : '#16a34a';
+                const isLastBasicLesson = (scope === 'basic' && index === BASIC_LESSONS.length - 1);
+
+                container.innerHTML = `
+                    <div class="w-full space-y-3.5 pb-20 md:pb-6">
+                        <!-- TIÊU ĐỀ BÀI HỌC -->
+                        <div class="space-y-1 border-b border-slate-200 pb-2.5">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 text-[10px] font-black text-white rounded-full uppercase tracking-wider" style="background-color: ${scopeColor}">
+                                    ${scope === 'basic' ? 'Kiến thức cơ bản' : 'Kiến thức nâng cao'} - Thao tác ${index + 1}/${lessons.length}
+                                </span>
+                                <i class="fa-solid fa-circle-check text-emerald-500 text-sm" title="Đang học"></i>
+                            </div>
+                            <h2 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                                <span>${lesson.title}</span>
+                            </h2>
+                        </div>
+
+                        <!-- TÌNH HUỐNG THỰC TẾ -->
+                        <div class="p-3.5 sm:p-4 rounded-xl bg-gradient-to-r from-amber-50 via-orange-50/80 to-amber-50/50 border-2 border-amber-300 shadow-2xs space-y-1.5">
+                            <div class="flex items-center gap-2 text-amber-900">
+                                <div class="w-5 h-5 rounded-md bg-amber-500 text-white flex items-center justify-center text-[11px] shadow-xs shrink-0">
+                                    <i class="fa-solid fa-lightbulb"></i>
+                                </div>
+                                <h3 class="text-xs font-black uppercase tracking-wider text-amber-900">Tình huống thực tế:</h3>
+                            </div>
+                            <p class="text-xs sm:text-sm text-amber-950 leading-relaxed font-medium pl-7">${lesson.situation}</p>
+                        </div>
+
+                        <!-- QUY TRÌNH THỰC HIỆN -->
+                        <div class="space-y-3">
+                            <h3 class="text-xs font-black uppercase tracking-wider text-slate-500">Quy trình thực hiện:</h3>
+                            <div class="space-y-3">
+                                ${lesson.steps.map((step, sIdx) => `
+                                    <div class="space-y-1.5">
+                                        <div class="flex items-start gap-2.5">
+                                            <span class="w-5 h-5 rounded-full text-white text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5 shadow-2xs" style="background-color: ${scopeColor}">${sIdx + 1}</span>
+                                            <div class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">${step.text}</div>
+                                        </div>
+                                        ${step.img ? `
+                                            <div class="ml-7 rounded-xl overflow-hidden border border-slate-200 shadow-2xs bg-slate-100">
+                                                <img src="${step.img}" alt="UI Step ${sIdx + 1}" class="w-full h-auto object-cover">
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- 1️⃣ GÓC TƯ VẤN BÁN HÀNG -->
+                        <div class="pt-3 border-t border-slate-200 space-y-2">
+                            <h3 class="text-xs font-black uppercase tracking-wider text-slate-500 text-center">Góc tư vấn bán hàng:</h3>
+                            
+                            <div class="flashcard-3d-scene mx-auto max-w-lg w-full aspect-[4/3] min-h-[220px] my-3 cursor-pointer select-none" onclick="toggleFlashcard3D(this)">
+                                <div class="flashcard-3d-card">
+                                    <!-- MẶT TRƯỚC -->
+                                    <div class="flashcard-face bg-amber-50/95 border-2 border-amber-200 p-4 sm:p-6 shadow-xs flex flex-col justify-between">
+                                        <div class="flex items-center justify-between text-amber-950 border-b border-amber-200/80 pb-2">
+                                            <span class="text-xs font-black uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+                                                <i class="fa-solid fa-comments text-amber-600 text-sm"></i> Tình huống
+                                            </span>
+                                            <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full flex items-center gap-1 uppercase shadow-2xs whitespace-nowrap shrink-0">
+                                                Xem gợi ý <i class="fa-solid fa-rotate text-[9px]"></i>
+                                            </span>
+                                        </div>
+                                        
+                                        <div class="flex-1 flex items-center justify-center p-2 overflow-y-auto custom-scrollbar">
+                                            <p class="text-xs sm:text-sm text-slate-800 font-bold leading-relaxed text-center italic">"${lesson.flashcard.situation}"</p>
+                                        </div>
+
+                                        <div class="text-[10px] text-amber-700/80 text-center font-medium italic pt-1 border-t border-amber-200/50 whitespace-nowrap truncate">
+                                            <i class="fa-solid fa-hand-pointer text-[9px] mr-1"></i> Bấm vào thẻ để lật xem gợi ý tư vấn
+                                        </div>
+                                    </div>
+
+                                    <!-- MẶT SAU -->
+                                    <div class="flashcard-face flashcard-face-back bg-teal-50/95 border-2 border-teal-200 p-4 sm:p-6 shadow-xs flex flex-col justify-between">
+                                        <div class="flex items-center justify-between text-teal-950 border-b border-teal-200/80 pb-2">
+                                            <span class="text-xs font-black uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+                                                <i class="fa-solid fa-lightbulb text-teal-600 text-sm"></i> Gợi ý tư vấn
+                                            </span>
+                                            <span class="text-[10px] font-bold bg-teal-100 text-teal-800 px-2.5 py-0.5 rounded-full flex items-center gap-1 uppercase shadow-2xs whitespace-nowrap shrink-0">
+                                                Lật lại <i class="fa-solid fa-rotate text-[9px]"></i>
+                                            </span>
+                                        </div>
+
+                                        <div class="flex-1 flex items-center justify-center p-2 overflow-y-auto custom-scrollbar">
+                                            <p class="text-[11px] sm:text-sm text-slate-800 font-semibold leading-relaxed text-left">${lesson.flashcard.advice}</p>
+                                        </div>
+
+                                        <div class="text-[10px] text-teal-700/80 text-center font-medium italic pt-1 border-t border-teal-200/50 whitespace-nowrap truncate">
+                                            <i class="fa-solid fa-hand-pointer text-[9px] mr-1"></i> Bấm vào thẻ để quay lại tình huống
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2️⃣ KIỂM TRA NHANH KIẾN THỨC -->
+                        <div class="pt-3 border-t border-slate-200 space-y-2">
+                            <h3 class="text-xs font-black uppercase tracking-wider text-slate-500 text-center">Kiểm tra nhanh kiến thức:</h3>
+
+                            <div class="mx-auto max-w-lg w-full aspect-[4/3] min-h-[220px] my-3 p-4 sm:p-6 rounded-2xl bg-white border-2 border-slate-200 shadow-xs flex flex-col justify-between select-none">
+                                <div class="flex items-center justify-between text-slate-800 border-b border-slate-100 pb-2">
+                                    <span class="text-xs font-black uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap" style="color: ${scopeColor}">
+                                        <i class="fa-solid fa-circle-question text-sm"></i> Câu hỏi
+                                    </span>
+                                    <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full uppercase whitespace-nowrap shrink-0">
+                                        Đúng / Sai
+                                    </span>
+                                </div>
+
+                                <div class="flex-1 flex flex-col justify-center items-center py-2 overflow-y-auto custom-scrollbar text-center">
+                                    <p class="text-xs sm:text-sm text-slate-800 font-bold leading-relaxed">${lesson.quiz.question}</p>
+                                    <div id="quiz-feedback-${scope}-${index}" class="hidden w-full mt-2 text-left"></div>
+                                </div>
+
+                                <div class="flex items-center gap-2.5 sm:gap-3 pt-2 border-t border-slate-100">
+                                    <button onclick="checkQuiz('${scope}', ${index}, true)" class="flex-1 py-2 sm:py-2.5 px-2 rounded-xl font-black text-xs border-2 transition-all cursor-pointer bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300 shadow-2xs">
+                                        ✓ ĐÚNG
+                                    </button>
+                                    <button onclick="checkQuiz('${scope}', ${index}, false)" class="flex-1 py-2 sm:py-2.5 px-2 rounded-xl font-black text-xs border-2 transition-all cursor-pointer bg-rose-50 hover:bg-rose-100 text-rose-800 border-rose-300 shadow-2xs">
+                                        ✕ SAI
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3️⃣ BANNER FULL-WIDTH CHÚC MỪNG HOÀN THÀNH (CHỈ Ở CUỐI BÀI CƠ BẢN CUỐI CÙNG) -->
+                        ${isLastBasicLesson ? `
+                            <div class="pt-5 sm:pt-6">
+                                <div onclick="document.getElementById('modal-basic-complete').classList.remove('hidden')" 
+                                     class="w-full p-3.5 sm:p-5 rounded-2xl bg-gradient-to-r from-[#166def] via-teal-600 to-[#16a34a] text-white cursor-pointer shadow-md transition-all hover:scale-[1.008] active:scale-[0.99] flex items-center justify-between gap-2.5 sm:gap-3.5">
+                                    <div class="flex items-center gap-2.5 sm:gap-3.5">
+                                        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-lg sm:text-xl shrink-0 shadow-xs">
+                                            <i class="fa-solid fa-trophy text-amber-300"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="text-xs sm:text-base font-black uppercase tracking-tight text-white">Chúc mừng hoàn thành bài học!</h4>
+                                            <p class="text-[11px] sm:text-xs text-white/90 font-medium mt-0.5">Bạn đã hoàn thành xong toàn bộ kiến thức cơ bản. Chạm vào đây để xem tổng kết.</p>
+                                        </div>
+                                    </div>
+                                    <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        ` : ''}
+
+                    </div>
+                `;
+            }
+        }
+
+        function toggleFlashcard3D(sceneEl) {
+            const cardEl = sceneEl.querySelector('.flashcard-3d-card');
+            if (cardEl) cardEl.classList.toggle('is-flipped');
+        }
+
+        function checkQuiz(scope, index, choice) {
+            const lessons = scope === 'basic' ? BASIC_LESSONS : ADVANCED_LESSONS;
+            const lesson = lessons[index];
+            const isCorrect = (choice === lesson.quiz.answer);
+            userAnswers[`${scope}_${index}`] = { userChoice: choice, isCorrect: isCorrect };
+
+            const feedbackEl = document.getElementById(`quiz-feedback-${scope}-${index}`);
+            if (feedbackEl) {
+                feedbackEl.className = `mt-2 p-2.5 rounded-xl ${isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'} space-y-1 block`;
+                feedbackEl.innerHTML = `
+                    <p class="font-black text-xs flex items-center gap-1.5">
+                        <i class="fa-solid ${isCorrect ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'}"></i>
+                        ${isCorrect ? 'CHÍNH XÁC!' : 'CHƯA CHÍNH XÁC!'}
+                    </p>
+                    <p class="text-[11px] sm:text-xs leading-relaxed text-slate-700">${lesson.quiz.explanation}</p>
+                `;
+            }
+        }
+
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    </script>
+</body>
+</html>
