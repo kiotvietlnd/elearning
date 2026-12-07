@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full w-full overflow-hidden" style="font-size: 13px;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>KiotViet E-Learning - Lập hóa đơn bán hàng từ máy tính tiền</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { 
+                extend: {
+                    colors: {
+                        kvPrimary: '#166def',
+                        kvBlue: '#166def',
+                        kvNavy: '#1e3a8a',
+                        kvGreen: '#16a34a'
+                    }
+                } 
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* TỐI ƯU VIEWPORT ĐỘNG TƯƠNG THÍCH HOÀN HẢO IFRAME & MOBILE */
+        html, body { 
+            height: 100%; 
+            height: 100dvh;
+            min-height: -webkit-fill-available;
+            width: 100%; 
+            margin: 0; 
+            padding: 0; 
+            overflow: hidden; 
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        button, button:focus, button:focus-visible, button:active,
+        a, a:focus, a:focus-visible {
+            outline: none !important;
+            box-shadow: none !important;
+            -webkit-tap-highlight-color: transparent !important;
+        }
+
+        .sidebar-sub-btn { transition: all 0.15s ease; outline: none !important; }
+        .sidebar-sub-btn.active-sub { background-color: #166def !important; color: #ffffff !important; font-weight: 700; }
+        .sidebar-sub-btn.active-sub i { color: #ffffff !important; }
+
+        .sidebar-item-btn { transition: all 0.15s ease; outline: none !important; }
+        .sidebar-item-btn.active-lesson-basic { background-color: #166def !important; color: #ffffff !important; font-weight: 700; }
+        .sidebar-item-btn.active-lesson-basic i.lesson-icon { color: #ffffff !important; }
+        .sidebar-item-btn.active-lesson-basic i.check-icon { color: #86efac !important; }
+        
+        .sidebar-item-btn.active-lesson-advanced { background-color: #16a34a !important; color: #ffffff !important; font-weight: 700; }
+        .sidebar-item-btn.active-lesson-advanced i.lesson-icon { color: #ffffff !important; }
+        .sidebar-item-btn.active-lesson-advanced i.check-icon { color: #bbf7d0 !important; }
+
+        #app-sidebar {
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), width 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+        }
+
+        .flashcard-3d-scene { perspective: 1000px; }
+        .flashcard-3d-card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flashcard-3d-card.is-flipped { transform: rotateY(-180deg); }
+        .flashcard-face {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.25rem;
+            box-sizing: border-box;
+        }
+        .flashcard-face-back { transform: rotateY(-180deg); }
+
+        .side-nav-btn {
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .side-nav-btn:hover:not(:disabled) {
+            transform: translateY(-50%) scale(1.08);
+        }
+        .side-nav-btn:active:not(:disabled) {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        /* SAFE AREA PADDING CHO THIẾT BỊ DI ĐỘNG */
+        @media (max-width: 767px) {
+            .safe-bottom-padding {
+                padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6.5rem) !important;
+            }
+        }
+        @media (min-width: 768px) {
+            .safe-bottom-padding {
+                padding-bottom: 1.5rem !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col h-[100dvh] w-screen bg-[#f1f5f9] overflow-hidden select-none">
+
+    <!-- NAVBAR CHUẨN V20.0 (42px) -->
+    <header class="h-[42px] shrink-0 text-white shadow-xs z-30 flex items-center justify-between px-2.5 sm:px-4 bg-gradient-to-r from-[#166def] via-[#166def] to-[#1d4ed8]">
+        <div class="flex items-center gap-1.5 sm:gap-2 truncate">
+            <button onclick="toggleSidebarCollapse()" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-all cursor-pointer shrink-0" title="Đóng/Mở thanh danh mục">
+                <i id="sidebar-toggle-icon" class="fa-solid fa-bars-staggered text-xs"></i>
+            </button>
+            
+            <span class="text-white/40 text-xs sm:text-sm font-light">|</span>
+            <div class="truncate">
+                <h1 class="text-xs sm:text-sm font-black tracking-tight text-white uppercase truncate">Lập hóa đơn bán hàng từ máy tính tiền</h1>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- CẶP NÚT ZOOM OUT / ZOOM IN NHỎ GỌN TRÊN NAVBAR (70% - 150%) -->
+            <div class="flex items-center gap-1">
+                <button onclick="stepZoom(-1)" id="nav-zoom-out-btn" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-all cursor-pointer shrink-0 disabled:opacity-30 disabled:cursor-not-allowed" title="Thu nhỏ giao diện (70% - 150%)">
+                    <i class="fa-solid fa-magnifying-glass-minus text-xs"></i>
+                </button>
+                <button onclick="stepZoom(1)" id="nav-zoom-in-btn" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-all cursor-pointer shrink-0 disabled:opacity-30 disabled:cursor-not-allowed" title="Phóng to giao diện (70% - 150%)">
+                    <i class="fa-solid fa-magnifying-glass-plus text-xs"></i>
+                </button>
+            </div>
+
+            <!-- BADGE NGÀNH HÀNG -->
+            <div class="shrink-0 font-bold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-[11px] text-white shadow-xs bg-cyan-400 border border-cyan-400/40 uppercase tracking-wider">
+            Retail
+        </div>
+        </div>
+    </header>
+
+    <!-- KHUNG BODY: SIDEBAR SIBLING FLEX BÊN TRÁI -->
+    <div class="flex-1 flex flex-row min-h-0 w-full overflow-hidden relative">
+
+        <!-- LỚP BACKDROP TRÊN MOBILE -->
+        <div id="sidebar-backdrop" onclick="toggleSidebarCollapse()" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden backdrop-blur-2xs transition-opacity"></div>
+
+        <!-- SIDEBAR BÊN TRÁI: DRAWER TRÊN MOBILE & SIBLING TRÊN DESKTOP -->
+        <aside id="app-sidebar" class="w-[275px] sm:w-[275px] lg:w-[280px] min-w-[270px] fixed md:static inset-y-0 left-0 z-50 md:z-20 bg-white border-r border-slate-200 shrink-0 h-full flex flex-col shadow-xl md:shadow-xs overflow-hidden -translate-x-full md:translate-x-0">
+            <div class="md:hidden h-10 px-3 border-b border-slate-100 flex items-center justify-between bg-slate-50 shrink-0">
+                <span class="text-xs font-black text-slate-700 uppercase tracking-wider">Danh mục bài học</span>
+                <button onclick="toggleSidebarCollapse()" class="w-6 h-6 rounded-md text-slate-400 hover:text-slate-700 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <div class="p-2 space-y-2 overflow-y-auto flex-1 custom-scrollbar">
+                
+                <!-- CỤM 1: GIỚI THIỆU CHUNG (CỐ ĐỊNH MỞ - KHÔNG CÓ CHEVRON) -->
+                <div class="p-2 rounded-2xl bg-blue-50/70 border border-blue-100 space-y-1 shadow-2xs">
+                    <div class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-slate-800 text-xs font-black select-none">
+                        <i class="fa-solid fa-compass text-sm text-[#166def] shrink-0"></i>
+                        <span class="truncate text-left uppercase tracking-wider text-[11px] text-[#166def]">Giới thiệu chung</span>
+                    </div>
+                    
+                    <div id="intro-subgroup-panel" class="space-y-1 pl-1 pt-1 border-t border-blue-100/60">
+                        <button onclick="navGoToPage('intro-video')" id="subbtn-intro-video" class="sidebar-sub-btn active-sub w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer">
+                            <i class="fa-solid fa-circle-play text-xs shrink-0 text-[#166def]"></i>
+                            <span class="truncate flex-1 text-left">Video hướng dẫn</span>
+                        </button>
+                        <button onclick="navGoToPage('intro-infographic')" id="subbtn-intro-infographic" class="sidebar-sub-btn w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer">
+                            <i class="fa-solid fa-image text-xs shrink-0 text-[#166def]"></i>
+                            <span class="truncate flex-1 text-left">Infographic</span>
+                        </button>
+                        <button onclick="navGoToPage('intro-overview')" id="subbtn-intro-overview" class="sidebar-sub-btn w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer">
+                            <i class="fa-solid fa-star text-xs shrink-0 text-[#166def]"></i>
+                            <span class="truncate flex-1 text-left">Lợi ích nổi bật</span>
+                        </button>
+                        <button onclick="navGoToPage('intro-glossary')" id="subbtn-intro-glossary" class="sidebar-sub-btn w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer">
+                            <i class="fa-solid fa-book-bookmark text-xs shrink-0 text-[#166def]"></i>
+                            <span class="truncate flex-1 text-left">Thuật ngữ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CỤM 2: KIẾN THỨC CƠ BẢN (CỐ ĐỊNH MỞ - KHÔNG CÓ CHEVRON) -->
+                <div class="p-2 rounded-2xl bg-blue-50/70 border border-blue-100 space-y-1 shadow-2xs">
+                    <div class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-slate-800 text-xs font-black select-none">
+                        <i class="fa-solid fa-list-check text-sm text-[#166def] shrink-0"></i>
+                        <span class="truncate text-left uppercase tracking-wider text-[11px] text-[#166def]">Kiến thức cơ bản</span>
+                    </div>
+                    <div id="accordion-panel-basic" class="space-y-1 pt-1 border-t border-blue-100/60"></div>
+                </div>
+
+                <!-- CỤM 3: KIẾN THỨC NÂNG CAO (MẶC ĐỊNH ẨN, CHỈ HIỂN THỊ KHI BẬT TRONG CÀI ĐẶT) -->
+                <div id="sidebar-advanced-cluster" class="p-2 rounded-2xl bg-emerald-50/70 border border-emerald-100 space-y-1 shadow-2xs">
+                    <div class="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl text-slate-800 select-none">
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-sliders text-xs text-emerald-600 shrink-0"></i>
+                            <span class="text-left uppercase tracking-wider text-[10px] sm:text-[10.5px] font-black text-emerald-700 whitespace-nowrap">Kiến thức nâng cao</span>
+                        </div>
+
+                        <!-- TOGGLE SWITCH VỚI TOOLTIP HOVER (LUÔN CẠNH TEXT, KHÔNG BAO GIỜ ĐÈ LÊN TEXT) -->
+                        <div class="relative flex items-center shrink-0" onmouseenter="showAdvTooltip(this)" onmouseleave="hideAdvTooltip()">
+                            <label class="relative inline-flex items-center cursor-pointer" title="Bật/Tắt kiến thức nâng cao">
+                                <input type="checkbox" id="sidebar-advanced-toggle" onchange="handleAdvancedToggle(this.checked)" class="sr-only peer">
+                                <div class="w-7 h-4 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-600"></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- NỘI DUNG 3 NHÓM NÂNG CAO (MẶC ĐỊNH ẨN DẠNG #CB, HIỆN KHI TOGGLE ON HOẶC URL #NC) -->
+                    <div id="sidebar-advanced-content" class="hidden rounded-xl overflow-hidden border border-emerald-200/60 bg-white divide-y divide-emerald-100 shadow-2xs mt-1">
+                        <div id="sidebar-subgroup-features">
+                            <button onclick="toggleAdvChildGroup('features')" class="w-full flex items-center justify-between px-2.5 py-1.5 text-slate-700 hover:bg-emerald-50 text-[11px] font-bold cursor-pointer">
+                                <span class="truncate">Tính năng nâng cao</span>
+                                <i id="icon-adv-features" class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                            </button>
+                            <div id="panel-adv-features" class="space-y-1 p-1 bg-emerald-50/40 border-t border-emerald-100"></div>
+                        </div>
+
+                        <div id="sidebar-subgroup-mobile" class="hidden">
+                            <button onclick="toggleAdvChildGroup('mobile')" class="w-full flex items-center justify-between px-2.5 py-1.5 text-slate-700 hover:bg-emerald-50 text-[11px] font-bold cursor-pointer">
+                                <span class="truncate">Giao diện Điện thoại</span>
+                                <i id="icon-adv-mobile" class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                            </button>
+                            <div id="panel-adv-mobile" class="hidden space-y-1 p-1 bg-emerald-50/40 border-t border-emerald-100"></div>
+                        </div>
+
+                        <div id="sidebar-subgroup-pos" class="hidden">
+                            <button onclick="toggleAdvChildGroup('pos')" class="w-full flex items-center justify-between px-2.5 py-1.5 text-slate-700 hover:bg-emerald-50 text-[11px] font-bold cursor-pointer">
+                                <span class="truncate">Giao diện Máy POS</span>
+                                <i id="icon-adv-pos" class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                            </button>
+                            <div id="panel-adv-pos" class="hidden space-y-1 p-1 bg-emerald-50/40 border-t border-emerald-100"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- MAIN VIEW TRUNG TÂM -->
+        <main class="flex-1 min-w-0 h-full relative overflow-hidden flex flex-col bg-[#f8fafc]">
+            
+            <!-- NÚT ĐIỀU HƯỚNG MŨI TÊN BÊN TRÁI -->
+            <button id="nav-btn-prev" onclick="navStepLinear('prev')" class="side-nav-btn absolute left-1 sm:left-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white text-slate-700 hover:text-[#166def] border border-slate-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none" title="Trang trước">
+                <i class="fa-solid fa-arrow-left text-[11px] sm:text-sm font-black"></i>
+            </button>
+
+            <!-- NÚT ĐIỀU HƯỚNG MŨI TÊN BÊN PHẢI -->
+            <button id="nav-btn-next" onclick="navStepLinear('next')" class="side-nav-btn absolute right-1 sm:right-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#166def] hover:bg-[#1259c7] text-white flex items-center justify-center cursor-pointer" title="Trang tiếp">
+                <i class="fa-solid fa-arrow-right text-[11px] sm:text-sm font-black"></i>
+            </button>
+
+            <!-- VÙNG HIỂN THỊ NỘI DUNG (ĐỆM ĐỀU TRÁNH CHE NÚT ĐIỀU HƯỚNG) -->
+            <div id="dynamic-content-view" class="w-full h-full overflow-y-auto px-7 sm:px-14 pt-2 sm:pt-3 safe-bottom-padding custom-scrollbar flex flex-col">
+                <!-- Render tự động bởi JS -->
+            </div>
+        </main>
+
+    </div>
+
+    <!-- TOOLTIP NỔI BÊN PHẢI SIDEBAR (KHÔNG BỊ CHE BỞI DANH MỤC BÀI HỌC) -->
+    <div id="adv-cluster-tooltip" class="fixed z-[9999] hidden w-72 p-3 bg-amber-50 text-amber-900 border border-amber-300 rounded-2xl shadow-2xl text-[11px] leading-relaxed font-normal pointer-events-none transition-all duration-150">
+        <div class="flex items-start gap-2">
+            <i class="fa-solid fa-circle-info text-amber-600 shrink-0 text-xs mt-0.5"></i>
+            <span>Các nội dung nâng cao không nằm trong phạm vi ưu tiên của khóa học, Các bạn có thể tìm hiểu nếu nhiều thời gian, hoặc cần làm bài tập nâng cao, hoặc các tính năng trên Mobile / POS.</span>
+        </div>
+        <!-- Mũi tên tooltip chỉ về bên trái (về phía Sidebar) -->
+        <div class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-3 h-3 bg-amber-50 border-l border-b border-amber-300 transform rotate-45"></div>
+    </div>
+
+    <!-- POPUP HOÀN THÀNH BÀI HỌC CƠ BẢN (CHỈ 1 NÚT XÁM HỌC LẠI + ✕ TẮT) -->
+    <div id="modal-basic-complete" class="fixed inset-0 bg-black/75 z-[100] hidden flex items-center justify-center p-3 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-6 text-center space-y-3 shadow-2xl border border-slate-200 relative max-h-[92dvh] overflow-y-auto">
+            <button onclick="closeModal('modal-basic-complete')" class="absolute top-3.5 right-3.5 text-slate-400 hover:text-slate-600 text-sm cursor-pointer p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="w-11 h-11 sm:w-12 sm:h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-xl shadow-xs">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            
+            <div class="space-y-1">
+                <h3 class="text-sm sm:text-base font-black text-slate-900">Chúc mừng hoàn thành bài học.</h3>
+                <p class="text-xs text-slate-600">
+                    Bạn đã hoàn thành nội dung học cơ bản của tính năng:
+                </p>
+                <div class="text-xs sm:text-sm font-black text-[#166def] uppercase tracking-wide pt-0.5">
+                    Lập hóa đơn bán hàng từ máy tính tiền
+                </div>
+            </div>
+
+            <div class="w-full aspect-video rounded-xl overflow-hidden border border-slate-200 shadow-2xs bg-slate-100 my-2">
+                <img src="https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23142137/HDBHMTT_230826-1.jpg" 
+                     alt="Infographic Lập hóa đơn bán hàng từ máy tính tiền" 
+                     class="w-full h-full object-contain select-none">
+            </div>
+
+            <p class="text-xs text-slate-600 leading-relaxed font-medium">
+                Bạn có thể học lại bài học này hoặc tiếp tục học <strong>Bài tiếp theo</strong>.
+            </p>
+
+            <div class="pt-1.5">
+                <button onclick="restartFromBeginning()" class="w-full py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs cursor-pointer transition-all border border-slate-200 shadow-2xs">
+                    Học lại bài học này
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP HOÀN THÀNH TOÀN BỘ KHÓA HỌC (KHI MỞ NÂNG CAO) -->
+    <div id="modal-advanced-complete" class="fixed inset-0 bg-black/75 z-[100] hidden flex items-center justify-center p-3 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 text-center space-y-3.5 shadow-2xl border-2 border-emerald-600">
+            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-base font-black text-slate-900">Hoàn thành toàn bộ khóa học!</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">Tuyệt vời! Bạn đã hoàn thành tất cả các thao tác cơ bản và nâng cao của tính năng Lập hóa đơn bán hàng từ máy tính tiền.</p>
+            </div>
+            <div class="pt-2">
+                <button onclick="restartFromBeginning()" class="w-full py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs cursor-pointer">
+                    Học lại từ đầu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT ENGINE -->
+    <script>
+        // =========================================================================
+        // CẤU HÌNH BÀI HỌC (LESSON CONFIGURATION)
+        // Nhập YouTube Video ID (ví dụ: 'GtohqbprAqU'). Nếu chưa có video, để trống ''
+        // Khi để trống, mục "Video hướng dẫn" sẽ tự động ẩn khỏi Sidebar và thanh chuyển trang.
+        // =========================================================================
+        const LESSON_VIDEO_ID = ''; // Source gốc không cung cấp link video cụ thể
+
+        const BASIC_LESSONS = [
+            {
+                title: "Truy cập màn hình HĐ bán hàng từ MTT và mở form Lập hóa đơn",
+                situation: "Khách mua hàng đã chọn xong đồ, bạn đang đứng ở <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">quầy thu ngân</b> và cần mở phần mềm để bắt đầu <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tạo một hóa đơn bán hàng mới từ máy tính tiền</b> cho khách.",
+                steps: [
+                    {
+                        text: "Truy cập menu <b class=\"font-bold text-[#166def]\">Hóa đơn</b> → chọn <b class=\"font-bold text-[#166def]\">Hóa đơn bán hàng từ máy tính tiền</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/04/06045424/HDBHMTT_-2.png"
+                    },
+                    {
+                        text: "Nhấn <b class=\"font-bold text-[#166def]\">+ Lập hóa đơn</b> → chọn <b class=\"font-bold text-[#166def]\">Hóa đơn bán hàng</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23142127/HDBHMTT_230826-2.png"
+                    },
+                    {
+                        text: "Hệ thống hiển thị màn hình <b class=\"font-bold text-[#166def]\">Lập hóa đơn bán hàng từ MTT</b>. (Lưu ý: Bạn cần được phân quyền <b class=\"font-bold text-[#166def]\">Lập hóa đơn Điện tử</b> trong <b class=\"font-bold text-[#166def]\">Thiết lập → Quản lý người dùng</b> để thao tác).",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23142116/HDBHMTT_230826-3.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Em ơi, cửa hàng mình muốn lập hóa đơn bán hàng từ máy tính tiền thì mở ở đâu trên KiotViet và cần phân quyền gì không?",
+                    advice: "Dạ rất đơn giản ạ! Anh/chị vào menu Hóa đơn -> Hóa đơn bán hàng từ máy tính tiền, nhấn + Lập hóa đơn -> chọn Hóa đơn bán hàng là mở được form ngay ạ. Anh/chị chỉ cần lưu ý phân quyền 'Lập hóa đơn Điện tử' cho tài khoản thu ngân là được ạ!"
+                },
+                quiz: {
+                    question: "Người dùng bắt buộc phải được gán quyền 'Lập hóa đơn Điện tử' trong phần Quản lý người dùng thì mới có thể mở form lập hóa đơn bán hàng từ MTT.",
+                    answer: true,
+                    explanation: "KiotViet phân quyền chặt chẽ tính năng Lập hóa đơn Điện tử để đảm bảo tính pháp lý và bảo mật dữ liệu xuất hóa đơn của gian hàng."
+                }
+            },
+            {
+                title: "Nhập thông tin người mua",
+                situation: "Hộ kinh doanh cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">ghi nhận lại thông tin</b> để <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">xuất hóa đơn cho khách mua hàng</b> (Cá nhân hoặc Doanh nghiệp).",
+                steps: [
+                    {
+                        text: "Chọn <b class=\"font-bold text-[#166def]\">Ký hiệu</b> mẫu hóa đơn và kiểm tra lại ngày xuất hóa đơn.",
+                        img: null
+                    },
+                    {
+                        text: "Chọn <b class=\"font-bold text-[#166def]\">Loại khách hàng</b> là <b class=\"font-bold text-[#166def]\">Cá nhân</b> hoặc <b class=\"font-bold text-[#166def]\">Doanh nghiệp</b> (hệ thống mặc định là Cá nhân).",
+                        img: null
+                    },
+                    {
+                        text: "Nhập <b class=\"font-bold text-[#166def]\">Mã số thuế (MST)</b> của khách và nhấn <b class=\"font-bold text-[#166def]\">Tra cứu MST</b> để hệ thống tự động điền thông tin từ Tổng cục Thuế.",
+                        img: null
+                    },
+                    {
+                        text: "Kiểm tra và bổ sung các thông tin còn thiếu: <b class=\"font-bold text-[#166def]\">Địa chỉ</b>, <b class=\"font-bold text-[#166def]\">Email</b>, <b class=\"font-bold text-[#166def]\">Số điện thoại</b>, <b class=\"font-bold text-[#166def]\">Số CCCD</b>, <b class=\"font-bold text-[#166def]\">Số hộ chiếu</b>, <b class=\"font-bold text-[#166def]\">Hình thức thanh toán</b>... (MST không bắt buộc nếu khách là Cá nhân).",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23142106/HDBHMTT_230826-4.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Khi bán hàng cho khách lẻ cá nhân, có bắt buộc phải nhập mã số thuế và số CCCD không em?",
+                    advice: "Dạ không bắt buộc đâu ạ! Với khách hàng Cá nhân thì MST không bắt buộc nhập. Tuy nhiên màn hình KiotViet có sẵn trường CCCD/Hộ chiếu và Email để anh/chị tiện lưu lại thông tin và gửi hóa đơn cho khách nhanh nhất ạ!"
+                },
+                quiz: {
+                    question: "Khi chọn loại khách hàng là Cá nhân trên hóa đơn máy tính tiền, trường Mã số thuế (MST) là thông tin bắt buộc phải điền.",
+                    answer: false,
+                    explanation: "Theo quy định đối với HĐĐT khởi tạo từ máy tính tiền, thông tin MST của người mua là cá nhân không bắt buộc phải có."
+                }
+            },
+            {
+                title: "Thêm hàng hóa, dịch vụ vào hóa đơn",
+                situation: "Hộ kinh doanh cần ghi nhận <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">danh sách sản phẩm, dịch vụ</b> vào hóa đơn để hệ thống tính đúng <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">thành tiền, giảm thuế và tổng thanh toán</b>.",
+                steps: [
+                    {
+                        text: "Tại khu vực <b class=\"font-bold text-[#166def]\">Hàng hóa, dịch vụ</b>: Chọn loại <b class=\"font-bold text-[#166def]\">Chiết khấu</b> (Không chiết khấu / Theo từng mặt hàng / Theo đơn hàng) và <b class=\"font-bold text-[#166def]\">Giảm thuế</b> (Không áp dụng / Theo tỷ lệ % doanh thu từng mặt hàng / trên cả đơn hàng).",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23142055/HDBHMTT_230826-5.png"
+                    },
+                    {
+                        text: "Nhập thông tin hàng hóa, số lượng, đơn giá và nhấn <b class=\"font-bold text-[#166def]\">+ Thêm dòng</b> để tiếp tục đưa thêm hàng hóa vào hóa đơn.",
+                        img: null
+                    },
+                    {
+                        text: "Tùy chỉnh ẩn/hiện các cột thông tin bằng cách nhấn <b class=\"font-bold text-[#166def]\">Ẩn/Hiện cột</b> → tích/bỏ chọn các cột muốn hiển thị trên màn hình.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23142041/HDBHMTT_230826-6.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Màn hình lập hóa đơn có nhiều cột quá, bên chị chỉ muốn hiển thị Tên hàng, Số lượng, Đơn giá và Thành tiền cho gọn thì có chỉnh được không?",
+                    advice: "Dạ được chứ ạ! Chị chỉ cần bấm vào nút 'Ẩn/Hiện cột' ở góc bảng hàng hóa, sau đó bỏ tích các cột không dùng đến là giao diện sẽ gọn gàng theo đúng ý chị ngay ạ!"
+                },
+                quiz: {
+                    question: "Người dùng có thể tùy biến ẩn hoặc hiện các cột thông tin trong bảng hàng hóa dịch vụ theo nhu cầu quản lý của gian hàng.",
+                    answer: true,
+                    explanation: "KiotViet hỗ trợ nút Ẩn/Hiện cột linh hoạt, giúp tối ưu giao diện lập hóa đơn phù hợp với từng mô hình kinh doanh."
+                }
+            },
+            {
+                title: "Kiểm tra tổng tiền hàng và tổng thanh toán",
+                situation: "Trước khi phát hành, hộ kinh doanh cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">xác nhận lại toàn bộ số liệu tài chính</b> để tránh sai sót, <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">hạn chế tối đa việc phải xử lý điều chỉnh hay thay thế</b> về sau.",
+                steps: [
+                    {
+                        text: "Kiểm tra các dòng tổng cộng ở cuối bảng hàng hóa: <b class=\"font-bold text-[#166def]\">Tổng tiền hàng</b>, <b class=\"font-bold text-[#166def]\">Tổng thanh toán</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23142029/HDBHMTT_230826-7.png"
+                    },
+                    {
+                        text: "Đối soát kỹ số tiền bằng chữ hiển thị ngay bên dưới để đảm bảo khớp số liệu chính xác tuyệt đối.",
+                        img: null
+                    }
+                ],
+                flashcard: {
+                    situation: "Tại sao trên hóa đơn bán hàng trực tiếp của hộ kinh doanh lại không thấy tách riêng dòng tiền thuế GTGT 8% hay 10% như hóa đơn công ty?",
+                    advice: "Dạ vì Hóa đơn Bán hàng áp dụng cho Hộ kinh doanh kê khai theo phương pháp trực tiếp, theo quy định tiền thuế đã được tính gộp sẵn trong giá bán nên trên hóa đơn sẽ không tách dòng thuế suất riêng như hóa đơn GTGT của doanh nghiệp khấu trừ ạ!"
+                },
+                quiz: {
+                    question: "Hóa đơn bán hàng từ máy tính tiền của hộ kinh doanh nộp thuế theo phương pháp trực tiếp có hiển thị dòng thuế suất GTGT riêng biệt.",
+                    answer: false,
+                    explanation: "Hóa đơn bán hàng trực tiếp không có dòng thuế suất riêng; tiền thuế đã được kết cấu trọn gói trong giá trị hàng hóa/dịch vụ."
+                }
+            },
+            {
+                title: "Xem trước hóa đơn và phát hành",
+                situation: "Cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">xem trước bản thể hiện PDF</b> để đảm bảo thông tin và bố cục chính xác trước khi thực hiện <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">ký số và phát hành hóa đơn điện tử</b>.",
+                steps: [
+                    {
+                        text: "Nhấn <b class=\"font-bold text-[#166def]\">Phát hành</b> để mở bản PDF hóa đơn toàn trang.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23142019/HDBHMTT_230826-8.png"
+                    },
+                    {
+                        text: "Chọn loại <b class=\"font-bold text-[#166def]\">Chữ ký số</b> gian hàng đang sử dụng (Chữ ký số từ xa KiotViet IntrustCA hoặc USB Token) → Kiểm tra email người mua → Nhấn <b class=\"font-bold text-[#166def]\">Ký và phát hành</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23142009/HDBHMTT_230826-9.png"
+                    },
+                    {
+                        text: "Cảnh báo lùi ngày: Nếu phát hành hóa đơn có ngày lập khác với ngày hiện tại (ghi lùi ngày) → hệ thống hiển thị cảnh báo yêu cầu xác nhận để tránh sai sót.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141959/HDBHMTT_230826-10.png"
+                    },
+                    {
+                        text: "Nếu chỉ cần xem trước bản PDF mà chưa muốn phát hành ngay, trên màn hình Lập hóa đơn bạn có thể nhấn nút <b class=\"font-bold text-[#166def]\">Xem trước</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141950/HDBHMTT_230826-11.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Nếu chị xuất hóa đơn ghi ngày hôm qua thì KiotViet có cho phép không và có cảnh báo gì không em?",
+                    advice: "Dạ hệ thống cho phép chọn ngày quá khứ, nhưng khi bấm phát hành KiotViet sẽ hiện bảng thông báo cảnh báo 'Ngày lập khác ngày hiện tại' để anh/chị xác nhận lại lần nữa, giúp hạn chế việc xuất nhầm ngày quy định ạ!"
+                },
+                quiz: {
+                    question: "Hệ thống KiotViet sẽ tự động hiển thị cảnh báo xác nhận nếu người dùng phát hành hóa đơn có ngày lập khác ngày hiện tại.",
+                    answer: true,
+                    explanation: "Cảnh báo này giúp người bán kiểm soát chặt chẽ thời điểm phát hành hóa đơn theo quy định của Luật Quản lý thuế."
+                }
+            },
+            {
+                title: "Theo dõi trạng thái gửi Cơ quan Thuế",
+                situation: "Hộ kinh doanh cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">theo dõi tiến trình gửi dữ liệu lên Cơ quan Thuế</b> để kịp thời xử lý khi có thông báo lỗi hoặc <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">CQT từ chối</b>.",
+                steps: [
+                    {
+                        text: "Sau khi phát hành, hệ thống cập nhật trạng thái trong danh sách gồm: <b class=\"font-bold text-[#166def]\">Nháp</b>, <b class=\"font-bold text-[#166def]\">Phát hành lỗi</b>, <b class=\"font-bold text-[#166def]\">Chưa gửi CQT</b>, <b class=\"font-bold text-[#166def]\">Gửi CQT lỗi</b>, <b class=\"font-bold text-[#166def]\">Đã gửi CQT</b>, <b class=\"font-bold text-[#166def]\">CQT từ chối</b>, <b class=\"font-bold text-[#166def]\">CQT chấp nhận</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141935/HDBHMTT_230826-12.png"
+                    },
+                    {
+                        text: "Nếu đã bật <b class=\"font-bold text-[#166def]\">Tự động gửi email sau khi xuất hóa đơn</b> trong <b class=\"font-bold text-[#166def]\">Thiết lập → Gửi email</b>, hệ thống sẽ tự động gửi email đính kèm hóa đơn tới người mua.",
+                        img: null
+                    }
+                ],
+                flashcard: {
+                    situation: "Nếu gửi hóa đơn lên Thuế mà bị báo trạng thái 'Gửi CQT lỗi' thì cửa hàng có gửi lại được không em?",
+                    advice: "Dạ hoàn toàn được ạ! Khi trạng thái là 'Gửi CQT lỗi' (ví dụ do nghẽn mạng Tổng cục Thuế), hệ thống KiotViet sẽ hiển thị nút Gửi lại để anh/chị chủ động truyền lại dữ liệu ngay mà không phải làm lại hóa đơn mới ạ!"
+                },
+                quiz: {
+                    question: "Khi hóa đơn ở trạng thái 'Gửi CQT lỗi', người dùng có thể thực hiện thao tác gửi lại trực tiếp từ hệ thống.",
+                    answer: true,
+                    explanation: "KiotViet cho phép gửi lại các hóa đơn bị lỗi truyền nhận dữ liệu với CQT mà không làm thay đổi nội dung chứng từ."
+                }
+            },
+            {
+                title: "Quản lý danh sách hóa đơn",
+                situation: "Cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tìm kiếm nhanh hóa đơn cũ</b>, lọc danh sách theo trạng thái gửi CQT, <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tùy chỉnh cột hiển thị</b> hoặc <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">xuất file Excel báo cáo</b>.",
+                steps: [
+                    {
+                        text: "Tìm kiếm nhanh: Dùng thanh tìm kiếm để tìm theo Số hóa đơn, Mã hóa đơn, MST, Tên khách hàng, SĐT, Tên hàng...",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141925/HDBHMTT_230826-13.png"
+                    },
+                    {
+                        text: "Lọc nâng cao: Dùng bộ lọc bên trái theo Kỳ xuất, Ký hiệu, Trạng thái phát hành, Trạng thái gửi CQT, Nguồn lập...",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141915/HDBHMTT_230826-14.png"
+                    },
+                    {
+                        text: "Tùy chọn hiển thị cột: Bấm biểu tượng bánh răng tùy chọn góc phải để tích chọn hoặc ẩn bớt các cột trên bảng.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141858/HDBHMTT_230826-16.png"
+                    },
+                    {
+                        text: "Xuất dữ liệu: Bấm <b class=\"font-bold text-[#166def]\">Xuất file</b> → chọn <b class=\"font-bold text-[#166def]\">Xuất file tổng hợp</b> hoặc <b class=\"font-bold text-[#166def]\">Xuất file tổng hợp hàng hóa</b> dưới dạng Excel.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141849/HDBHMTT_230826-17.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Cuối tháng kế toán bên chị cần danh sách chi tiết từng mặt hàng đã xuất hóa đơn để đối soát doanh thu thì xuất ra file Excel được không em?",
+                    advice: "Dạ được chứ chị! Chị chỉ cần vào màn hình Hóa đơn bán hàng từ MTT, nhấn 'Xuất file' và chọn 'Xuất file tổng hợp hàng hóa' là hệ thống tải về file Excel chi tiết từng sản phẩm đầy đủ số lượng và thành tiền ạ!"
+                },
+                quiz: {
+                    question: "KiotViet hỗ trợ xuất file Excel danh sách hóa đơn theo 2 dạng: Xuất file tổng hợp và Xuất file tổng hợp hàng hóa.",
+                    answer: true,
+                    explanation: "Hai định dạng xuất Excel giúp đáp ứng cả nhu cầu quản lý tổng quát hóa đơn và đối soát chi tiết từng mặt hàng."
+                }
+            },
+            {
+                title: "Xem chi tiết và thao tác trên hóa đơn",
+                situation: "Cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">mở xem lại chi tiết một hóa đơn</b> đã lập và thực hiện các thao tác: <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">Sao chép, Tải xuống, Chuyển đổi HĐ giấy hoặc Xử lý sai sót</b>.",
+                steps: [
+                    {
+                        text: "Trên màn hình danh sách, nhấn vào dòng hóa đơn bất kỳ để mở bảng xem chi tiết.",
+                        img: null
+                    },
+                    {
+                        text: "Tùy trạng thái hóa đơn, hệ thống cung cấp các nút thao tác: <b class=\"font-bold text-[#166def]\">Xóa</b>, <b class=\"font-bold text-[#166def]\">Sao chép</b>, <b class=\"font-bold text-[#166def]\">Tải xuống</b>, <b class=\"font-bold text-[#166def]\">Chuyển đổi HĐ giấy</b>, <b class=\"font-bold text-[#166def]\">Chỉnh sửa</b>, <b class=\"font-bold text-[#166def]\">Xem bản PDF</b>, <b class=\"font-bold text-[#166def]\">Gửi email</b>, <b class=\"font-bold text-[#166def]\">Gửi CQT</b>, <b class=\"font-bold text-[#166def]\">Xử lý hóa đơn</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141838/HDBHMTT_230826-18.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Khách mua lại đơn hàng y hệt tuần trước, chị có thể tạo nhanh hóa đơn mới từ hóa đơn cũ mà không cần nhập lại từng mặt hàng không em?",
+                    advice: "Dạ có ạ! Chị chỉ cần mở chi tiết hóa đơn cũ ra và nhấn nút 'Sao chép', hệ thống sẽ tự động nhân bản toàn bộ thông tin hàng hóa sang hóa đơn mới, chị chỉ cần bấm phát hành là xong ạ!"
+                },
+                quiz: {
+                    question: "Nút 'Sao chép' trong màn hình chi tiết hóa đơn cho phép nhân bản nhanh thông tin hàng hóa để tạo hóa đơn mới.",
+                    answer: true,
+                    explanation: "Tính năng Sao chép giúp tiết kiệm thời gian nhập liệu khi phát sinh các giao dịch bán hàng tương tự."
+                }
+            }
+        ];
+
+        const ADVANCED_LESSONS = [
+            {
+                category: 'feature',
+                title: "Lưu nháp hóa đơn",
+                situation: "Khách đang thanh toán tại quầy nhưng <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">chợt nhớ ra cần mua thêm hàng</b> nên quay lại kệ. Bạn cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tạm lưu hóa đơn hiện tại lại</b> để tính tiền nhanh cho người phía sau.",
+                steps: [
+                    {
+                        text: "Nhấn <b class=\"font-bold text-[#166def]\">Lưu & Tạo mới</b> nếu muốn lưu nháp hóa đơn hiện tại đồng thời mở ngay màn hình lập hóa đơn mới.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141826/HDBHMTT_230826-19.png"
+                    },
+                    {
+                        text: "Hoặc nhấn mũi tên cạnh nút Lưu & Tạo mới → chọn <b class=\"font-bold text-[#166def]\">Lưu</b> để lưu nháp và quay về màn hình danh sách.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141817/HDBHMTT_230826-20.png"
+                    },
+                    {
+                        text: "Khi khách quay lại: Mở chi tiết hóa đơn nháp → nhấn <b class=\"font-bold text-[#166def]\">Chỉnh sửa</b> để hoàn thiện và phát hành.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141807/HDBHMTT_230826-21.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Hóa đơn đang lưu nháp thì có được tự động gửi lên Cơ quan Thuế không em?",
+                    advice: "Dạ không chị nhé! Hóa đơn ở trạng thái Nháp chỉ lưu nội bộ trên phần mềm để anh/chị chỉnh sửa tiếp, hoàn toàn chưa được cấp số chính thức và chưa truyền lên Cơ quan Thuế ạ!"
+                },
+                quiz: {
+                    question: "Hóa đơn được lưu ở trạng thái Nháp sẽ chưa được ký số và chưa gửi dữ liệu lên Cơ quan Thuế.",
+                    answer: true,
+                    explanation: "Hóa đơn nháp là bản ghi tạm thời, cho phép chỉnh sửa toàn diện trước khi thực hiện ký và phát hành chính thức."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Tìm kiếm và tự động điền thông tin khách hàng",
+                situation: "Hộ kinh doanh muốn <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tiết kiệm thời gian nhập liệu</b> bằng cách <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tra cứu MST tự động</b> hoặc gợi ý từ danh mục khách hàng cũ.",
+                steps: [
+                    {
+                        text: "Tra cứu MST: Nhập MST và nhấn <b class=\"font-bold text-[#166def]\">Tra cứu MST</b> → hệ thống tự điền Tên khách hàng và Địa chỉ từ cơ sở dữ liệu Tổng cục Thuế.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141757/HDBHMTT_230826-22.png"
+                    },
+                    {
+                        text: "Tìm từ danh mục: Nhập tên khách hàng → nếu đã có trong Danh mục Khách hàng, hệ thống tự động điền đầy đủ MST, địa chỉ, email, SĐT, CCCD...",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141747/HDBHMTT_230826-23.png"
+                    },
+                    {
+                        text: "Hỏi cập nhật ngược: Nếu bạn chỉnh sửa thông tin khách sau khi chọn từ danh mục, hệ thống sẽ hỏi: 'Bạn có muốn cập nhật lại dữ liệu vào danh mục khách hàng không?' → chọn <b class=\"font-bold text-[#166def]\">Xác nhận</b> hoặc <b class=\"font-bold text-[#166def]\">Hủy bỏ</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141735/HDBHMTT_230826-24.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Khi chị gõ mã số thuế của một công ty mua hàng thì hệ thống có tự lấy tên công ty và địa chỉ trụ sở về không em?",
+                    advice: "Dạ có ạ! Chị chỉ cần nhập MST rồi nhấn nút 'Tra cứu MST', KiotViet sẽ tự động kết nối dữ liệu Tổng cục Thuế để điền chính xác Tên doanh nghiệp và Địa chỉ đăng ký thuế chỉ trong 1 giây ạ!"
+                },
+                quiz: {
+                    question: "Tính năng Tra cứu MST trên KiotViet tự động đồng bộ Tên và Địa chỉ người mua từ cơ sở dữ liệu Tổng cục Thuế.",
+                    answer: true,
+                    explanation: "Tính năng này giúp đảm bảo độ chính xác tuyệt đối thông tin pháp lý của doanh nghiệp người mua khi xuất hóa đơn."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Tự động tính toán đa chiều",
+                situation: "Muốn hệ thống <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tự động tính ngược Đơn giá từ Tổng tiền</b> hoặc chủ động <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">nhập thủ công số tiền</b> mà không bị ràng buộc bởi công thức mặc định.",
+                steps: [
+                    {
+                        text: "Hệ thống tự động tính toán: Khi bạn nhập bất kỳ cột nào (Đơn giá hoặc Tổng tiền) → hệ thống tự tính các cột còn lại. Nhập Tổng tiền sẽ tính ngược ra Đơn giá.",
+                        img: null
+                    },
+                    {
+                        text: "Nhập thủ công: Tích chọn <b class=\"font-bold text-[#166def]\">Nhập thủ công số tiền</b> để gõ trực tiếp các số liệu mong muốn mà không qua công thức tự động.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141723/HDBHMTT_230826-25.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Trường hợp bán hàng trọn gói chẵn 1 triệu đồng gồm 3 món lẻ, chị muốn gõ luôn Tổng tiền 1.000.000đ thì phần mềm có tự chia đơn giá không em?",
+                    advice: "Dạ có ạ! Chị chỉ cần nhập số tiền vào ô Tổng tiền, hệ thống sẽ tự động tính ngược ra đơn giá chuẩn xác cho chị, hoặc chị có thể tích vào 'Nhập thủ công số tiền' để tự ghi số theo ý muốn ạ!"
+                },
+                quiz: {
+                    question: "Khi người dùng nhập giá trị vào cột Tổng tiền, KiotViet có khả năng tự động tính ngược lại Đơn giá của hàng hóa.",
+                    answer: true,
+                    explanation: "Cơ chế tính toán đa chiều linh hoạt giúp người dùng có thể nhập xuôi theo đơn giá hoặc nhập ngược từ tổng tiền thanh toán."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Thiết lập các chế độ ký số và gửi CQT",
+                situation: "Tùy theo quy trình tại cửa hàng, bạn muốn máy <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tự động ký số gửi Thuế ngay khi bán</b> hoặc <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">gom lại cuối ngày mới gửi</b>.",
+                steps: [
+                    {
+                        text: "Vào <b class=\"font-bold text-[#166def]\">Thiết lập → Hóa đơn → Hóa đơn từ máy tính tiền</b> để cấu hình.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141714/HDBHMTT_230826-26.png"
+                    },
+                    {
+                        text: "Chế độ 1: Bật Bắt buộc ký số + Tắt Tự động gửi CQT → Ký số thành công chuyển trạng thái 'Chưa gửi CQT', gửi thủ công sau.",
+                        img: null
+                    },
+                    {
+                        text: "Chế độ 2: Bật Tự động gửi CQT → Ký số và truyền dữ liệu CQT ngay lập tức khi phát hành.",
+                        img: null
+                    },
+                    {
+                        text: "Chế độ 3: Tắt cả hai → Hệ thống tự tạo mã CQT định dạng chuẩn (M1-26-...), phát hành trước và chưa gửi CQT ngay.",
+                        img: null
+                    }
+                ],
+                flashcard: {
+                    situation: "Gian hàng bán lẻ đông khách giờ cao điểm thì nên chọn chế độ phát hành nào để thu ngân thanh toán nhanh nhất em?",
+                    advice: "Dạ với giờ cao điểm đông khách, anh/chị nên dùng Chế độ 3 (HĐĐT từ MTT không bắt buộc ký số ngay lúc in cho khách), hệ thống sẽ cấp mã CQT ngay tức thì để in hóa đơn nhanh, cuối ngày anh/chị ký số và gửi CQT một lượt rất tiện ạ!"
+                },
+                quiz: {
+                    question: "KiotViet hỗ trợ 3 chế độ cấu hình phát hành và gửi Cơ quan Thuế linh hoạt cho hóa đơn từ máy tính tiền.",
+                    answer: true,
+                    explanation: "3 chế độ giúp cửa hàng tùy biến phù hợp với tốc độ bán hàng tại quầy và quy trình kiểm soát nội bộ."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Tiếp nhận hóa đơn đồng bộ từ phần mềm quản lý bán hàng",
+                situation: "Muốn các đơn bán tạo từ <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">màn hình Bán hàng KiotViet</b> được <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tự động phát hành HĐĐT</b> mà không cần nhập lại dữ liệu trên KV-EINVOICE.",
+                steps: [
+                    {
+                        text: "Trên phần mềm QL Bán hàng KiotViet, bật thiết lập <b class=\"font-bold text-[#166def]\">Phát hành hóa đơn điện tử ngay trên Màn hình bán hàng</b>.",
+                        img: null
+                    },
+                    {
+                        text: "Ngay khi thu ngân thanh toán đơn hàng thành công, dữ liệu tự động đồng bộ sang phần mềm KV-EINVOICE trong danh sách HĐ bán hàng từ MTT.",
+                        img: null
+                    },
+                    {
+                        text: "Nếu ký số hoặc truyền dữ liệu gặp lỗi, hệ thống sẽ trả thông báo lỗi ngược về màn hình quản lý bán hàng để thu ngân nắm bắt xử lý.",
+                        img: null
+                    }
+                ],
+                flashcard: {
+                    situation: "Nhân viên bán hàng chỉ dùng màn hình POS thu ngân thì có cần mở thêm phần mềm hóa đơn điện tử để xuất hóa đơn không em?",
+                    advice: "Dạ hoàn toàn không cần ạ! Ngay khi thu ngân bấm thanh toán trên màn hình POS, hệ thống KiotViet tự động đồng bộ sang KV-EINVOICE để cấp mã và phát hành hóa đơn tự động liền mạch ạ!"
+                },
+                quiz: {
+                    question: "Khi bật tính năng đồng bộ, hóa đơn bán hàng tạo từ màn hình thu ngân sẽ tự động chuyển sang phần mềm Hóa đơn điện tử KiotViet.",
+                    answer: true,
+                    explanation: "Quy trình tích hợp khép kín giúp loại bỏ hoàn toàn thao tác gõ lại dữ liệu hóa đơn thủ công."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Áp dụng chiết khấu linh hoạt",
+                situation: "Hộ kinh doanh triển khai các chương trình <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">giảm giá theo từng mặt hàng</b> hoặc <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">chiết khấu trên tổng giá trị đơn hàng</b>.",
+                steps: [
+                    {
+                        text: "Chiết khấu theo từng mặt hàng: Chọn <b class=\"font-bold text-[#166def]\">Theo từng mặt hàng</b> → nhập Tỷ lệ CK (%) hoặc Tiền CK trên từng dòng sản phẩm.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141704/HDBHMTT_230826-27.png"
+                    },
+                    {
+                        text: "Chiết khấu theo đơn hàng: Chọn <b class=\"font-bold text-[#166def]\">Theo đơn hàng</b> → nhập số tiền VND hoặc % → hệ thống tự phân bổ chiết khấu vào từng dòng theo tỷ lệ thành tiền.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141655/HDBHMTT_230826-28.png"
+                    },
+                    {
+                        text: "Lưu ý nghiệp vụ: Tiền thuế TTĐB và Giảm thuế (nếu có) luôn được tính sau khi đã trừ đi số tiền chiết khấu.",
+                        img: null
+                    }
+                ],
+                flashcard: {
+                    situation: "Khi chị chiết khấu 100k cho cả đơn hàng gồm 3 món thì KiotViet tính giảm thuế cho từng món như thế nào?",
+                    advice: "Dạ KiotViet sẽ tự động phân bổ 100k chiết khấu vào từng món theo tỷ lệ thành tiền, sau đó tiền giảm thuế sẽ được tính chính xác trên giá trị sau khi đã trừ chiết khấu đúng chuẩn kế toán thuế ạ!"
+                },
+                quiz: {
+                    question: "Tiền Giảm thuế và Thuế TTĐB (nếu có) trên hóa đơn KiotViet được tính toán trên giá trị trước khi trừ chiết khấu.",
+                    answer: false,
+                    explanation: "Theo nguyên tắc tài chính và thuế, các khoản giảm thuế/thuế TTĐB luôn được tính trên giá trị thực thu sau khi đã trừ chiết khấu."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Áp dụng chính sách giảm thuế",
+                situation: "Hộ kinh doanh cần áp dụng <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">chính sách giảm thuế GTGT</b> theo Nghị quyết của Quốc hội/Chính phủ cho <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">các nhóm hàng đủ điều kiện</b>.",
+                steps: [
+                    {
+                        text: "Chọn loại giảm thuế tương ứng: Không áp dụng / Theo tỷ lệ % doanh thu trên từng mặt hàng / Theo tỷ lệ % doanh thu trên cả đơn hàng.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141646/HDBHMTT_230826-29.png"
+                    },
+                    {
+                        text: "Giảm thuế theo từng mặt hàng: Chọn tỷ lệ DT tính thuế trên dòng hàng → hệ thống tự tính Tổng tiền = Thành tiền - Giảm thuế.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141637/HDBHMTT_230826-30.png"
+                    },
+                    {
+                        text: "Giảm thuế theo cả đơn hàng: Nhập tỷ lệ % trên doanh thu cho toàn bộ đơn hàng. Hệ thống tự động ghi nhớ và gợi ý tỷ lệ gần nhất cho lần xuất sau.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141628/HDBHMTT_230826-31.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Cửa hàng tôi có mặt hàng được giảm 20% mức tỷ lệ tính thuế GTGT theo Nghị quyết mới thì KiotViet có hỗ trợ không?",
+                    advice: "Dạ có đầy đủ ạ! KiotViet hỗ trợ sẵn tính năng Giảm thuế theo tỷ lệ % doanh thu từng mặt hàng hoặc toàn đơn hàng, hệ thống sẽ tự động trừ tiền giảm thuế và thể hiện minh bạch trên hóa đơn ạ!"
+                },
+                quiz: {
+                    question: "KiotViet tự động lưu và gợi ý tỷ lệ % giảm thuế đã sử dụng ở lần lập hóa đơn trước đó.",
+                    answer: true,
+                    explanation: "Cơ chế tự nhớ giúp người dùng không phải nhập lại tỷ lệ giảm thuế quen thuộc nhiều lần."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Xử lý tính chất hàng hóa đặc biệt",
+                situation: "Hộ kinh doanh có chương trình <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">mua 10 tặng 1</b> hoặc <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">chiết khấu thương mại</b> cần xuất kèm trên hóa đơn nhưng không cộng tiền hàng.",
+                steps: [
+                    {
+                        text: "Tại dòng hàng hóa → cột <b class=\"font-bold text-[#166def]\">Tính chất hàng hóa, dịch vụ</b>, chọn loại tương ứng.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141615/HDBHMTT_230826-32.png"
+                    },
+                    {
+                        text: "Hàng ghi chú/diễn giải hoặc Hàng khuyến mại: Không cộng vào Tổng tiền hàng. Ẩn các cột số liệu không cần thiết.",
+                        img: null
+                    },
+                    {
+                        text: "Hàng chiết khấu thương mại: Trừ trực tiếp thành tiền dòng này vào Tổng tiền hàng. (Nếu tổng tiền âm do chiết khấu vượt quá tiền hàng → hệ thống cảnh báo xác nhận trách nhiệm pháp lý).",
+                        img: null
+                    }
+                ],
+                flashcard: {
+                    situation: "Hàng khuyến mại tặng kèm cho khách xuất trên hóa đơn điện tử thế nào để không bị tính thêm tiền thanh toán em?",
+                    advice: "Dạ chị chỉ cần chọn cột Tính chất là 'Hàng hóa khuyến mại', hệ thống sẽ ghi nhận đúng tên hàng tặng và tự động để số tiền thành tiền là 0đ, không cộng vào tổng thanh toán của khách ạ!"
+                },
+                quiz: {
+                    question: "Dòng hàng hóa có tính chất 'Hàng hóa khuyến mại' sẽ không bị cộng tiền vào Tổng tiền thanh toán của hóa đơn.",
+                    answer: true,
+                    explanation: "Hàng hóa khuyến mại theo quy định được thể hiện trên hóa đơn nhưng giá tính tiền thanh toán bằng 0."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Import hóa đơn hàng loạt",
+                situation: "Có sẵn <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">danh sách nhiều hóa đơn từ file Excel</b> và muốn đẩy hàng loạt lên hệ thống để <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">lưu nháp hoặc phát hành nhanh chóng (tối đa 1.000 HĐ/lần)</b>.",
+                steps: [
+                    {
+                        text: "Nhấn nút <b class=\"font-bold text-[#166def]\">Import file</b> → chọn mẫu hóa đơn → nhấn <b class=\"font-bold text-[#166def]\">Tải file mẫu</b> và điền dữ liệu vào sheet 'Mẫu import'.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141606/HDBHMTT_230826-33.png"
+                    },
+                    {
+                        text: "Tải file lên hệ thống: Kéo thả file Excel và chọn <b class=\"font-bold text-[#166def]\">Thực hiện</b> (Chọn Ghi đè hoặc Thêm vào dữ liệu hiện tại).",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/06/11081034/LHD_110626-8.png"
+                    },
+                    {
+                        text: "Xử lý lỗi trực quan: Dữ liệu chia 2 tab 'Hợp lệ' và 'Sai định dạng' (ô lỗi bôi đỏ, hover xem lỗi). Sửa xong hệ thống tự động chuyển sang tab Hợp lệ.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/06/11081052/LHD_110626-10.png"
+                    },
+                    {
+                        text: "Tải file mô tả lỗi: Nếu có nhiều lỗi phức tạp, nhấn <b class=\"font-bold text-[#166def]\">Tải file mô tả lỗi</b> để sửa trực tiếp trên file Excel có cell comment hướng dẫn.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/06/11081123/LHD_110626-13.png"
+                    },
+                    {
+                        text: "Hoàn tất: Nhấn <b class=\"font-bold text-[#166def]\">Ghi tạm</b> để lưu nháp hoặc chọn <b class=\"font-bold text-[#166def]\">Phát hành hóa đơn</b> để ký số đồng loạt.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/06/15065520/LHD_150626-05.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Bên anh có 500 hóa đơn bán hàng xuất từ phần mềm ngoài, muốn import vào KiotViet ký số 1 lần có được không?",
+                    advice: "Dạ hoàn toàn được anh nhé! KiotViet cho phép import file Excel tối đa tới 1.000 hóa đơn mỗi lần, có tính năng kiểm tra lỗi ô đỏ và hỗ trợ ký phát hành hàng loạt cực nhanh ạ!"
+                },
+                quiz: {
+                    question: "Hệ thống KiotViet hỗ trợ import file Excel danh sách hóa đơn tối đa lên đến 1.000 hóa đơn trong một lần thực hiện.",
+                    answer: true,
+                    explanation: "Giới hạn 1.000 hóa đơn/lần giúp tối ưu hiệu năng xử lý dữ liệu và ký số hàng loạt trên nền tảng web."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Chỉnh sửa và phát hành hàng loạt hóa đơn nháp",
+                situation: "Có nhiều hóa đơn <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">đang ở trạng thái Nháp</b> cần cập nhật lại thông tin (thuế, người mua) trên <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">giao diện bảng tương tự Excel</b> rồi phát hành đồng loạt.",
+                steps: [
+                    {
+                        text: "Tại danh sách hóa đơn → tích chọn các hóa đơn nháp cùng ký hiệu → nhấn nút 3 chấm → chọn <b class=\"font-bold text-[#166def]\">Chỉnh sửa</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141306/HDBHMTT_230826-50.png"
+                    },
+                    {
+                        text: "Chỉnh sửa dữ liệu trực tiếp trên bảng. Ô nhập sai định dạng sẽ báo đỏ và có biểu tượng chữ i hướng dẫn.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141256/HDBHMTT_230826-51.png"
+                    },
+                    {
+                        text: "Lưu ý: Chỉ sửa được số liệu dòng hàng có sẵn. Nếu muốn thêm mới hoặc xóa dòng hàng, cần mở chi tiết từng hóa đơn.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141244/HDBHMTT_230826-52.png"
+                    },
+                    {
+                        text: "Thao tác: Nhấn <b class=\"font-bold text-[#166def]\">Lưu</b>, <b class=\"font-bold text-[#166def]\">Xem trước hóa đơn</b> hoặc <b class=\"font-bold text-[#166def]\">Phát hành hóa đơn</b> hàng loạt khi bảng đã hợp lệ.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141233/HDBHMTT_230826-53.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Chị có 20 hóa đơn nháp muốn đổi địa chỉ người mua cùng lúc mà không phải mở từng hóa đơn thì làm thế nào?",
+                    advice: "Dạ chị chỉ cần tích chọn 20 hóa đơn đó, bấm dấu 3 chấm chọn 'Chỉnh sửa'. Hệ thống sẽ mở ra giao diện bảng như Excel để chị sửa nhanh trên các dòng và bấm Phát hành hàng loạt luôn ạ!"
+                },
+                quiz: {
+                    question: "Trên giao diện chỉnh sửa hàng loạt hóa đơn nháp, người dùng có thể thực hiện thêm mới hoặc xóa bớt dòng hàng hóa.",
+                    answer: false,
+                    explanation: "Giao diện bảng hàng loạt chỉ hỗ trợ sửa số liệu trên các dòng hàng có sẵn; để thêm/xóa dòng hàng cần mở chi tiết từng hóa đơn đơn lẻ."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Gửi email hóa đơn",
+                situation: "Cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">gửi hóa đơn điện tử cho nhiều email nhận cùng lúc</b> (kế toán, giám đốc) hoặc <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">gửi email đồng loạt cho nhiều khách hàng</b> từ danh sách.",
+                steps: [
+                    {
+                        text: "Gửi đơn lẻ: Mở chi tiết hóa đơn → nhấn <b class=\"font-bold text-[#166def]\">Gửi email</b> → nhập các địa chỉ email (phân tách bằng dấu phẩy hoặc phím Enter) → nhấn <b class=\"font-bold text-[#166def]\">Gửi mail</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141223/HDBHMTT_230826-54.png"
+                    },
+                    {
+                        text: "Gửi hàng loạt: Tại màn hình danh sách, tích chọn nhiều hóa đơn → bấm biểu tượng 3 chấm → chọn <b class=\"font-bold text-[#166def]\">Gửi email</b> → nhấn <b class=\"font-bold text-[#166def]\">Gửi mail</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141200/HDBHMTT_230826-56.png"
+                    },
+                    {
+                        text: "Nội dung email: Hệ thống tự động đính kèm đầy đủ cả file dữ liệu gốc XML và bản thể hiện PDF hóa đơn.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141151/HDBHMTT_230826-57.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Một hóa đơn công ty khách yêu cầu gửi cho cả kế toán và phòng mua hàng thì có nhập được 2 email không em?",
+                    advice: "Dạ được chứ ạ! Trong ô Email, anh/chị có thể nhập nhiều địa chỉ email cùng lúc, chỉ cần nhấn dấu phẩy hoặc Enter sau mỗi email là hệ thống sẽ gửi đồng thời cho tất cả các địa chỉ ạ!"
+                },
+                quiz: {
+                    question: "Email gửi từ KiotViet tự động đính kèm cả file định dạng XML và file PDF hóa đơn điện tử cho người mua.",
+                    answer: true,
+                    explanation: "Cung cấp cả 2 định dạng XML (dữ liệu pháp lý gốc) và PDF (bản xem trực quan) theo đúng tiêu chuẩn hóa đơn điện tử."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Chuyển đổi hóa đơn giấy",
+                situation: "Khách hàng yêu cầu chứng từ giấy hoặc cần chuyển đổi sang dạng giấy để <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">lưu trữ hồ sơ và vận chuyển hàng hóa đi đường</b>.",
+                steps: [
+                    {
+                        text: "Trên màn hình danh sách hoặc chi tiết hóa đơn đã phát hành, nhấn nút <b class=\"font-bold text-[#166def]\">Chuyển đổi HĐ giấy</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141143/HDBHMTT_230826-58.png"
+                    },
+                    {
+                        text: "Tại popup xác nhận: Kiểm tra ô <b class=\"font-bold text-[#166def]\">Người chuyển đổi</b> (hệ thống tự lấy tên đăng nhập của bạn, có thể chỉnh sửa).",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141133/HDBHMTT_230826-59.png"
+                    },
+                    {
+                        text: "Nhấn <b class=\"font-bold text-[#166def]\">Xác nhận</b> để hiển thị bản PDF hóa đơn chuyển đổi (có dòng ghi chú chuyển đổi hợp pháp) để in ra giấy.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141123/HDBHMTT_230826-60.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Hóa đơn điện tử in ra giấy cho lái xe chở hàng đi đường có cần ghi chú thông tin người chuyển đổi không em?",
+                    advice: "Dạ có ạ! Khi bấm 'Chuyển đổi HĐ giấy' trên KiotViet, hệ thống sẽ tự động chèn thông tin Người chuyển đổi và Ngày giờ chuyển đổi lên bản in để chứng từ có đầy đủ giá trị pháp lý lưu thông hàng hóa ạ!"
+                },
+                quiz: {
+                    question: "Bản in hóa đơn chuyển đổi từ hóa đơn điện tử sẽ tự động hiển thị thông tin người thực hiện chuyển đổi và thời gian chuyển đổi.",
+                    answer: true,
+                    explanation: "Đây là quy định bắt buộc khi chuyển đổi HĐĐT sang chứng từ giấy để chứng minh nguồn gốc xuất xứ hàng hóa."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Xem thông báo phản hồi từ Cơ quan Thuế (mẫu 01/TB-SSĐT)",
+                situation: "Đã gửi thông báo sai sót hóa đơn lên Cơ quan Thuế, cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">xem kết quả tiếp nhận chính thức (chấp nhận / từ chối)</b> và <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tải văn bản PDF Mẫu 01/TB-SSĐT</b> về máy.",
+                steps: [
+                    {
+                        text: "Truy cập vào màn hình chi tiết của hóa đơn cần kiểm tra → mở sang tab <b class=\"font-bold text-[#166def]\">Thông báo sai sót</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141114/HDBHMTT_230826-61.png"
+                    },
+                    {
+                        text: "Tại cột Thao tác, nhấn <b class=\"font-bold text-[#166def]\">Xem thông báo tiếp nhận</b> trên từng lần gửi thông báo.",
+                        img: null
+                    },
+                    {
+                        text: "Hệ thống hiển thị bản PDF văn bản phản hồi chính thức Mẫu số 01/TB-SSĐT từ Cơ quan Thuế để tải về hoặc in lưu trữ. (Nếu ở trạng thái 'Đã gửi CQT' chờ phản hồi thì cột Thao tác sẽ để trống).",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23141104/HDBHMTT_230826-62.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Sau khi gửi thông báo sai sót hóa đơn lên Thuế thì chị có cần vào trang web của Tổng cục Thuế để lấy thông báo tiếp nhận không?",
+                    advice: "Dạ không cần đâu chị! Ngay trong chi tiết hóa đơn trên KiotViet ở tab 'Thông báo sai sót', khi Thuế duyệt xong chị chỉ cần bấm 'Xem thông báo tiếp nhận' là mở và tải ngay file PDF mẫu 01/TB-SSĐT về máy rất tiện lợi ạ!"
+                },
+                quiz: {
+                    question: "Người dùng có thể xem và tải trực tiếp văn bản phản hồi Mẫu 01/TB-SSĐT của Cơ quan Thuế ngay trên giao diện KiotViet.",
+                    answer: true,
+                    explanation: "KiotViet đồng bộ trực tiếp văn bản tiếp nhận/xử lý sai sót từ hệ thống Thuế về phần mềm giúp quản lý tập trung."
+                }
+            }
+        ];
+
+        let currentPage = (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '') ? 'intro-video' : 'intro-infographic';
+        let currentZoom = 100;
+        let isAdvancedUnlocked = false;
+        let isSidebarCollapsed = false;
+        let viewedPages = new Set([currentPage]);
+        let userAnswers = {};
+
+        function isMobile() {
+            return window.innerWidth < 768;
+        }
+
+        function getLinearNavigationList() {
+            let list = [];
+
+            if (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '') {
+                list.push({ id: 'intro-video', title: 'Video hướng dẫn' });
+            }
+
+            list.push({ id: 'intro-infographic', title: 'Infographic' });
+            list.push({ id: 'intro-overview', title: 'Lợi ích nổi bật' });
+            list.push({ id: 'intro-glossary', title: 'Thuật ngữ nền tảng' });
+
+            BASIC_LESSONS.forEach((l, idx) => {
+                list.push({ id: `basic-${idx}`, title: l.title, scope: 'basic', index: idx });
+            });
+
+            if (typeof isAdvancedUnlocked !== 'undefined' && isAdvancedUnlocked && typeof ADVANCED_LESSONS !== 'undefined') {
+                ADVANCED_LESSONS.forEach((l, idx) => {
+                    list.push({ id: `advanced-${idx}`, title: l.title, scope: 'advanced', index: idx });
+                });
+            }
+            return list;
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            applyStateFromHash(true);
+            window.addEventListener('hashchange', function() {
+                applyStateFromHash(false);
+            });
+        });
+
+        function syncStateToHash() {
+            const parts = [];
+            parts.push(currentZoom);
+            parts.push(isAdvancedUnlocked ? 'nc' : 'cb');
+            const newHash = '#' + parts.join('&');
+            if (window.location.hash !== newHash) {
+                try {
+                    if (window.location.protocol === 'file:') {
+                        window.location.hash = newHash;
+                    } else {
+                        history.replaceState(null, '', newHash);
+                    }
+                } catch(e) {
+                    try { window.location.hash = newHash; } catch(err) {}
+                }
+            }
+        }
+
+        function applyStateFromHash(isInitial = false) {
+            const rawHash = (window.location.hash || '').replace(/^#/, '').toLowerCase().trim();
+
+            // 1. Phân tích Zoom (#100, #90, #80, #70, #120, #150): Mặc định là 100 nếu không có trong URL
+            let targetZoom = 100;
+            const zoomMatch = rawHash.match(/\b(70|80|90|100|120|150)\b/) || rawHash.match(/(?:zoom[=:]?|z)(\d{2,3})/);
+            if (zoomMatch) {
+                const zVal = parseInt(zoomMatch[1], 10);
+                if ([70, 80, 90, 100, 120, 150].includes(zVal)) {
+                    targetZoom = zVal;
+                }
+            }
+            setAppZoom(targetZoom, false);
+
+            // 2. Phân tích Chế độ Nâng cao: Mặc định là #cb (Toggle OFF, ẩn nội dung nâng cao)
+            // Chỉ bật khi trong hash có từ khóa 'nc' hoặc 'adv' hoặc 'advanced'
+            let targetAdv = false;
+            if (/\b(nc|adv|advanced|nangcao|full|all)\b/.test(rawHash) || /adv(?:anced)?=(?:1|true)/.test(rawHash)) {
+                targetAdv = true;
+            }
+            handleAdvancedToggle(targetAdv, false);
+
+            // 3. Tùy chọn: Nhảy thẳng đến trang cụ thể nếu hash có ID trang (#basic-1, #intro-video...)
+            const pageMatch = rawHash.match(/(intro-(?:video|infographic|overview|glossary)|basic-\d+|advanced-\d+)/);
+            if (pageMatch) {
+                navGoToPage(pageMatch[1]);
+            } else if (isInitial) {
+                const defaultPage = (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '') ? 'intro-video' : 'intro-infographic';
+                navGoToPage(defaultPage);
+            }
+        }
+
+        function stepZoom(delta) {
+            const levels = [70, 80, 90, 100, 120, 150];
+            let idx = levels.indexOf(currentZoom);
+            if (idx === -1) idx = levels.indexOf(100);
+            const nextIdx = Math.max(0, Math.min(levels.length - 1, idx + delta));
+            setAppZoom(levels[nextIdx]);
+        }
+
+        function showAdvTooltip(targetEl) {
+            const tip = document.getElementById('adv-cluster-tooltip');
+            if (!tip) return;
+            const sidebar = document.getElementById('app-sidebar');
+            const targetRect = targetEl.getBoundingClientRect();
+            const sidebarRect = sidebar ? sidebar.getBoundingClientRect() : targetRect;
+            
+            tip.classList.remove('hidden');
+
+            if (window.innerWidth < 640) {
+                tip.style.left = '16px';
+                tip.style.right = '16px';
+                tip.style.width = 'auto';
+                tip.style.top = (targetRect.bottom + 8) + 'px';
+            } else {
+                tip.style.width = '18rem';
+                tip.style.right = 'auto';
+                const leftPos = Math.max(sidebarRect.right, targetRect.right) + 12;
+                tip.style.left = leftPos + 'px';
+                const tipHeight = tip.offsetHeight || 80;
+                let topPos = targetRect.top + (targetRect.height / 2) - (tipHeight / 2);
+                if (topPos + tipHeight > window.innerHeight - 20) {
+                    topPos = window.innerHeight - tipHeight - 20;
+                }
+                tip.style.top = Math.max(10, topPos) + 'px';
+            }
+        }
+
+        function hideAdvTooltip() {
+            const tip = document.getElementById('adv-cluster-tooltip');
+            if (tip) tip.classList.add('hidden');
+        }
+
+        function setAppZoom(val, syncHash = true) {
+            currentZoom = val;
+            const fontMap = {
+                70: '11.5px',
+                80: '13px',
+                90: '14.5px',
+                100: '16px',
+                120: '19.2px',
+                150: '24px'
+            };
+            document.documentElement.style.fontSize = fontMap[val] || '16px';
+
+            const zoomOutBtn = document.getElementById('nav-zoom-out-btn');
+            const zoomInBtn = document.getElementById('nav-zoom-in-btn');
+            if (zoomOutBtn) {
+                zoomOutBtn.disabled = (val <= 70);
+            }
+            if (zoomInBtn) {
+                zoomInBtn.disabled = (val >= 150);
+            }
+
+            if (syncHash) syncStateToHash();
+        }
+
+        function handleAdvancedToggle(checked, syncHash = true) {
+            isAdvancedUnlocked = checked;
+            const contentEl = document.getElementById('sidebar-advanced-content');
+            const sidebarToggle = document.getElementById('sidebar-advanced-toggle');
+            if (sidebarToggle) sidebarToggle.checked = checked;
+
+            if (checked) {
+                if (contentEl) contentEl.classList.remove('hidden');
+            } else {
+                if (contentEl) contentEl.classList.add('hidden');
+                if (currentPage && currentPage.startsWith('advanced-')) {
+                    navGoToPage('basic-0');
+                }
+            }
+            renderSidebar();
+            renderCurrentPageView();
+            updateSideNavButtons();
+            if (syncHash) syncStateToHash();
+        }
+
+        function toggleSidebarCollapse() {
+            const sidebar = document.getElementById('app-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const icon = document.getElementById('sidebar-toggle-icon');
+
+            if (isMobile()) {
+                const isOpen = !sidebar.classList.contains('-translate-x-full');
+                if (isOpen) {
+                    sidebar.classList.add('-translate-x-full');
+                    backdrop.classList.add('hidden');
+                    icon.className = 'fa-solid fa-bars-staggered text-xs';
+                } else {
+                    sidebar.classList.remove('-translate-x-full');
+                    backdrop.classList.remove('hidden');
+                    icon.className = 'fa-solid fa-xmark text-xs';
+                }
+            } else {
+                isSidebarCollapsed = !isSidebarCollapsed;
+                if (isSidebarCollapsed) {
+                    sidebar.style.width = '0px';
+                    sidebar.style.minWidth = '0px';
+                    sidebar.style.transform = 'translateX(-100%)';
+                    sidebar.style.opacity = '0';
+                    icon.className = 'fa-solid fa-arrow-right-to-bracket text-xs';
+                } else {
+                    sidebar.style.width = '';
+                    sidebar.style.minWidth = '';
+                    sidebar.style.transform = 'translateX(0)';
+                    sidebar.style.opacity = '1';
+                    icon.className = 'fa-solid fa-bars-staggered text-xs';
+                }
+            }
+        }
+
+        function toggleAdvChildGroup(sub) {
+            const p = document.getElementById(`panel-adv-${sub}`);
+            const icon = document.getElementById(`icon-adv-${sub}`);
+            if (!p) return;
+            p.classList.toggle('hidden');
+            if (icon) {
+                icon.style.transform = p.classList.contains('hidden') ? 'rotate(-90deg)' : 'rotate(0deg)';
+            }
+        }
+
+        function renderSidebar() {
+            // RENDER DANH MỤC CƠ BẢN VỚI ICON BÓNG ĐÈN ĐỒNG BỘ
+            const basicContainer = document.getElementById('accordion-panel-basic');
+            if (basicContainer) {
+                basicContainer.innerHTML = BASIC_LESSONS.map((lesson, idx) => {
+                    const isViewed = viewedPages.has(`basic-${idx}`);
+                    const isActive = (currentPage === `basic-${idx}`);
+                    return `
+                        <button onclick="navGoToPage('basic-${idx}')" class="sidebar-item-btn w-full text-left p-1.5 rounded-lg text-xs flex items-start justify-between gap-1.5 cursor-pointer leading-tight ${isActive ? 'active-lesson-basic text-white' : 'text-slate-700 hover:bg-blue-100/60 font-medium'}">
+                            <div class="flex items-start gap-1.5 flex-1 min-w-0">
+                                <i class="fa-regular fa-lightbulb lesson-icon text-xs shrink-0 mt-0.5 ${isActive ? 'text-white' : 'text-[#166def]'}"></i>
+                                <span class="break-words flex-1">${lesson.title}</span>
+                            </div>
+                            ${isViewed ? `<i class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 mt-0.5" title="Đã học"></i>` : ''}
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            // RENDER DANH MỤC NÂNG CAO
+            if (isAdvancedUnlocked) {
+                const fPanel = document.getElementById('panel-adv-features');
+                const mPanel = document.getElementById('panel-adv-mobile');
+                const pPanel = document.getElementById('panel-adv-pos');
+
+                let fHTML = '', mHTML = '', pHTML = '';
+
+                ADVANCED_LESSONS.forEach((lesson, idx) => {
+                    const isViewed = viewedPages.has(`advanced-${idx}`);
+                    const isActive = (currentPage === `advanced-${idx}`);
+                    const btnHTML = `
+                        <button onclick="navGoToPage('advanced-${idx}')" class="sidebar-item-btn w-full text-left p-1.5 rounded-lg text-xs flex items-start justify-between gap-1.5 cursor-pointer leading-tight ${isActive ? 'active-lesson-advanced text-white' : 'text-slate-700 hover:bg-emerald-100/60 font-medium'}">
+                            <div class="flex items-start gap-1.5 flex-1 min-w-0">
+                                <i class="fa-regular fa-lightbulb lesson-icon text-xs shrink-0 mt-0.5 ${isActive ? 'text-white' : 'text-emerald-600'}"></i>
+                                <span class="break-words flex-1">${lesson.title}</span>
+                            </div>
+                            ${isViewed ? `<i class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 mt-0.5" title="Đã học"></i>` : ''}
+                        </button>
+                    `;
+                    if (lesson.category === 'feature') fHTML += btnHTML;
+                    else if (lesson.category === 'mobile') mHTML += btnHTML;
+                    else if (lesson.category === 'pos') pHTML += btnHTML;
+                });
+
+                if (fPanel) fPanel.innerHTML = fHTML;
+                if (mPanel) mPanel.innerHTML = mHTML;
+                if (pPanel) pPanel.innerHTML = pHTML;
+
+                document.getElementById('sidebar-subgroup-features').style.display = fHTML ? 'block' : 'none';
+                document.getElementById('sidebar-subgroup-mobile').style.display = mHTML ? 'block' : 'none';
+                document.getElementById('sidebar-subgroup-pos').style.display = pHTML ? 'block' : 'none';
+            }
+
+            // ACTIVE SUB BUTTONS CỤM GIỚI THIỆU CHUNG
+            (function() {
+                const videoBtn = document.getElementById('subbtn-intro-video');
+                if (videoBtn) {
+                    if (!LESSON_VIDEO_ID || LESSON_VIDEO_ID.trim() === '') {
+                        videoBtn.classList.add('hidden');
+                    } else {
+                        videoBtn.classList.remove('hidden');
+                    }
+                }
+            })();
+
+            ['intro-video', 'intro-infographic', 'intro-overview', 'intro-glossary'].forEach(id => {
+                const el = document.getElementById(`subbtn-${id}`);
+                if (el) {
+                    if (currentPage === id) {
+                        el.classList.add('active-sub');
+                    } else {
+                        el.classList.remove('active-sub');
+                    }
+                }
+            });
+        }
+
+        function updateSideNavButtons() {
+            const list = getLinearNavigationList();
+            const curIdx = list.findIndex(item => item.id === currentPage);
+            const prevBtn = document.getElementById('nav-btn-prev');
+            const nextBtn = document.getElementById('nav-btn-next');
+            if (!prevBtn || !nextBtn) return;
+
+            if (curIdx <= 0) {
+                prevBtn.disabled = true;
+                prevBtn.classList.add('opacity-0', 'pointer-events-none');
+            } else {
+                prevBtn.disabled = false;
+                prevBtn.classList.remove('opacity-0', 'pointer-events-none');
+            }
+        }
+
+        function navGoToPage(pageId) {
+            if (pageId === 'intro-video' && (!LESSON_VIDEO_ID || LESSON_VIDEO_ID.trim() === '')) {
+                pageId = 'intro-infographic';
+            }
+            currentPage = pageId;
+            viewedPages.add(pageId);
+            renderSidebar();
+            renderCurrentPageView();
+            updateSideNavButtons();
+            
+            if (isMobile()) {
+                const sidebar = document.getElementById('app-sidebar');
+                const backdrop = document.getElementById('sidebar-backdrop');
+                const icon = document.getElementById('sidebar-toggle-icon');
+                if (sidebar && backdrop && !sidebar.classList.contains('-translate-x-full')) {
+                    sidebar.classList.add('-translate-x-full');
+                    backdrop.classList.add('hidden');
+                    icon.className = 'fa-solid fa-bars-staggered text-xs';
+                }
+            }
+
+            const container = document.getElementById('dynamic-content-view');
+            if (container) container.scrollTop = 0;
+        }
+
+        function navStepLinear(direction) {
+            const list = getLinearNavigationList();
+            const curIdx = list.findIndex(item => item.id === currentPage);
+            if (curIdx === -1) return;
+
+            if (direction === 'next') {
+                if (curIdx === list.length - 1) {
+                    if (!isAdvancedUnlocked) {
+                        document.getElementById('modal-basic-complete').classList.remove('hidden');
+                    } else {
+                        document.getElementById('modal-advanced-complete').classList.remove('hidden');
+                    }
+                    return;
+                }
+                const nextItem = list[curIdx + 1];
+                navGoToPage(nextItem.id);
+            } else if (direction === 'prev') {
+                if (curIdx > 0) {
+                    const prevItem = list[curIdx - 1];
+                    navGoToPage(prevItem.id);
+                }
+            }
+        }
+
+        function restartFromBeginning() {
+            closeModal('modal-basic-complete');
+            closeModal('modal-advanced-complete');
+            const defaultPage = (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '') ? 'intro-video' : 'intro-infographic';
+            navGoToPage(defaultPage);
+        }
+
+        // RENDER GIAO DIỆN CHÍNH THEO TRANG
+        function renderCurrentPageView() {
+            const container = document.getElementById('dynamic-content-view');
+            if (!container) return;
+
+            
+            // TRANG 1: VIDEO HƯỚNG DẪN (ƯU TIÊN ĐẦU TIÊN NẾU CÓ)
+            if (currentPage === 'intro-video') {
+                if (!LESSON_VIDEO_ID || LESSON_VIDEO_ID.trim() === '') {
+                    navGoToPage('intro-infographic');
+                    return;
+                }
+                container.innerHTML = `
+                    <div class="w-full flex-1 flex flex-col items-center justify-center py-2">
+                        <div class="w-full rounded-2xl overflow-hidden shadow-md bg-black border border-slate-200 my-auto" 
+                             style="aspect-ratio: 16/9; max-height: calc(100dvh - 84px); max-width: calc((100dvh - 84px) * 16 / 9);">
+                            <iframe class="w-full h-full" src="https://www.youtube.com/embed/${LESSON_VIDEO_ID}?rel=0&cc_load_policy=0&iv_load_policy=3&playsinline=1&modestbranding=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // TRANG 2: INFOGRAPHIC
+            if (currentPage === 'intro-infographic') {
+                container.innerHTML = `
+                    <div class="w-full flex-1 flex flex-col items-center justify-center py-2">
+                        <div class="w-full rounded-2xl overflow-hidden shadow-xs border border-slate-200 bg-white flex items-center justify-center my-auto" 
+                             style="aspect-ratio: 16/9; max-height: calc(100dvh - 84px); max-width: calc((100dvh - 84px) * 16 / 9);">
+                            <img src="https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/08/23142137/HDBHMTT_230826-1.jpg" 
+                                 alt="Infographic Lập hóa đơn bán hàng từ máy tính tiền" 
+                                 class="w-full h-full object-contain select-none">
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // TRANG 2: LỢI ÍCH NỔI BẬT & PHÂN BIỆT NGHIỆP VỤ
+            if (currentPage === 'intro-overview') {
+                container.innerHTML = `
+                    <div class="w-full space-y-3.5 pb-6">
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-blue-200 shadow-xs space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider text-white bg-[#166def]">Giới thiệu chung</span>
+                            </div>
+                            <h2 class="text-base sm:text-lg font-black text-slate-900">Tính năng Lập hóa đơn bán hàng từ máy tính tiền</h2>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Tính năng cho phép bạn lập và phát hành hóa đơn bán hàng điện tử trực tiếp trên phần mềm Hóa đơn điện tử KiotViet (KV-EINVOICE), được thiết kế đặc thù cho các loại hóa đơn phát sinh từ máy tính tiền (POS), hỗ trợ tối ưu nghiệp vụ bán lẻ và tuân thủ chặt chẽ quy định của Cơ quan Thuế.
+                            </p>
+                        </div>
+
+                        <!-- KHỐI PHÂN BIỆT NGHIỆP VỤ QUAN TRỌNG -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div class="bg-white rounded-2xl p-4 border border-blue-200 shadow-xs space-y-2">
+                                <h3 class="text-xs sm:text-sm font-black text-[#166def] uppercase flex items-center gap-2">
+                                    <i class="fa-solid fa-calculator"></i> HĐĐT thông thường vs HĐĐT từ MTT
+                                </h3>
+                                <div class="text-xs text-slate-600 space-y-1.5 leading-relaxed">
+                                    <p><strong class="text-slate-800">• HĐĐT thông thường:</strong> Lập thủ công trên phần mềm kế toán/hóa đơn, bắt buộc ký số trước khi phát hành, phù hợp giao dịch B2B hợp đồng số lượng ít.</p>
+                                    <p><strong class="text-slate-800">• HĐĐT từ MTT:</strong> Lập tự động trực tiếp từ máy POS/phần mềm bán hàng, không bắt buộc chữ ký số trên hóa đơn in ra cho khách, bắt buộc áp dụng với HKD bán lẻ có doanh thu từ 1 tỷ/năm trở lên.</p>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-xs space-y-2">
+                                <h3 class="text-xs sm:text-sm font-black text-emerald-700 uppercase flex items-center gap-2">
+                                    <i class="fa-solid fa-file-invoice-dollar"></i> Hóa đơn Bán hàng vs Hóa đơn GTGT
+                                </h3>
+                                <div class="text-xs text-slate-600 space-y-1.5 leading-relaxed">
+                                    <p><strong class="text-slate-800">• Hóa đơn Bán hàng:</strong> Dành cho HKD, DN kê khai thuế trực tiếp; tiền thuế đã bao gồm trong giá bán, không có dòng thuế suất riêng, không khấu trừ đầu vào.</p>
+                                    <p><strong class="text-slate-800">• Hóa đơn GTGT (VAT):</strong> Dành cho DN kê khai thuế phương pháp khấu trừ; có dòng thuế suất rõ ràng (0%, 5%, 8%, 10%), tách riêng tiền thuế và được khấu trừ đầu vào.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3 LỢI ÍCH NỔI BẬT DÀNH CHO CỬA HÀNG -->
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3">
+                            <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-star text-amber-500"></i> Lợi ích nổi bật dành cho Cửa hàng
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100 space-y-1.5">
+                                    <div class="w-7 h-7 rounded-lg bg-[#166def] text-white flex items-center justify-center font-black text-xs">
+                                        <i class="fa-solid fa-cash-register"></i>
+                                    </div>
+                                    <h4 class="font-bold text-xs text-slate-800">Chuẩn hóa bán lẻ tại quầy</h4>
+                                    <p class="text-[11px] text-slate-600 leading-relaxed">Thiết kế chính xác cho luồng bán hàng tại quầy của HKD, hỗ trợ xử lý thuế tiêu thụ đặc biệt (TTĐB) cho bia, rượu, thuốc lá chuẩn quy định.</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100 space-y-1.5">
+                                    <div class="w-7 h-7 rounded-lg bg-[#166def] text-white flex items-center justify-center font-black text-xs">
+                                        <i class="fa-solid fa-sliders"></i>
+                                    </div>
+                                    <h4 class="font-bold text-xs text-slate-800">Linh hoạt phát hành</h4>
+                                    <p class="text-[11px] text-slate-600 leading-relaxed">Hỗ trợ 3 chế độ phát hành tùy biến: bắt buộc ký số trước, tự động ký và gửi CQT ngay, hoặc phát hành trước ký gửi sau linh hoạt.</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100 space-y-1.5">
+                                    <div class="w-7 h-7 rounded-lg bg-[#166def] text-white flex items-center justify-center font-black text-xs">
+                                        <i class="fa-solid fa-desktop"></i>
+                                    </div>
+                                    <h4 class="font-bold text-xs text-slate-800">Đồng bộ xuyên suốt</h4>
+                                    <p class="text-[11px] text-slate-600 leading-relaxed">Tự động tiếp nhận hóa đơn tạo từ phần mềm quản lý bán hàng KiotViet sang KV-EINVOICE để ký số và truyền dữ liệu Thuế tức thì.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 shadow-2xs space-y-1">
+                            <h4 class="text-xs font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-exclamation text-amber-600"></i> Lưu ý quan trọng khi vận hành xuất hóa đơn:
+                            </h4>
+                            <ul class="text-xs text-amber-950 space-y-0.5 list-disc pl-5 font-medium leading-relaxed">
+                                <li>Người dùng bắt buộc phải được phân quyền <strong class="text-amber-900">Lập hóa đơn Điện tử</strong> trong phần Thiết lập → Quản lý người dùng.</li>
+                                <li>Hóa đơn bán hàng từ máy tính tiền áp dụng cho Hộ kinh doanh không có dòng thuế suất riêng do tiền thuế đã kết cấu trong giá hàng hóa.</li>
+                            </ul>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // TRANG 3: THUẬT NGỮ NỀN TẢNG
+            if (currentPage === 'intro-glossary') {
+                container.innerHTML = `
+                    <div class="w-full space-y-3 pb-6">
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-blue-800 shadow-xs space-y-1">
+                            <div class="flex items-center gap-2 text-blue-800">
+                                <i class="fa-solid fa-book-bookmark text-base"></i>
+                                <h2 class="text-sm sm:text-base font-black uppercase">Thuật ngữ nền tảng</h2>
+                            </div>
+                            <p class="text-xs text-slate-600">Tra cứu các khái niệm, từ khóa nghiệp vụ và thuật ngữ để hiểu bối cảnh vận dụng tính năng.</p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">1. Hóa đơn điện tử từ máy tính tiền (HĐĐT từ MTT)</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Hóa đơn điện tử có kết nối chuyển dữ liệu với Cơ quan Thuế, được tạo trực tiếp tại quầy thanh toán/máy POS, không bắt buộc chữ ký số trên hóa đơn in gửi người mua.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">2. Hóa đơn Bán hàng (Mẫu trực tiếp)</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Hóa đơn dành riêng cho hộ, cá nhân kinh doanh và doanh nghiệp kê khai nộp thuế theo phương pháp trực tiếp, giá bán đã bao gồm thuế và không tách dòng thuế suất.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">3. Chữ ký số (KiotViet IntrustCA / USB Token)</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Phương thức xác thực điện tử của người bán để ký duyệt dữ liệu hóa đơn trước khi phát hành và truyền lên Cơ quan Thuế theo quy chuẩn pháp luật.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">4. Mã của Cơ quan Thuế (Mã CQT)</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Chuỗi ký tự định danh chuẩn duy nhất (ví dụ: M1-26-ZYFHT-00000000007) được hệ thống tự động sinh hoặc CQT cấp để quản lý từng hóa đơn máy tính tiền.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">5. Thông báo sai sót (Mẫu 01/TB-SSĐT)</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Văn bản phản hồi điện tử của Cơ quan Thuế tiếp nhận và trả lời kết quả xử lý đối với các hóa đơn có sai sót do đơn vị bán hàng gửi giải trình.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                                <h3 class="text-xs sm:text-sm font-black text-blue-800">6. Chuyển đổi HĐ giấy</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">Thao tác tạo bản in giấy từ hóa đơn điện tử phục vụ mục đích chứng minh nguồn gốc hàng hóa lưu thông trên đường hoặc lưu trữ nội bộ theo quy định.</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // CHI TIẾT BÀI HỌC CƠ BẢN HOẶC NÂNG CAO
+            let scope = '';
+            let index = 0;
+            if (currentPage.startsWith('basic-')) {
+                scope = 'basic';
+                index = parseInt(currentPage.split('-')[1]);
+            } else if (currentPage.startsWith('advanced-')) {
+                scope = 'advanced';
+                index = parseInt(currentPage.split('-')[1]);
+            }
+
+            if (scope) {
+                const lessons = (scope === 'basic') ? BASIC_LESSONS : ADVANCED_LESSONS;
+                const lesson = lessons[index];
+                const scopeColor = (scope === 'basic') ? '#166def' : '#16a34a';
+                const isLastBasicLesson = (scope === 'basic' && index === BASIC_LESSONS.length - 1);
+
+                container.innerHTML = `
+                    <div class="w-full space-y-3.5 pb-20 md:pb-6">
+                        <!-- TIÊU ĐỀ BÀI HỌC -->
+                        <div class="space-y-1 border-b border-slate-200 pb-2.5">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 text-[10px] font-black text-white rounded-full uppercase tracking-wider" style="background-color: ${scopeColor}">
+                                    ${scope === 'basic' ? 'Kiến thức cơ bản' : 'Kiến thức nâng cao'} - Thao tác ${index + 1}/${lessons.length}
+                                </span>
+                                <i class="fa-solid fa-circle-check text-emerald-500 text-sm" title="Đang học"></i>
+                            </div>
+                            <h2 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                                <span>${lesson.title}</span>
+                            </h2>
+                        </div>
+
+                        <!-- TÌNH HUỐNG THỰC TẾ -->
+                        <div class="p-3.5 sm:p-4 rounded-xl bg-gradient-to-r from-amber-50 via-orange-50/80 to-amber-50/50 border-2 border-amber-300 shadow-2xs space-y-1.5">
+                            <div class="flex items-center gap-2 text-amber-900">
+                                <div class="w-5 h-5 rounded-md bg-amber-500 text-white flex items-center justify-center text-[11px] shadow-xs shrink-0">
+                                    <i class="fa-solid fa-lightbulb"></i>
+                                </div>
+                                <h3 class="text-xs font-black uppercase tracking-wider text-amber-900">Tình huống thực tế:</h3>
+                            </div>
+                            <p class="text-xs sm:text-sm text-amber-950 leading-relaxed font-medium pl-7">${lesson.situation}</p>
+                        </div>
+
+                        <!-- QUY TRÌNH THỰC HIỆN -->
+                        <div class="space-y-3">
+                            <h3 class="text-xs font-black uppercase tracking-wider text-slate-500">Quy trình thực hiện:</h3>
+                            <div class="space-y-3">
+                                ${lesson.steps.map((step, sIdx) => `
+                                    <div class="space-y-1.5">
+                                        <div class="flex items-start gap-2.5">
+                                            <span class="w-5 h-5 rounded-full text-white text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5 shadow-2xs" style="background-color: ${scopeColor}">${sIdx + 1}</span>
+                                            <div class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">${step.text}</div>
+                                        </div>
+                                        ${step.img ? `
+                                            <div class="ml-7 rounded-xl overflow-hidden border border-slate-200 shadow-2xs bg-slate-100">
+                                                <img src="${step.img}" alt="UI Step ${sIdx + 1}" class="w-full h-auto object-cover">
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- 1️⃣ GÓC TƯ VẤN BÁN HÀNG (FLASHCARD 3D TỶ LỆ 4:3) -->
+                        <div class="pt-3 border-t border-slate-200 space-y-2">
+                            <h3 class="text-xs font-black uppercase tracking-wider text-slate-500 text-center">Góc tư vấn bán hàng:</h3>
+                            
+                            <div class="flashcard-3d-scene mx-auto max-w-lg w-full aspect-[4/3] min-h-[220px] my-3 cursor-pointer select-none" onclick="toggleFlashcard3D(this)">
+                                <div class="flashcard-3d-card">
+                                    <!-- MẶT TRƯỚC -->
+                                    <div class="flashcard-face bg-amber-50/95 border-2 border-amber-200 p-4 sm:p-6 shadow-xs flex flex-col justify-between">
+                                        <div class="flex items-center justify-between text-amber-950 border-b border-amber-200/80 pb-2">
+                                            <span class="text-xs font-black uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+                                                <i class="fa-solid fa-comments text-amber-600 text-sm"></i> Tình huống
+                                            </span>
+                                            <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full flex items-center gap-1 uppercase shadow-2xs whitespace-nowrap shrink-0">
+                                                Xem gợi ý <i class="fa-solid fa-rotate text-[9px]"></i>
+                                            </span>
+                                        </div>
+                                        
+                                        <div class="flex-1 flex items-center justify-center p-2 overflow-y-auto custom-scrollbar">
+                                            <p class="text-xs sm:text-sm text-slate-800 font-bold leading-relaxed text-center italic">"${lesson.flashcard.situation}"</p>
+                                        </div>
+
+                                        <div class="text-[10px] text-amber-700/80 text-center font-medium italic pt-1 border-t border-amber-200/50 whitespace-nowrap truncate">
+                                            <i class="fa-solid fa-hand-pointer text-[9px] mr-1"></i> Bấm vào thẻ để lật xem gợi ý tư vấn
+                                        </div>
+                                    </div>
+
+                                    <!-- MẶT SAU -->
+                                    <div class="flashcard-face flashcard-face-back bg-teal-50/95 border-2 border-teal-200 p-4 sm:p-6 shadow-xs flex flex-col justify-between">
+                                        <div class="flex items-center justify-between text-teal-950 border-b border-teal-200/80 pb-2">
+                                            <span class="text-xs font-black uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+                                                <i class="fa-solid fa-lightbulb text-teal-600 text-sm"></i> Gợi ý tư vấn
+                                            </span>
+                                            <span class="text-[10px] font-bold bg-teal-100 text-teal-800 px-2.5 py-0.5 rounded-full flex items-center gap-1 uppercase shadow-2xs whitespace-nowrap shrink-0">
+                                                Lật lại <i class="fa-solid fa-rotate text-[9px]"></i>
+                                            </span>
+                                        </div>
+
+                                        <div class="flex-1 flex items-center justify-center p-2 overflow-y-auto custom-scrollbar">
+                                            <p class="text-[11px] sm:text-sm text-slate-800 font-semibold leading-relaxed text-left">${lesson.flashcard.advice}</p>
+                                        </div>
+
+                                        <div class="text-[10px] text-teal-700/80 text-center font-medium italic pt-1 border-t border-teal-200/50 whitespace-nowrap truncate">
+                                            <i class="fa-solid fa-hand-pointer text-[9px] mr-1"></i> Bấm vào thẻ để quay lại tình huống
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2️⃣ KIỂM TRA NHANH KIẾN THỨC (QUIZ ĐÚNG/SAI TỶ LỆ 4:3) -->
+                        <div class="pt-3 border-t border-slate-200 space-y-2">
+                            <h3 class="text-xs font-black uppercase tracking-wider text-slate-500 text-center">Kiểm tra nhanh kiến thức:</h3>
+
+                            <div class="mx-auto max-w-lg w-full aspect-[4/3] min-h-[220px] my-3 p-4 sm:p-6 rounded-2xl bg-white border-2 border-slate-200 shadow-xs flex flex-col justify-between select-none">
+                                <div class="flex items-center justify-between text-slate-800 border-b border-slate-100 pb-2">
+                                    <span class="text-xs font-black uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap" style="color: ${scopeColor}">
+                                        <i class="fa-solid fa-circle-question text-sm"></i> Câu hỏi
+                                    </span>
+                                    <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full uppercase whitespace-nowrap shrink-0">
+                                        Đúng / Sai
+                                    </span>
+                                </div>
+
+                                <div class="flex-1 flex flex-col justify-center items-center py-2 overflow-y-auto custom-scrollbar text-center">
+                                    <p class="text-xs sm:text-sm text-slate-800 font-bold leading-relaxed">${lesson.quiz.question}</p>
+                                    <div id="quiz-feedback-${scope}-${index}" class="hidden w-full mt-2 text-left"></div>
+                                </div>
+
+                                <div class="flex items-center gap-2.5 sm:gap-3 pt-2 border-t border-slate-100">
+                                    <button onclick="checkQuiz('${scope}', ${index}, true)" class="flex-1 py-2 sm:py-2.5 px-2 rounded-xl font-black text-xs border-2 transition-all cursor-pointer bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300 shadow-2xs">
+                                        ✓ ĐÚNG
+                                    </button>
+                                    <button onclick="checkQuiz('${scope}', ${index}, false)" class="flex-1 py-2 sm:py-2.5 px-2 rounded-xl font-black text-xs border-2 transition-all cursor-pointer bg-rose-50 hover:bg-rose-100 text-rose-800 border-rose-300 shadow-2xs">
+                                        ✕ SAI
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3️⃣ BANNER GRADIENT BLUE-GREEN CHÚC MỪNG HOÀN THÀNH Ở CUỐI BÀI CƠ BẢN CUỐI CÙNG -->
+                        ${isLastBasicLesson ? `
+                            <div class="pt-5 sm:pt-6">
+                                <div onclick="document.getElementById('modal-basic-complete').classList.remove('hidden')" 
+                                     class="w-full p-3.5 sm:p-5 rounded-2xl bg-gradient-to-r from-[#166def] via-teal-600 to-[#16a34a] text-white cursor-pointer shadow-md transition-all hover:scale-[1.008] active:scale-[0.99] flex items-center justify-between gap-2.5 sm:gap-3.5">
+                                    <div class="flex items-center gap-2.5 sm:gap-3.5">
+                                        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-lg sm:text-xl shrink-0 shadow-xs">
+                                            <i class="fa-solid fa-trophy text-amber-300"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="text-xs sm:text-base font-black uppercase tracking-tight text-white">Chúc mừng hoàn thành bài học!</h4>
+                                            <p class="text-[11px] sm:text-xs text-white/90 font-medium mt-0.5">Bạn đã hoàn thành xong toàn bộ kiến thức cơ bản. Chạm vào đây để xem tổng kết.</p>
+                                        </div>
+                                    </div>
+                                    <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        ` : ''}
+
+                    </div>
+                `;
+            }
+        }
+
+        function toggleFlashcard3D(sceneEl) {
+            const cardEl = sceneEl.querySelector('.flashcard-3d-card');
+            if (cardEl) cardEl.classList.toggle('is-flipped');
+        }
+
+        function checkQuiz(scope, index, choice) {
+            const lessons = scope === 'basic' ? BASIC_LESSONS : ADVANCED_LESSONS;
+            const lesson = lessons[index];
+            const isCorrect = (choice === lesson.quiz.answer);
+            userAnswers[`${scope}_${index}`] = { userChoice: choice, isCorrect: isCorrect };
+
+            const feedbackEl = document.getElementById(`quiz-feedback-${scope}-${index}`);
+            if (feedbackEl) {
+                feedbackEl.className = `mt-2 p-2.5 rounded-xl ${isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'} space-y-1 block`;
+                feedbackEl.innerHTML = `
+                    <p class="font-black text-xs flex items-center gap-1.5">
+                        <i class="fa-solid ${isCorrect ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'}"></i>
+                        ${isCorrect ? 'CHÍNH XÁC!' : 'CHƯA CHÍNH XÁC!'}
+                    </p>
+                    <p class="text-[11px] sm:text-xs leading-relaxed text-slate-700">${lesson.quiz.explanation}</p>
+                `;
+            }
+        }
+
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    </script>
+</body>
+</html>

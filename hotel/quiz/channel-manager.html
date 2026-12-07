@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full w-full overflow-hidden" style="font-size: 13px;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>KiotViet E-Learning - Channel Manager - Tích hợp kênh OTAs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { 
+                extend: {
+                    colors: {
+                        kvPrimary: '#166def',
+                        kvBlue: '#166def',
+                        kvNavy: '#1e3a8a',
+                        kvGreen: '#16a34a'
+                    }
+                } 
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* TỐI ƯU VIEWPORT ĐỘNG TƯƠNG THÍCH MỌI MÔI TRƯỜNG IFRAME LMS & THIẾT BỊ */
+        html, body { 
+            height: 100%; 
+            height: 100dvh;
+            min-height: -webkit-fill-available;
+            width: 100%; 
+            margin: 0; 
+            padding: 0; 
+            overflow: hidden; 
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        button, button:focus, button:focus-visible, button:active,
+        a, a:focus, a:focus-visible {
+            outline: none !important;
+            box-shadow: none !important;
+            -webkit-tap-highlight-color: transparent !important;
+        }
+
+        .sidebar-sub-btn { transition: all 0.15s ease; outline: none !important; }
+        .sidebar-sub-btn.active-sub { background-color: #166def !important; color: #ffffff !important; font-weight: 700; }
+        .sidebar-sub-btn.active-sub i { color: #ffffff !important; }
+        .sidebar-sub-btn.active-sub i.check-icon { color: #86efac !important; }
+
+        .sidebar-item-btn { transition: all 0.15s ease; outline: none !important; }
+        .sidebar-item-btn.active-lesson-basic { background-color: #166def !important; color: #ffffff !important; font-weight: 700; }
+        .sidebar-item-btn.active-lesson-basic i.lesson-icon { color: #ffffff !important; }
+        .sidebar-item-btn.active-lesson-basic i.check-icon { color: #86efac !important; }
+        .sidebar-item-btn.active-lesson-basic i.progress-icon { color: #fde68a !important; }
+        
+        .sidebar-item-btn.active-lesson-advanced { background-color: #16a34a !important; color: #ffffff !important; font-weight: 700; }
+        .sidebar-item-btn.active-lesson-advanced i.lesson-icon { color: #ffffff !important; }
+        .sidebar-item-btn.active-lesson-advanced i.check-icon { color: #bbf7d0 !important; }
+        .sidebar-item-btn.active-lesson-advanced i.progress-icon { color: #fde68a !important; }
+
+        #app-sidebar {
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), width 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+        }
+
+        .flashcard-3d-scene { perspective: 1000px; }
+        .flashcard-3d-card {
+            display: grid;
+            grid-template-areas: "face";
+            position: relative;
+            width: 100%;
+            min-height: 220px;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flashcard-3d-card.is-flipped { transform: rotateY(-180deg); }
+        .flashcard-face {
+            grid-area: face;
+            width: 100%;
+            min-height: 220px;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.25rem;
+            box-sizing: border-box;
+        }
+        .flashcard-face-back { transform: rotateY(-180deg); }
+
+        .side-nav-btn {
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .side-nav-btn:hover:not(:disabled) {
+            transform: translateY(-50%) scale(1.08);
+        }
+        .side-nav-btn:active:not(:disabled) {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        @media (max-width: 767px) {
+            .safe-bottom-padding {
+                padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6.5rem) !important;
+            }
+        }
+        @media (min-width: 768px) {
+            .safe-bottom-padding {
+                padding-bottom: 2rem !important;
+            }
+        }
+    
+        .zoomable-img-wrap {
+            position: relative;
+            cursor: zoom-in;
+        }
+        .zoomable-img-wrap .zoom-hint-badge {
+            opacity: 0;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            transform: translateY(2px);
+        }
+        .zoomable-img-wrap:hover .zoom-hint-badge {
+            opacity: 1;
+            transform: translateY(0);
+        }</style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col h-[100dvh] w-screen bg-[#f1f5f9] overflow-hidden select-none">
+
+    <!-- NAVBAR CHUẨN RESPONSIVE (42px) -->
+    <header class="h-[42px] shrink-0 text-white shadow-xs z-30 flex items-center justify-between px-2.5 sm:px-4 bg-gradient-to-r from-[#166def] via-[#166def] to-[#1d4ed8]">
+        <div class="flex items-center gap-1.5 sm:gap-2 truncate">
+            <button onclick="toggleSidebarCollapse()" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-all cursor-pointer shrink-0" title="Đóng/Mở thanh danh mục">
+                <i id="sidebar-toggle-icon" class="fa-solid fa-bars-staggered text-xs"></i>
+            </button>
+            
+            <span class="text-white/40 text-xs sm:text-sm font-light">|</span>
+            <div class="truncate">
+                <h1 class="text-xs sm:text-sm font-black tracking-tight text-white uppercase truncate">Channel Manager - Tích hợp kênh OTAs</h1>
+            </div>
+        </div>
+
+        <!-- HUY HIỆU NGÀNH HÀNG TIẾNG ANH VIẾT HOA CHUẨN -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- CẶP NÚT ZOOM OUT / ZOOM IN NHỎ GỌN TRÊN NAVBAR (70% - 150%) -->
+            <div class="flex items-center gap-1">
+                <button onclick="stepZoom(-1)" id="nav-zoom-out-btn" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-all cursor-pointer shrink-0 disabled:opacity-30 disabled:cursor-not-allowed" title="Thu nhỏ giao diện (70% - 150%)">
+                    <i class="fa-solid fa-magnifying-glass-minus text-xs"></i>
+                </button>
+                <button onclick="stepZoom(1)" id="nav-zoom-in-btn" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-all cursor-pointer shrink-0 disabled:opacity-30 disabled:cursor-not-allowed" title="Phóng to giao diện (70% - 150%)">
+                    <i class="fa-solid fa-magnifying-glass-plus text-xs"></i>
+                </button>
+            </div>
+
+            <!-- BADGE NGÀNH HÀNG -->
+            <div class="shrink-0 font-bold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-[11px] text-white shadow-xs bg-emerald-600 border border-emerald-400/40 uppercase tracking-wider">
+            HOTEL
+        </div>
+        </div>
+    </header>
+
+    <!-- KHUNG BODY -->
+    <div class="flex-1 flex flex-row min-h-0 w-full overflow-hidden relative">
+
+        <!-- LỚP BACKDROP MỜ TRÊN MOBILE -->
+        <div id="sidebar-backdrop" onclick="toggleSidebarCollapse()" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden backdrop-blur-2xs transition-opacity"></div>
+
+        <!-- SIDEBAR DRAWER CHO MOBILE & SIBLING CHO DESKTOP -->
+        <aside id="app-sidebar" class="w-[275px] sm:w-[275px] lg:w-[280px] min-w-[270px] fixed md:static inset-y-0 left-0 z-50 md:z-20 bg-white border-r border-slate-200 shrink-0 h-full flex flex-col shadow-xl md:shadow-xs overflow-hidden -translate-x-full md:translate-x-0">
+            <div class="md:hidden h-10 px-3 border-b border-slate-100 flex items-center justify-between bg-slate-50 shrink-0">
+                <span class="text-xs font-black text-slate-700 uppercase tracking-wider">Danh mục bài học</span>
+                <button onclick="toggleSidebarCollapse()" class="w-6 h-6 rounded-md text-slate-400 hover:text-slate-700 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <div class="p-2 space-y-2 overflow-y-auto flex-1 custom-scrollbar">
+                
+                <!-- CỤM 1: GIỚI THIỆU CHUNG (LUÔN MỞ SẴN) -->
+                <div class="p-2 rounded-2xl bg-blue-50/70 border border-blue-100 space-y-1 shadow-2xs">
+                    <div class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-slate-800 text-xs font-black select-none">
+                        <div class="flex items-center gap-2 truncate">
+                            <i class="fa-solid fa-compass text-sm text-[#166def] shrink-0"></i>
+                            <span class="truncate text-left uppercase tracking-wider text-[11px] text-[#166def]">Giới thiệu chung</span>
+                        </div>
+                        <span id="intro-progress-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-100/90 text-[#166def] shrink-0">0/3</span>
+                    </div>
+                    
+                    <div id="intro-subgroup-panel" class="space-y-1 pl-1 pt-1 border-t border-blue-100/60">
+                        <button onclick="navGoToPage('intro-video')" id="subbtn-intro-video" class="sidebar-sub-btn active-sub w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer">
+                            <div class="flex items-center gap-2 min-w-0 flex-1">
+                                <i class="fa-solid fa-circle-play text-xs shrink-0 text-[#166def]"></i>
+                                <span class="truncate flex-1 text-left">Video hướng dẫn</span>
+                            </div>
+                            <i id="check-intro-video" class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 hidden" title="Đã xem"></i>
+                        </button>
+                        <button onclick="navGoToPage('intro-infographic')" id="subbtn-intro-infographic" class="sidebar-sub-btn w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer">
+                            <div class="flex items-center gap-2 min-w-0 flex-1">
+                                <i class="fa-solid fa-image text-xs shrink-0 text-[#166def]"></i>
+                                <span class="truncate flex-1 text-left">Infographic</span>
+                            </div>
+                            <i id="check-intro-infographic" class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 hidden" title="Đã xem"></i>
+                        </button>
+                        <button onclick="navGoToPage('intro-overview')" id="subbtn-intro-overview" class="sidebar-sub-btn w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer">
+                            <div class="flex items-center gap-2 min-w-0 flex-1">
+                                <i class="fa-solid fa-star text-xs shrink-0 text-[#166def]"></i>
+                                <span class="truncate flex-1 text-left">Lợi ích nổi bật</span>
+                            </div>
+                            <i id="check-intro-overview" class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 hidden" title="Đã xem"></i>
+                        </button>
+                        <button onclick="navGoToPage('intro-glossary')" id="subbtn-intro-glossary" class="sidebar-sub-btn w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer">
+                            <div class="flex items-center gap-2 min-w-0 flex-1">
+                                <i class="fa-solid fa-book-bookmark text-xs shrink-0 text-[#166def]"></i>
+                                <span class="truncate flex-1 text-left">Thuật ngữ</span>
+                            </div>
+                            <i id="check-intro-glossary" class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 hidden" title="Đã xem"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CỤM 2: KIẾN THỨC CƠ BẢN (LUÔN MỞ SẴN) -->
+                <div class="p-2 rounded-2xl bg-blue-50/70 border border-blue-100 space-y-1.5 shadow-2xs">
+                    <div class="w-full flex items-center justify-between gap-2 px-2.5 pt-1.5 pb-0.5 rounded-xl text-slate-800 text-xs font-black select-none">
+                        <div class="flex items-center gap-2 truncate">
+                            <i class="fa-solid fa-list-check text-sm text-[#166def] shrink-0"></i>
+                            <span class="truncate text-left uppercase tracking-wider text-[11px] text-[#166def]">Kiến thức cơ bản</span>
+                        </div>
+                        <span id="basic-progress-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-100/90 text-[#166def] shrink-0 transition-colors">0/6</span>
+                    </div>
+                    <div class="px-2.5 pb-1">
+                        <div class="w-full h-1.5 bg-blue-100/80 rounded-full overflow-hidden">
+                            <div id="basic-progress-bar" class="h-full bg-[#166def] transition-all duration-300 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div id="accordion-panel-basic" class="space-y-1 pt-1 border-t border-blue-100/60"></div>
+                </div>
+
+                <!-- CỤM 3: KIẾN THỨC NÂNG CAO (KHI MỞ KHÓA) -->
+                <div id="sidebar-advanced-cluster" class="p-2 rounded-2xl bg-emerald-50/70 border border-emerald-100 space-y-1 shadow-2xs">
+                    <div class="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl text-slate-800 select-none">
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-sliders text-xs text-emerald-600 shrink-0"></i>
+                            <span class="text-left uppercase tracking-wider text-[10px] sm:text-[10.5px] font-black text-emerald-700 whitespace-nowrap">Kiến thức nâng cao</span>
+                        </div>
+
+                        <!-- TOGGLE SWITCH VỚI TOOLTIP HOVER (LUÔN CẠNH TEXT, KHÔNG BAO GIỜ ĐÈ LÊN TEXT) -->
+                        <div class="relative flex items-center shrink-0" onmouseenter="showAdvTooltip(this)" onmouseleave="hideAdvTooltip()">
+                            <label class="relative inline-flex items-center cursor-pointer" title="Bật/Tắt kiến thức nâng cao">
+                                <input type="checkbox" id="sidebar-advanced-toggle" onchange="handleAdvancedToggle(this.checked)" class="sr-only peer">
+                                <div class="w-7 h-4 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-600"></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- NỘI DUNG 3 NHÓM NÂNG CAO (MẶC ĐỊNH ẨN DẠNG #CB, HIỆN KHI TOGGLE ON HOẶC URL #NC) -->
+                    <div id="sidebar-advanced-content" class="hidden rounded-xl overflow-hidden border border-emerald-200/60 bg-white divide-y divide-emerald-100 shadow-2xs mt-1">
+                        <div id="sidebar-subgroup-features">
+                            <button onclick="toggleAdvChildGroup('features')" class="w-full flex items-center justify-between px-2.5 py-1.5 text-slate-700 hover:bg-emerald-50 text-[11px] font-bold cursor-pointer">
+                                <span class="truncate">Tính năng nâng cao</span>
+                                <i id="icon-adv-features" class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                            </button>
+                            <div id="panel-adv-features" class="hidden space-y-1 p-1 bg-emerald-50/40 border-t border-emerald-100"></div>
+                        </div>
+
+                        <div id="sidebar-subgroup-mobile" class="hidden">
+                            <button onclick="toggleAdvChildGroup('mobile')" class="w-full flex items-center justify-between px-2.5 py-1.5 text-slate-700 hover:bg-emerald-50 text-[11px] font-bold cursor-pointer">
+                                <span class="truncate">Giao diện Điện thoại</span>
+                                <i id="icon-adv-mobile" class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                            </button>
+                            <div id="panel-adv-mobile" class="hidden space-y-1 p-1 bg-emerald-50/40 border-t border-emerald-100"></div>
+                        </div>
+
+                        <div id="sidebar-subgroup-pos" class="hidden">
+                            <button onclick="toggleAdvChildGroup('pos')" class="w-full flex items-center justify-between px-2.5 py-1.5 text-slate-700 hover:bg-emerald-50 text-[11px] font-bold cursor-pointer">
+                                <span class="truncate">Giao diện Máy POS</span>
+                                <i id="icon-adv-pos" class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                            </button>
+                            <div id="panel-adv-pos" class="hidden space-y-1 p-1 bg-emerald-50/40 border-t border-emerald-100"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- MAIN VIEW TRUNG TÂM -->
+        <main class="flex-1 min-w-0 h-full relative overflow-hidden flex flex-col bg-[#f8fafc]">
+            
+            <!-- NÚT MŨI TÊN BÊN TRÁI (ẨN MẶC ĐỊNH Ở TRANG ĐẦU TIÊN) -->
+            <button id="nav-btn-prev" onclick="navStepLinear('prev')" class="side-nav-btn absolute left-1 sm:left-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white text-slate-700 hover:text-[#166def] border border-slate-200 flex items-center justify-center cursor-pointer disabled:opacity-0 disabled:pointer-events-none opacity-0 pointer-events-none" disabled title="Trang trước">
+                <i class="fa-solid fa-arrow-left text-[11px] sm:text-sm font-black"></i>
+            </button>
+
+            <!-- NÚT MŨI TÊN BÊN PHẢI -->
+            <button id="nav-btn-next" onclick="navStepLinear('next')" class="side-nav-btn absolute right-1 sm:right-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#166def] hover:bg-[#1259c7] text-white flex items-center justify-center cursor-pointer" title="Trang tiếp">
+                <i class="fa-solid fa-arrow-right text-[11px] sm:text-sm font-black"></i>
+            </button>
+
+            <!-- VÙNG HIỂN THỊ NỘI DUNG -->
+            <div id="dynamic-content-view" class="w-full h-full overflow-y-auto px-7 sm:px-14 pt-2 sm:pt-3 safe-bottom-padding custom-scrollbar flex flex-col">
+                <!-- Nội dung được render tự động -->
+            </div>
+        </main>
+
+    </div>
+
+    <!-- TOOLTIP NỔI BÊN PHẢI SIDEBAR (KHÔNG BỊ CHE BỞI DANH MỤC BÀI HỌC) -->
+    <div id="adv-cluster-tooltip" class="fixed z-[9999] hidden w-72 p-3 bg-amber-50 text-amber-900 border border-amber-300 rounded-2xl shadow-2xl text-[11px] leading-relaxed font-normal pointer-events-none transition-all duration-150">
+        <div class="flex items-start gap-2">
+            <i class="fa-solid fa-circle-info text-amber-600 shrink-0 text-xs mt-0.5"></i>
+            <span>Các nội dung nâng cao không nằm trong phạm vi ưu tiên của khóa học, Các bạn có thể tìm hiểu nếu nhiều thời gian, hoặc cần làm bài tập nâng cao, hoặc các tính năng trên Mobile / POS.</span>
+        </div>
+        <!-- Mũi tên tooltip chỉ về bên trái (về phía Sidebar) -->
+        <div class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-3 h-3 bg-amber-50 border-l border-b border-amber-300 transform rotate-45"></div>
+    </div>
+
+    <!-- POPUP HOÀN THÀNH BÀI HỌC CƠ BẢN -->
+    <div id="modal-basic-complete" class="fixed inset-0 bg-black/75 z-[100] hidden flex items-center justify-center p-3 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-6 text-center space-y-3 shadow-2xl border border-slate-200 relative max-h-[92dvh] overflow-y-auto">
+            <button onclick="closeModal('modal-basic-complete')" class="absolute top-3.5 right-3.5 text-slate-400 hover:text-slate-600 text-sm cursor-pointer p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="w-11 h-11 sm:w-12 sm:h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-xl shadow-xs">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            
+            <div class="space-y-1">
+                <h3 class="text-sm sm:text-base font-black text-slate-900">Chúc mừng hoàn thành bài học.</h3>
+                <p class="text-xs text-slate-600">
+                    Bạn đã hoàn thành nội dung học cơ bản của tính năng:
+                </p>
+                <div class="text-xs sm:text-sm font-black text-[#166def] uppercase tracking-wide pt-0.5">
+                    Channel Manager - Tích hợp kênh OTAs
+                </div>
+            </div>
+
+            <div class="w-full aspect-video rounded-xl overflow-hidden border border-slate-200 shadow-2xs bg-slate-100 my-2">
+                <img src="https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/27072759/HNM_270726-5.jpg" 
+                     alt="Infographic Channel Manager - Tích hợp kênh OTAs" 
+                     class="w-full h-full object-contain select-none">
+            </div>
+
+            <p class="text-xs text-slate-600 leading-relaxed font-medium">
+                Bạn có thể học lại bài học này hoặc tiếp tục học <strong>Bài tiếp theo</strong>.
+            </p>
+
+            <div class="pt-1.5">
+                <button onclick="restartFromBeginning()" class="w-full py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs cursor-pointer transition-all border border-slate-200 shadow-2xs">
+                    Học lại bài học này
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP HOÀN THÀNH TOÀN BỘ KHÓA HỌC (KHI MỞ NÂNG CAO) -->
+    <div id="modal-advanced-complete" class="fixed inset-0 bg-black/75 z-[100] hidden flex items-center justify-center p-3 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 text-center space-y-3.5 shadow-2xl border-2 border-emerald-600">
+            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-base font-black text-slate-900">Hoàn thành toàn bộ khóa học!</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">Tuyệt vời! Bạn đã hoàn thành tất cả các thao tác cơ bản và nâng cao của tính năng Channel Manager - Tích hợp kênh OTAs.</p>
+            </div>
+            <div class="pt-2">
+                <button onclick="restartFromBeginning()" class="w-full py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs cursor-pointer">
+                    Học lại từ đầu
+                </button>
+            </div>
+        </div>
+
+    <!-- LIGHTBOX PHONG TO HINH ANH SAC NET -->
+    <div id="image-lightbox-modal" onclick="closeImageLightbox()" class="fixed inset-0 bg-slate-950/85 z-[110] hidden flex flex-col items-center justify-center p-3 sm:p-6 backdrop-blur-xs cursor-zoom-out select-none">
+        <div class="relative max-w-6xl w-full max-h-[90dvh] flex flex-col items-center justify-center" onclick="event.stopPropagation()">
+            <button onclick="closeImageLightbox()" class="absolute -top-3 -right-2 sm:-top-4 sm:-right-4 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-slate-800 hover:bg-rose-500 hover:text-white shadow-lg flex items-center justify-center transition-all cursor-pointer z-10" title="Đóng (ESC)">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <div class="bg-white p-1.5 sm:p-2 rounded-2xl shadow-2xl border border-white/20 overflow-hidden max-h-[85dvh] flex items-center justify-center">
+                <img id="lightbox-img-target" src="" alt="Phóng to hình ảnh" class="max-w-full max-h-[81dvh] w-auto h-auto object-contain rounded-xl">
+            </div>
+            <div id="lightbox-img-caption" class="mt-2.5 px-3.5 py-1 rounded-full bg-slate-900/80 text-white/90 text-xs font-medium text-center max-w-xl truncate border border-white/10"></div>
+        </div>
+    </div>
+    </div>
+
+    <!-- JAVASCRIPT ENGINE -->
+    <script>
+        // =========================================================================
+        // CẤU HÌNH BÀI HỌC (LESSON CONFIGURATION)
+        // Nhập YouTube Video ID (ví dụ: 'GtohqbprAqU'). Nếu chưa có video, để trống ''
+        // Khi để trống, mục "Video hướng dẫn" sẽ tự động ẩn khỏi Sidebar và thanh chuyển trang.
+        // =========================================================================
+        const LESSON_VIDEO_ID = '';
+
+        const BASIC_LESSONS = [
+            {
+                title: "Đăng ký sử dụng",
+                situation: "Khách sạn muốn <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">gửi yêu cầu tích hợp</b> tính năng Channel Manager với hệ thống KiotViet Hotel bằng <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tài khoản quản trị (admin)</b> để bắt đầu sử dụng.",
+                steps: [
+                    {
+                        text: "Tại màn hình <b class=\"font-bold text-[#166def]\">Quản lý</b>, vào menu <b class=\"font-bold text-[#166def]\">Kênh bán &amp; OTAs</b> → chọn <b class=\"font-bold text-[#166def]\">OTAs (Agoda, Airbnb...)</b> → chọn <b class=\"font-bold text-[#166def]\">Đăng ký sử dụng</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26172927/CMH_260726-1.png"
+                    },
+                    {
+                        text: "Hệ thống hiển thị popup thông báo gửi yêu cầu thành công. Chuyên viên tư vấn của KiotViet sẽ chủ động liên hệ hỗ trợ bạn trong vòng 24 giờ.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26172915/CMH_260726-2.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Khách sạn anh muốn liên kết bán phòng lên Agoda, Booking.com qua KiotViet thì đăng ký ở đâu và mất bao lâu để kích hoạt em?",
+                    advice: "Dạ anh chỉ cần dùng tài khoản admin vào Kênh bán & OTAs bấm 'Đăng ký sử dụng' là được ạ. Trong vòng 24 giờ, chuyên viên KiotViet bên em sẽ chủ động liên hệ cấp mã kết nối và hướng dẫn anh thiết lập ngay ạ!"
+                },
+                quiz: {
+                    question: "Chỉ tài khoản quản trị (admin) mới có quyền thực hiện thao tác gửi yêu cầu đăng ký sử dụng tính năng Channel Manager trên KiotViet Hotel.",
+                    answer: true,
+                    explanation: "Theo quy định bảo mật hệ thống của KiotViet, chỉ có tài khoản cấp Quản trị viên (admin) mới có quyền gửi yêu cầu đăng ký và thiết lập tích hợp các kênh bán OTAs."
+                }
+            },
+            {
+                title: "Truy cập Channel Manager",
+                situation: "Khách sạn đã <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">đăng ký thành công</b> và được cấp <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">Mã khách sạn &amp; Mã xác thực</b> để truy cập cài đặt hệ thống.",
+                steps: [
+                    {
+                        text: "Tại màn hình <b class=\"font-bold text-[#166def]\">Quản lý</b>, vào menu <b class=\"font-bold text-[#166def]\">Kênh bán &amp; OTAs</b> → chọn <b class=\"font-bold text-[#166def]\">OTAs (Agoda, Airbnb...)</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26172903/CMH_260726-3.png"
+                    },
+                    {
+                        text: "Nhấn chọn nút <b class=\"font-bold text-[#166def]\">Bắt đầu cài đặt</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161704/CMH_260726-4.png"
+                    },
+                    {
+                        text: "Nhập <b class=\"font-bold text-[#166def]\">Mã khách sạn</b> và <b class=\"font-bold text-[#166def]\">Mã xác thực</b> (do KiotViet cung cấp) → nhấn <b class=\"font-bold text-[#166def]\">Truy cập ngay</b> để vào màn hình <b class=\"font-bold text-[#166def]\">Cài đặt Channel Manager (CM)</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161653/CMH_260726-5.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Bên em gửi cho anh Mã khách sạn và Mã xác thực rồi, giờ anh vào đâu để nhập các thông tin này vậy?",
+                    advice: "Dạ anh vào menu Kênh bán & OTAs -> chọn OTAs (Agoda, Airbnb...) -> bấm 'Bắt đầu cài đặt', sau đó nhập Mã khách sạn cùng Mã xác thực đã nhận rồi bấm 'Truy cập ngay' là vào được giao diện cài đặt CM anh nhé!"
+                },
+                quiz: {
+                    question: "Người dùng có thể tự tạo mã xác thực Channel Manager trực tiếp trên giao diện KiotViet mà không cần KiotViet cung cấp.",
+                    answer: false,
+                    explanation: "Mã khách sạn và Mã xác thực để truy cập cài đặt Channel Manager là thông tin định danh do KiotViet khởi tạo và bàn giao cho khách sạn sau khi đăng ký thành công."
+                }
+            },
+            {
+                title: "Kết nối Channel Manager với KiotViet",
+                situation: "Liên kết hệ thống Channel Manager với KiotViet Hotel bằng cách <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tạo loại phòng &amp; gói giá trên CM</b>, sau đó <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">đồng bộ và ghép nối</b> với hạng phòng tương ứng trên KiotViet.",
+                steps: [
+                    {
+                        text: "Trên màn hình <b class=\"font-bold text-[#166def]\">Cài đặt Channel Manager (CM)</b>, chọn <b class=\"font-bold text-[#166def]\">+ Thêm hạng CM</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161637/CMH_260726-6.png"
+                    },
+                    {
+                        text: "Hệ thống chuyển hướng sang trang đăng nhập Channel Manager, nhập tên đăng nhập (<b class=\"font-bold text-[#166def]\">User name</b>) và mật khẩu (<b class=\"font-bold text-[#166def]\">Password</b>) theo tài khoản được cấp → nhấn <b class=\"font-bold text-[#166def]\">Sign in</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161622/CMH_260726-7.png"
+                    },
+                    {
+                        text: "Tạo loại phòng mới trên Channel Manager: Chọn <b class=\"font-bold text-[#166def]\">Công Cụ Đặt Phòng</b> → <b class=\"font-bold text-[#166def]\">Quản lý phòng</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161607/CMH_260726-8.png"
+                    },
+                    {
+                        text: "Nhấn <b class=\"font-bold text-[#166def]\">Tạo loại phòng mới</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161556/CMH_260726-9.png"
+                    },
+                    {
+                        text: "Điền các thông tin bắt buộc: <b class=\"font-bold text-[#166def]\">Tên</b> (Tên hạng phòng), <b class=\"font-bold text-[#166def]\">Số lượng giường tối đa</b> (chọn số lượng tương ứng loại giường) và <b class=\"font-bold text-[#166def]\">Mô tả</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161545/CMH_260726-10.png"
+                    },
+                    {
+                        text: "Tải hình ảnh hạng phòng lên. Nhấn <b class=\"font-bold text-[#166def]\">Lưu</b> hoặc <b class=\"font-bold text-[#166def]\">Lưu &amp; nhân bản</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161534/CMH_260726-11.png"
+                    },
+                    {
+                        text: "Thêm gói giá trên Channel Manager: Chọn <b class=\"font-bold text-[#166def]\">+ Thêm gói giá</b> → điền <b class=\"font-bold text-[#166def]\">Tên</b>, <b class=\"font-bold text-[#166def]\">Số khách bao gồm trong giá</b>, <b class=\"font-bold text-[#166def]\">Số khách tối đa được phép</b> → nhấn <b class=\"font-bold text-[#166def]\">Lưu</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161503/CMH_260726-13.png"
+                    },
+                    {
+                        text: "Quay lại màn hình <b class=\"font-bold text-[#166def]\">Cài đặt Channel Manager (CM)</b> trên KiotViet, chọn <b class=\"font-bold text-[#166def]\">Đồng bộ</b> để cập nhật dữ liệu hạng phòng và gói giá mới tạo.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161444/CMH_260726-14.png"
+                    },
+                    {
+                        text: "Nhập <b class=\"font-bold text-[#166def]\">Số lượng phòng bán</b> cho mỗi hạng trên Channel Manager (tổng số lượng phòng không vượt quá hợp đồng KiotViet) → chọn <b class=\"font-bold text-[#166def]\">Hạng phòng KiotViet</b> tương ứng với <b class=\"font-bold text-[#166def]\">Hạng phòng CM</b> → nhấn <b class=\"font-bold text-[#166def]\">Tiếp theo: Thiết lập giá trên CM</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161425/CMH_260726-15.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Tổng số lượng phòng bán phân bổ cho các hạng trên Channel Manager có giới hạn gì so với gói phần mềm KiotViet không em?",
+                    advice: "Dạ có anh nhé! Tổng số lượng phòng bán của tất cả các hạng trên Channel Manager không được vượt quá tổng số lượng phòng thuộc gói hợp đồng KiotViet mà khách sạn mình đã đăng ký sử dụng ạ!"
+                },
+                quiz: {
+                    question: "Khi liên kết hạng phòng, tổng số lượng phòng bán của tất cả các hạng trên Channel Manager được phép vượt quá số lượng phòng của gói hợp đồng KiotViet.",
+                    answer: false,
+                    explanation: "Quy định hệ thống yêu cầu tổng số lượng phòng bán khai báo cho tất cả các hạng trên Channel Manager không được vượt quá số lượng phòng đăng ký trong gói hợp đồng KiotViet."
+                }
+            },
+            {
+                title: "Thiết lập giá trên CM",
+                situation: "Thiết lập <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">giá bán mặc định</b> trên KiotViet để <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tự động cập nhật lên Channel Manager</b> cho nguyên 1 năm (365 ngày tới).",
+                steps: [
+                    {
+                        text: "Chọn <b class=\"font-bold text-[#166def]\">Đồng bộ</b> để cập nhật danh sách Gói giá và Hạng phòng mới nhất.",
+                        img: null
+                    },
+                    {
+                        text: "Nhập mức giá bán vào các ô tương ứng. Bắt buộc phải điền đầy đủ giá cho tất cả các ô (hệ thống tự động điền giá mặc định của hạng phòng trên KiotViet).",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161411/CMH_260726-16.png"
+                    },
+                    {
+                        text: "Nếu muốn cài đặt giá chi tiết và phức tạp hơn theo từng ngày, chọn <b class=\"font-bold text-[#166def]\">Thêm giá chi tiết</b> để mở giao diện quản trị Channel Manager.",
+                        img: null
+                    },
+                    {
+                        text: "Nhấn <b class=\"font-bold text-[#166def]\">Tiếp theo: Kết nối OTAs</b> để chuyển sang bước kết nối các sàn bán phòng.",
+                        img: null
+                    }
+                ],
+                flashcard: {
+                    situation: "Mức giá anh thiết lập nhanh tại bước này trên KiotViet sẽ áp dụng cho khoảng thời gian bao lâu trên các kênh bán vậy em?",
+                    advice: "Dạ mức giá bán anh nhập tại đây sẽ tự động cập nhật đồng bộ lên Channel Manager cho nguyên một năm (365 ngày tới) vào đúng gói giá tương ứng anh nhé!"
+                },
+                quiz: {
+                    question: "Mức giá bán được cài đặt tại màn hình Thiết lập giá trên KiotViet sẽ tự động cập nhật lên Channel Manager cho 365 ngày tiếp theo.",
+                    answer: true,
+                    explanation: "Hệ thống KiotViet tự động đẩy mức giá bán đã thiết lập lên hệ thống Channel Manager áp dụng liên tục cho 365 ngày tới theo đúng gói giá tương ứng."
+                }
+            },
+            {
+                title: "Kết nối Channel Manager với OTAs",
+                situation: "Thực hiện <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">kết nối hệ thống với các kênh OTAs</b> (Agoda, Airbnb...) để đồng bộ phòng trống, giá bán và <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">cấu hình quy tắc vận hành chung</b>.",
+                steps: [
+                    {
+                        text: "Chọn <b class=\"font-bold text-[#166def]\">+ Thêm kết nối OTAs</b> trên màn hình cài đặt.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161353/CMH_260726-17.png"
+                    },
+                    {
+                        text: "Hệ thống mở sang màn hình <b class=\"font-bold text-[#166def]\">Quản lý kênh bán</b> của <b class=\"font-bold text-[#166def]\">Channel Manager</b> → chọn kênh muốn kết nối (Ví dụ: Agoda).",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161339/CMH_260726-18.png"
+                    },
+                    {
+                        text: "Đọc kỹ hướng dẫn của kênh tương ứng → chọn <b class=\"font-bold text-[#166def]\">Kết nối kênh</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161326/CMH_260726-19.png"
+                    },
+                    {
+                        text: "Điền thông tin theo hướng dẫn → chọn <b class=\"font-bold text-[#166def]\">Truy xuất phòng từ OTA</b> → Liên kết gói giá Channel Manager với gói giá của kênh OTA → nhấn <b class=\"font-bold text-[#166def]\">Lưu</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161315/CMH_260726-20.png"
+                    },
+                    {
+                        text: "Quay lại màn hình <b class=\"font-bold text-[#166def]\">Cài đặt Channel Manager (CM)</b> trên KiotViet, chọn <b class=\"font-bold text-[#166def]\">Đồng bộ</b> để cập nhật dữ liệu mới nhất.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161302/CMH_260726-21.png"
+                    },
+                    {
+                        text: "Nhấn <b class=\"font-bold text-[#166def]\">Tiếp theo: Thiết lập chung</b> → lựa chọn cơ chế ghi nhận thanh toán qua OTAs và quy tắc hoàn trả phòng trống khi hủy đơn → nhấn <b class=\"font-bold text-[#166def]\">Hoàn tất cài đặt</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161242/CMH_260726-22.png"
+                    },
+                    {
+                        text: "Hệ thống hiển thị thông báo <b class=\"font-bold text-[#166def]\">Cài đặt Channel Manager thành công</b>, sẵn sàng tiếp nhận đơn đặt phòng tự động.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161227/CMH_260726-23.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Khi lễ tân hủy một đơn đặt phòng OTA trên KiotViet thì phòng đó có tự động mở lại bán trên Agoda không em?",
+                    advice: "Dạ tùy thuộc vào cấu hình tại phần Thiết lập chung anh nhé! Anh có thể chọn 'Có' để hệ thống tự hoàn trả số lượng phòng trống lên OTA ngay cả khi khách chưa hủy trên sàn, hoặc chọn 'Không' để chỉ cập nhật khi khách chủ động hủy trên OTA ạ."
+                },
+                quiz: {
+                    question: "Tại phần Thiết lập chung, KiotViet cho phép khách sạn lựa chọn tự động ghi nhận số tiền khách đã thanh toán qua OTAs để tự đối soát theo kỳ.",
+                    answer: true,
+                    explanation: "Khách sạn có thể tùy chọn: Ghi nhận số tiền thanh toán qua OTAs để tự đối soát theo kỳ, hoặc Không ghi nhận để tự xử lý độc lập."
+                }
+            },
+            {
+                title: "Xử lý đặt phòng đồng bộ thành công",
+                situation: "Lễ tân cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">kiểm tra và tiếp nhận xử lý</b> các đơn đặt phòng được <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">tự động đồng bộ từ OTAs</b> về hệ thống KiotViet Hotel.",
+                steps: [
+                    {
+                        text: "Tại màn hình <b class=\"font-bold text-[#166def]\">Quản lý</b>, vào menu <b class=\"font-bold text-[#166def]\">Kênh bán &amp; OTAs</b> → chọn <b class=\"font-bold text-[#166def]\">OTAs (Agoda, Airbnb...)</b> → chọn <b class=\"font-bold text-[#166def]\">Đặt phòng</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161200/CMH_260726-24.png"
+                    },
+                    {
+                        text: "Tại tab <b class=\"font-bold text-[#166def]\">Đã đồng bộ</b>, tìm đơn phòng ở trạng thái <b class=\"font-bold text-[#166def]\">Chờ xác nhận</b> và chọn <b class=\"font-bold text-[#166def]\">Xử lý đặt phòng</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161133/CMH_260726-26.png"
+                    },
+                    {
+                        text: "Hệ thống chuyển hướng sang màn hình <b class=\"font-bold text-[#166def]\">Lễ tân</b> để cập nhật phòng, kiểm tra tiền cọc đã đồng bộ và xử lý nhận phòng như một giao dịch thông thường.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161120/CMH_260726-27.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Khách đặt qua Booking.com thì lễ tân có dùng được tính năng Ghép đoàn cho đơn này trên KiotViet không em?",
+                    advice: "Dạ lưu ý là với các đơn đặt phòng được đồng bộ tự động từ Channel Manager thì hệ thống KiotViet không cho phép sử dụng tính năng Ghép đoàn anh nhé!"
+                },
+                quiz: {
+                    question: "Với các đơn đặt phòng được đồng bộ tự động từ Channel Manager, hệ thống KiotViet cho phép sử dụng tính năng Ghép đoàn bình thường.",
+                    answer: false,
+                    explanation: "KiotViet quy định rõ: Với các đơn đặt phòng tự động đồng bộ từ Channel Manager, hệ thống KHÔNG CHO PHÉP sử dụng tính năng Ghép đoàn."
+                }
+            },
+            {
+                title: "Xử lý đặt phòng đồng bộ lỗi",
+                situation: "Đơn đặt phòng từ OTAs <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">bị lỗi đồng bộ</b> do <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">chưa liên kết hạng phòng</b> KiotViet với Channel Manager.",
+                steps: [
+                    {
+                        text: "Tại màn hình <b class=\"font-bold text-[#166def]\">Quản lý</b>, vào menu <b class=\"font-bold text-[#166def]\">Kênh bán &amp; OTAs</b> → chọn <b class=\"font-bold text-[#166def]\">OTAs (Agoda, Airbnb...)</b> → chọn <b class=\"font-bold text-[#166def]\">Đặt phòng</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161109/CMH_260726-28.png"
+                    },
+                    {
+                        text: "Khi xuất hiện thông báo <b class=\"font-bold text-[#166def]\">Lỗi đặt phòng từ OTAs</b> (hoặc chuyển sang tab <b class=\"font-bold text-[#166def]\">Đồng bộ lỗi</b>), nhấn chọn <b class=\"font-bold text-[#166def]\">Xử lý ngay</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161054/CMH_260726-29.png"
+                    },
+                    {
+                        text: "Trên popup <b class=\"font-bold text-[#166def]\">Xử lý đặt phòng đồng bộ lỗi</b>, chọn <b class=\"font-bold text-[#166def]\">Hạng phòng KiotViet</b> tương ứng để liên kết với hạng phòng trên Channel Manager → chọn <b class=\"font-bold text-[#166def]\">Xong</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161033/CMH_260726-30.png"
+                    },
+                    {
+                        text: "Sau khi liên kết thành công, các đặt phòng lỗi sẽ tự động được hệ thống đồng bộ lại vào danh sách <b class=\"font-bold text-[#166def]\">Đã đồng bộ</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161015/CMH_260726-31.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Khách vừa đặt trên Agoda nhưng KiotViet báo lỗi không vào danh sách đặt phòng thì xử lý thế nào em?",
+                    advice: "Dạ trường hợp này do hạng phòng trên sàn chưa được ghép với hạng phòng KiotViet ạ. Anh chỉ cần bấm 'Xử lý ngay' trên thông báo lỗi, chọn đúng Hạng phòng KiotViet tương ứng rồi bấm 'Xong' là đơn sẽ tự động đồng bộ về ngay ạ!"
+                },
+                quiz: {
+                    question: "Sau khi thực hiện liên kết bổ sung hạng phòng thành công, đơn đặt phòng lỗi sẽ tự động được chuyển sang danh sách Đã đồng bộ.",
+                    answer: true,
+                    explanation: "Hệ thống KiotViet sẽ tự động xử lý và đồng bộ lại toàn bộ thông tin đơn đặt phòng sang tab Đã đồng bộ ngay sau khi hoàn tất liên kết hạng phòng."
+                }
+            }
+        ];
+
+        const ADVANCED_LESSONS = [
+            {
+                category: 'feature',
+                title: "Quản lý hạng và phòng trống",
+                situation: "Quản lý khách sạn cần <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">cập nhật, thêm hạng mới</b> hoặc <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">hủy liên kết hạng phòng</b> đang hoạt động trên Channel Manager.",
+                steps: [
+                    {
+                        text: "Tại màn hình <b class=\"font-bold text-[#166def]\">Quản lý</b>, vào menu <b class=\"font-bold text-[#166def]\">Kênh bán &amp; OTAs</b> → chọn <b class=\"font-bold text-[#166def]\">OTAs (Agoda, Airbnb...)</b> → chọn <b class=\"font-bold text-[#166def]\">Hạng và phòng trống</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26160952/CMH_260726-33.png"
+                    },
+                    {
+                        text: "Nếu cần thêm hạng mới, chọn <b class=\"font-bold text-[#166def]\">+ Thêm hạng CM</b> để tiến hành tạo Loại phòng, Thêm gói giá trên Channel Manager và nhấn <b class=\"font-bold text-[#166def]\">Đồng bộ</b> dữ liệu trên KiotViet.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26160942/CMH_260726-34.png"
+                    },
+                    {
+                        text: "Đối với các hạng phòng đã liên kết, có thể chọn <b class=\"font-bold text-[#166def]\">Hủy liên kết</b> → xác nhận <b class=\"font-bold text-[#166def]\">Đồng ý</b> bất cứ lúc nào nếu cần thay đổi thiết lập.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26160927/CMH_260726-35.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Khách sạn chị muốn tạm ngừng bán một hạng phòng trên các sàn OTAs thì có hủy liên kết được không em?",
+                    advice: "Dạ được chị nhé! Chị chỉ cần vào mục Hạng và phòng trống, tìm đến đúng hạng phòng đó rồi bấm 'Hủy liên kết' và chọn 'Đồng ý' là hệ thống sẽ ngắt liên kết với CM ngay lập tức ạ!"
+                },
+                quiz: {
+                    question: "Người dùng có thể chủ động Hủy liên kết hạng phòng giữa KiotViet và Channel Manager bất kỳ lúc nào nếu cần thay đổi thiết lập.",
+                    answer: true,
+                    explanation: "KiotViet hỗ trợ tính năng Hủy liên kết linh hoạt tại màn hình Hạng và phòng trống để khách sạn chủ động cơ cấu lại các loại phòng bán trên OTA."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Quản lý kênh bán",
+                situation: "Khách sạn muốn <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">kết nối thêm các kênh OTA mới</b> hoặc <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">kiểm tra cấu hình chi tiết</b> từng kênh bán đang hoạt động.",
+                steps: [
+                    {
+                        text: "Tại màn hình <b class=\"font-bold text-[#166def]\">Quản lý</b>, vào menu <b class=\"font-bold text-[#166def]\">Kênh bán &amp; OTAs</b> → chọn <b class=\"font-bold text-[#166def]\">OTAs (Agoda, Airbnb...)</b> → chọn <b class=\"font-bold text-[#166def]\">Kênh bán</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26160912/CMH_260726-36.png"
+                    },
+                    {
+                        text: "Chọn <b class=\"font-bold text-[#166def]\">+ Thêm kết nối OTAs</b> để truy cập Channel Manager, thiết lập kết nối kênh mới và <b class=\"font-bold text-[#166def]\">Đồng bộ</b> lại dữ liệu trên KiotViet.",
+                        img: null
+                    },
+                    {
+                        text: "Tại từng kênh bán trong danh sách, nhấn <b class=\"font-bold text-[#166def]\">Xem thiết lập</b> để mở màn hình quản trị cấu hình chi tiết trên Channel Manager.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26160854/CMH_260726-37.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Sau này khách sạn anh muốn mở rộng bán thêm phòng trên Airbnb với Traveloka thì có tự thêm được trên phần mềm không em?",
+                    advice: "Dạ hoàn toàn được ạ! Anh vào mục Kênh bán, chọn '+ Thêm kết nối OTAs' là có thể tiến hành kết nối thêm các kênh bán mới và đồng bộ dữ liệu về KiotViet cực kỳ dễ dàng ạ!"
+                },
+                quiz: {
+                    question: "Nút 'Xem thiết lập' tại danh sách kênh bán cho phép người dùng mở trực tiếp màn hình thiết lập chi tiết của kênh đó trên Channel Manager.",
+                    answer: true,
+                    explanation: "Khi bấm Xem thiết lập tại từng kênh bán, hệ thống sẽ mở trực tiếp trang cấu hình của kênh đó trên giao diện Channel Manager."
+                }
+            },
+            {
+                category: 'feature',
+                title: "Cập nhật giá theo ngày",
+                situation: "Khách sạn muốn <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">cài đặt giá bán chi tiết theo từng ngày</b> cụ thể (cuối tuần, mùa lễ tết) cho các hạng phòng trực tiếp trên <b class=\"font-bold text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded\">Channel Manager</b>.",
+                steps: [
+                    {
+                        text: "Tại màn hình <b class=\"font-bold text-[#166def]\">Quản lý</b>, vào menu <b class=\"font-bold text-[#166def]\">Kênh bán &amp; OTAs</b> → chọn <b class=\"font-bold text-[#166def]\">OTAs (Agoda, Airbnb...)</b> → chọn <b class=\"font-bold text-[#166def]\">Giá trên OTAs</b> → <b class=\"font-bold text-[#166def]\">Cài đặt giá</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26160840/CMH_260726-38.png"
+                    },
+                    {
+                        text: "Hệ thống chuyển hướng sang trang Channel Manager. Bạn chọn <b class=\"font-bold text-[#166def]\">Công Cụ Đặt Phòng</b> → <b class=\"font-bold text-[#166def]\">Giá và phòng trống</b>.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26160808/CMH_260726-39.png"
+                    },
+                    {
+                        text: "Chọn <b class=\"font-bold text-[#166def]\">Tháng</b> và chế độ xem <b class=\"font-bold text-[#166def]\">Giá</b>.",
+                        img: null
+                    },
+                    {
+                        text: "Nhấn giữ chuột trái và kéo chọn các ô tương ứng với từng ngày cần điều chỉnh → nhập mức giá mới vào ô <b class=\"font-bold text-[#166def]\">Điều chỉnh giá phòng: Thay đổi thành</b> → chọn <b class=\"font-bold text-[#166def]\">Lưu &amp; Xóa</b> để cập nhật.",
+                        img: "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26160743/CMH_260726-40.png"
+                    }
+                ],
+                flashcard: {
+                    situation: "Dịp lễ 30/4 sắp tới khách sạn chị muốn tăng giá riêng cho 3 ngày đó trên Agoda và Booking thì chỉnh thế nào em?",
+                    advice: "Dạ chị vào Giá trên OTAs -> Cài đặt giá, trên bảng lịch phòng chị nhấn giữ chuột kéo chọn các ngày lễ đó, nhập mức giá mới vào ô 'Thay đổi thành' rồi bấm 'Lưu & Xóa' là giá mới sẽ đẩy lên các kênh ngay ạ!"
+                },
+                quiz: {
+                    question: "Để đổi giá cho nhiều ngày cùng lúc trên Channel Manager, người dùng có thể nhấn giữ chuột trái và kéo chọn các ô ngày tương ứng trên bảng lịch giá.",
+                    answer: true,
+                    explanation: "Giao diện Channel Manager hỗ trợ thao tác kéo chọn nhiều ô ngày liên tiếp trên bảng lịch để điều chỉnh giá hàng loạt rất nhanh chóng."
+                }
+            }
+        ];
+
+                let currentPage = (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '') ? 'intro-video' : 'intro-infographic';
+        let currentZoom = 100;
+        let isAdvancedUnlocked = false;
+        let isSidebarCollapsed = false;
+        let viewedPages = new Set();
+        let flippedCards = new Set();
+        let userAnswers = {};
+
+        const STORAGE_KEY = 'kv_elearning_v21_' + (window.location.pathname || 'channel_manager').replace(/[^a-zA-Z0-9_-]/g, '_');
+
+        function loadProgressState() {
+            try {
+                const raw = sessionStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (Array.isArray(data.viewed)) data.viewed.forEach(p => viewedPages.add(p));
+                if (Array.isArray(data.flipped)) data.flipped.forEach(k => flippedCards.add(k));
+                if (data.answers && typeof data.answers === 'object') userAnswers = data.answers;
+            } catch (e) {}
+        }
+
+        function saveProgressState() {
+            try {
+                const data = {
+                    viewed: Array.from(viewedPages),
+                    flipped: Array.from(flippedCards),
+                    answers: userAnswers
+                };
+                sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (e) {}
+        }
+
+        function isPageCompleted(pageId) {
+            if (!pageId) return false;
+            if (pageId.startsWith('intro-')) {
+                return viewedPages.has(pageId);
+            }
+            if (pageId.startsWith('basic-') || pageId.startsWith('advanced-')) {
+                const parts = pageId.split('-');
+                const scope = parts[0];
+                const idx = parts[1];
+                const ans = userAnswers[`${scope}_${idx}`];
+                const isQuizCorrect = Boolean(ans && ans.isCorrect === true);
+                const isCardFlipped = flippedCards.has(pageId);
+                return isCardFlipped && isQuizCorrect;
+            }
+            return false;
+        }
+
+        function getBasicCompletionStats() {
+            const total = (typeof BASIC_LESSONS !== 'undefined') ? BASIC_LESSONS.length : 0;
+            let completed = 0;
+            let firstIncompleteId = null;
+            let firstIncompleteTitle = '';
+            for (let i = 0; i < total; i++) {
+                const pid = `basic-${i}`;
+                if (isPageCompleted(pid)) {
+                    completed++;
+                } else if (!firstIncompleteId) {
+                    firstIncompleteId = pid;
+                    firstIncompleteTitle = BASIC_LESSONS[i].title;
+                }
+            }
+            return { completed, total, isAllCompleted: (total > 0 && completed === total), firstIncompleteId, firstIncompleteTitle };
+        }
+
+        function isMobile() {
+            return window.innerWidth < 768;
+        }
+
+        function getLinearNavigationList() {
+            let list = [];
+
+            if (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '') {
+                list.push({ id: 'intro-video', title: 'Video hướng dẫn' });
+            }
+
+            list.push({ id: 'intro-infographic', title: 'Infographic' });
+            list.push({ id: 'intro-overview', title: 'Lợi ích nổi bật' });
+            list.push({ id: 'intro-glossary', title: 'Thuật ngữ nền tảng' });
+
+            if (typeof BASIC_LESSONS !== 'undefined') {
+                BASIC_LESSONS.forEach((l, idx) => {
+                    list.push({ id: `basic-${idx}`, title: l.title, scope: 'basic', index: idx });
+                });
+            }
+
+            if (typeof isAdvancedUnlocked !== 'undefined' && isAdvancedUnlocked && typeof ADVANCED_LESSONS !== 'undefined') {
+                ADVANCED_LESSONS.forEach((l, idx) => {
+                    list.push({ id: `advanced-${idx}`, title: l.title, scope: 'advanced', index: idx });
+                });
+            }
+            return list;
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            loadProgressState();
+            applyStateFromHash(true);
+            window.addEventListener('hashchange', function() {
+                applyStateFromHash(false);
+            });
+            window.addEventListener('keydown', function(e) {
+                if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+                const lb = document.getElementById('image-lightbox-modal');
+                if (e.key === 'Escape') {
+                    if (lb && !lb.classList.contains('hidden')) {
+                        closeImageLightbox();
+                        return;
+                    }
+                    closeModal('modal-basic-complete');
+                    closeModal('modal-advanced-complete');
+                    return;
+                }
+                if (lb && !lb.classList.contains('hidden')) return;
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    navStepLinear('next');
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    navStepLinear('prev');
+                }
+            });
+        });
+
+        function openImageLightbox(src, caption) {
+            const modal = document.getElementById('image-lightbox-modal');
+            const img = document.getElementById('lightbox-img-target');
+            const cap = document.getElementById('lightbox-img-caption');
+            if (!modal || !img) return;
+            img.src = src;
+            if (cap) {
+                cap.textContent = caption || 'Hình ảnh minh họa giao diện KiotViet';
+                cap.classList.toggle('hidden', !caption);
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeImageLightbox() {
+            const modal = document.getElementById('image-lightbox-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function syncStateToHash() {
+            const parts = [];
+            parts.push(currentZoom);
+            parts.push(isAdvancedUnlocked ? 'nc' : 'cb');
+            const newHash = '#' + parts.join('&');
+            if (window.location.hash !== newHash) {
+                try {
+                    if (window.location.protocol === 'file:') {
+                        window.location.hash = newHash;
+                    } else {
+                        history.replaceState(null, '', newHash);
+                    }
+                } catch(e) {
+                    try { window.location.hash = newHash; } catch(err) {}
+                }
+            }
+        }
+
+        function applyStateFromHash(isInitial = false) {
+            const rawHash = (window.location.hash || '').replace(/^#/, '').toLowerCase().trim();
+
+            let targetZoom = 100;
+            const zoomMatch = rawHash.match(/\b(70|80|90|100|120|150)\b/) || rawHash.match(/(?:zoom[=:]?|z)(\d{2,3})/);
+            if (zoomMatch) {
+                const zVal = parseInt(zoomMatch[1], 10);
+                if ([70, 80, 90, 100, 120, 150].includes(zVal)) {
+                    targetZoom = zVal;
+                }
+            }
+            setAppZoom(targetZoom, false);
+
+            let targetAdv = false;
+            if (/\b(nc|adv|advanced|nangcao|full|all)\b/.test(rawHash) || /adv(?:anced)?=(?:1|true)/.test(rawHash)) {
+                targetAdv = true;
+            }
+            handleAdvancedToggle(targetAdv, false);
+
+            const pageMatch = rawHash.match(/(intro-(?:video|infographic|overview|glossary)|basic-\d+|advanced-\d+)/);
+            if (pageMatch) {
+                navGoToPage(pageMatch[1]);
+            } else if (isInitial) {
+                const defaultPage = (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '') ? 'intro-video' : 'intro-infographic';
+                navGoToPage(defaultPage);
+            }
+        }
+
+        function stepZoom(delta) {
+            const levels = [70, 80, 90, 100, 120, 150];
+            let idx = levels.indexOf(currentZoom);
+            if (idx === -1) idx = levels.indexOf(100);
+            const nextIdx = Math.max(0, Math.min(levels.length - 1, idx + delta));
+            setAppZoom(levels[nextIdx]);
+        }
+
+        function showAdvTooltip(targetEl) {
+            const tip = document.getElementById('adv-cluster-tooltip');
+            if (!tip) return;
+            const sidebar = document.getElementById('app-sidebar');
+            const targetRect = targetEl.getBoundingClientRect();
+            const sidebarRect = sidebar ? sidebar.getBoundingClientRect() : targetRect;
+            
+            tip.classList.remove('hidden');
+
+            if (window.innerWidth < 640) {
+                tip.style.left = '16px';
+                tip.style.right = '16px';
+                tip.style.width = 'auto';
+                tip.style.top = (targetRect.bottom + 8) + 'px';
+            } else {
+                tip.style.width = '18rem';
+                tip.style.right = 'auto';
+                const leftPos = Math.max(sidebarRect.right, targetRect.right) + 12;
+                tip.style.left = leftPos + 'px';
+                const tipHeight = tip.offsetHeight || 80;
+                let topPos = targetRect.top + (targetRect.height / 2) - (tipHeight / 2);
+                if (topPos + tipHeight > window.innerHeight - 20) {
+                    topPos = window.innerHeight - tipHeight - 20;
+                }
+                tip.style.top = Math.max(10, topPos) + 'px';
+            }
+        }
+
+        function hideAdvTooltip() {
+            const tip = document.getElementById('adv-cluster-tooltip');
+            if (tip) tip.classList.add('hidden');
+        }
+
+        function setAppZoom(val, syncHash = true) {
+            currentZoom = val;
+            const fontMap = {
+                70: '11.5px',
+                80: '13px',
+                90: '14.5px',
+                100: '16px',
+                120: '19.2px',
+                150: '24px'
+            };
+            document.documentElement.style.fontSize = fontMap[val] || '16px';
+
+            const zoomOutBtn = document.getElementById('nav-zoom-out-btn');
+            const zoomInBtn = document.getElementById('nav-zoom-in-btn');
+            if (zoomOutBtn) {
+                zoomOutBtn.disabled = (val <= 70);
+            }
+            if (zoomInBtn) {
+                zoomInBtn.disabled = (val >= 150);
+            }
+
+            if (syncHash) syncStateToHash();
+        }
+
+        function handleAdvancedToggle(checked, syncHash = true) {
+            isAdvancedUnlocked = checked;
+            const contentEl = document.getElementById('sidebar-advanced-content');
+            const sidebarToggle = document.getElementById('sidebar-advanced-toggle');
+            if (sidebarToggle) sidebarToggle.checked = checked;
+
+            if (checked) {
+                if (contentEl) contentEl.classList.remove('hidden');
+            } else {
+                if (contentEl) contentEl.classList.add('hidden');
+                if (currentPage && currentPage.startsWith('advanced-')) {
+                    navGoToPage('basic-0');
+                }
+            }
+            renderSidebar();
+            renderCurrentPageView();
+            updateSideNavButtons();
+            if (syncHash) syncStateToHash();
+        }
+
+        function toggleSidebarCollapse() {
+            const sidebar = document.getElementById('app-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const icon = document.getElementById('sidebar-toggle-icon');
+
+            if (isMobile()) {
+                const isOpen = !sidebar.classList.contains('-translate-x-full');
+                if (isOpen) {
+                    sidebar.classList.add('-translate-x-full');
+                    backdrop.classList.add('hidden');
+                    icon.className = 'fa-solid fa-bars-staggered text-xs';
+                } else {
+                    sidebar.classList.remove('-translate-x-full');
+                    backdrop.classList.remove('hidden');
+                    icon.className = 'fa-solid fa-xmark text-xs';
+                }
+            } else {
+                isSidebarCollapsed = !isSidebarCollapsed;
+                if (isSidebarCollapsed) {
+                    sidebar.style.width = '0px';
+                    sidebar.style.minWidth = '0px';
+                    sidebar.style.transform = 'translateX(-100%)';
+                    sidebar.style.opacity = '0';
+                    icon.className = 'fa-solid fa-arrow-right-to-bracket text-xs';
+                } else {
+                    sidebar.style.width = '';
+                    sidebar.style.minWidth = '';
+                    sidebar.style.transform = 'translateX(0)';
+                    sidebar.style.opacity = '1';
+                    icon.className = 'fa-solid fa-bars-staggered text-xs';
+                }
+            }
+        }
+
+        function toggleAdvChildGroup(sub) {
+            const p = document.getElementById(`panel-adv-${sub}`);
+            const icon = document.getElementById(`icon-adv-${sub}`);
+            if (p && icon) {
+                p.classList.toggle('hidden');
+                icon.style.transform = p.classList.contains('hidden') ? 'rotate(-90deg)' : 'rotate(0deg)';
+            }
+        }
+
+        function renderSidebar() {
+            const basicStats = getBasicCompletionStats();
+            const basicBadge = document.getElementById('basic-progress-badge');
+            const basicBar = document.getElementById('basic-progress-bar');
+            if (basicBadge) {
+                basicBadge.textContent = `${basicStats.completed}/${basicStats.total}`;
+                basicBadge.className = basicStats.isAllCompleted
+                    ? 'text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0 transition-colors'
+                    : 'text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-100/90 text-[#166def] shrink-0 transition-colors';
+            }
+            if (basicBar) {
+                const pct = basicStats.total > 0 ? Math.round((basicStats.completed / basicStats.total) * 100) : 0;
+                basicBar.style.width = `${pct}%`;
+                basicBar.className = basicStats.isAllCompleted
+                    ? 'h-full bg-emerald-500 transition-all duration-300 rounded-full'
+                    : 'h-full bg-[#166def] transition-all duration-300 rounded-full';
+            }
+
+            const basicContainer = document.getElementById('accordion-panel-basic');
+            if (basicContainer && typeof BASIC_LESSONS !== 'undefined') {
+                basicContainer.innerHTML = BASIC_LESSONS.map((lesson, idx) => {
+                    const pid = `basic-${idx}`;
+                    const isCompleted = isPageCompleted(pid);
+                    const isViewed = viewedPages.has(pid);
+                    const isActive = (currentPage === pid);
+                    let statusIcon = '';
+                    if (isCompleted) {
+                        statusIcon = `<i class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 mt-0.5" title="Đã hoàn thành (Đã lật thẻ & trả lời đúng Quiz)"></i>`;
+                    } else if (isViewed) {
+                        statusIcon = `<i class="fa-solid fa-circle-half-stroke progress-icon text-amber-500 text-[11px] shrink-0 mt-0.5" title="Đang học (Cần lật thẻ Flashcard & trả lời đúng Quiz)"></i>`;
+                    }
+                    return `
+                        <button onclick="navGoToPage('basic-${idx}')" class="sidebar-item-btn w-full text-left p-1.5 rounded-lg text-xs flex items-start justify-between gap-1.5 cursor-pointer leading-tight ${isActive ? 'active-lesson-basic text-white' : 'text-slate-700 hover:bg-blue-100/60 font-medium'}">
+                            <div class="flex items-start gap-1.5 flex-1 min-w-0">
+                                <i class="fa-regular fa-lightbulb lesson-icon text-xs shrink-0 mt-0.5 ${isActive ? 'text-white' : 'text-[#166def]'}"></i>
+                                <span class="break-words flex-1">${lesson.title}</span>
+                            </div>
+                            ${statusIcon}
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            if (isAdvancedUnlocked && typeof ADVANCED_LESSONS !== 'undefined') {
+                const fPanel = document.getElementById('panel-adv-features');
+                const mPanel = document.getElementById('panel-adv-mobile');
+                const pPanel = document.getElementById('panel-adv-pos');
+
+                let fHTML = '', mHTML = '', pHTML = '';
+
+                ADVANCED_LESSONS.forEach((lesson, idx) => {
+                    const pid = `advanced-${idx}`;
+                    const isCompleted = isPageCompleted(pid);
+                    const isViewed = viewedPages.has(pid);
+                    const isActive = (currentPage === pid);
+                    let statusIcon = '';
+                    if (isCompleted) {
+                        statusIcon = `<i class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 mt-0.5" title="Đã hoàn thành (Đã lật thẻ & trả lời đúng Quiz)"></i>`;
+                    } else if (isViewed) {
+                        statusIcon = `<i class="fa-solid fa-circle-half-stroke progress-icon text-amber-500 text-[11px] shrink-0 mt-0.5" title="Đang học (Cần lật thẻ Flashcard & trả lời đúng Quiz)"></i>`;
+                    }
+                    const btnHTML = `
+                        <button onclick="navGoToPage('advanced-${idx}')" class="sidebar-item-btn w-full text-left p-1.5 rounded-lg text-xs flex items-start justify-between gap-1.5 cursor-pointer leading-tight ${isActive ? 'active-lesson-advanced text-white' : 'text-slate-700 hover:bg-emerald-100/60 font-medium'}">
+                            <div class="flex items-start gap-1.5 flex-1 min-w-0">
+                                <i class="fa-regular fa-lightbulb lesson-icon text-xs shrink-0 mt-0.5 ${isActive ? 'text-white' : 'text-emerald-600'}"></i>
+                                <span class="break-words flex-1">${lesson.title}</span>
+                            </div>
+                            ${statusIcon}
+                        </button>
+                    `;
+                    if (lesson.category === 'feature') fHTML += btnHTML;
+                    else if (lesson.category === 'mobile') mHTML += btnHTML;
+                    else if (lesson.category === 'pos') pHTML += btnHTML;
+                });
+
+                if (fPanel) fPanel.innerHTML = fHTML;
+                if (mPanel) mPanel.innerHTML = mHTML;
+                if (pPanel) pPanel.innerHTML = pHTML;
+            }
+
+            const hasVid = (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '');
+            const videoBtn = document.getElementById('subbtn-intro-video');
+            if (videoBtn) {
+                videoBtn.classList.toggle('hidden', !hasVid);
+            }
+
+            const introIds = hasVid
+                ? ['intro-video', 'intro-infographic', 'intro-overview', 'intro-glossary']
+                : ['intro-infographic', 'intro-overview', 'intro-glossary'];
+            let introDone = 0;
+
+            ['intro-video', 'intro-infographic', 'intro-overview', 'intro-glossary'].forEach(id => {
+                const el = document.getElementById(`subbtn-${id}`);
+                const checkEl = document.getElementById(`check-${id}`);
+                const seen = viewedPages.has(id);
+                if (seen && introIds.includes(id)) introDone++;
+                if (el) {
+                    el.classList.toggle('active-sub', currentPage === id);
+                }
+                if (checkEl) {
+                    checkEl.classList.toggle('hidden', !seen);
+                }
+            });
+
+            const introBadge = document.getElementById('intro-progress-badge');
+            if (introBadge) {
+                introBadge.textContent = `${introDone}/${introIds.length}`;
+                introBadge.className = (introDone === introIds.length)
+                    ? 'text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0 transition-colors'
+                    : 'text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-100/90 text-[#166def] shrink-0 transition-colors';
+            }
+        }
+
+        function updateSideNavButtons() {
+            const list = getLinearNavigationList();
+            const curIdx = list.findIndex(item => item.id === currentPage);
+            const prevBtn = document.getElementById('nav-btn-prev');
+            const nextBtn = document.getElementById('nav-btn-next');
+            if (!prevBtn || !nextBtn) return;
+
+            if (curIdx <= 0) {
+                prevBtn.disabled = true;
+                prevBtn.classList.add('opacity-0', 'pointer-events-none');
+            } else {
+                prevBtn.disabled = false;
+                prevBtn.classList.remove('opacity-0', 'pointer-events-none');
+            }
+        }
+
+        function navGoToPage(pageId) {
+            if (pageId === 'intro-video' && (!LESSON_VIDEO_ID || LESSON_VIDEO_ID.trim() === '')) {
+                pageId = 'intro-infographic';
+            }
+            currentPage = pageId;
+            viewedPages.add(pageId);
+            saveProgressState();
+            renderSidebar();
+            renderCurrentPageView();
+            updateSideNavButtons();
+            
+            if (isMobile()) {
+                const sidebar = document.getElementById('app-sidebar');
+                const backdrop = document.getElementById('sidebar-backdrop');
+                const icon = document.getElementById('sidebar-toggle-icon');
+                if (sidebar && backdrop && !sidebar.classList.contains('-translate-x-full')) {
+                    sidebar.classList.add('-translate-x-full');
+                    backdrop.classList.add('hidden');
+                    icon.className = 'fa-solid fa-bars-staggered text-xs';
+                }
+            }
+
+            const container = document.getElementById('dynamic-content-view');
+            if (container) container.scrollTop = 0;
+        }
+
+        function navStepLinear(direction) {
+            const list = getLinearNavigationList();
+            const curIdx = list.findIndex(item => item.id === currentPage);
+            if (curIdx === -1) return;
+
+            if (direction === 'next') {
+                if (curIdx === list.length - 1) {
+                    if (!isAdvancedUnlocked) {
+                        const m = document.getElementById('modal-basic-complete');
+                        if (m) m.classList.remove('hidden');
+                    } else {
+                        const m = document.getElementById('modal-advanced-complete');
+                        if (m) m.classList.remove('hidden');
+                    }
+                    return;
+                }
+                const nextItem = list[curIdx + 1];
+                navGoToPage(nextItem.id);
+            } else if (direction === 'prev') {
+                if (curIdx > 0) {
+                    const prevItem = list[curIdx - 1];
+                    navGoToPage(prevItem.id);
+                }
+            }
+        }
+
+        function restartFromBeginning() {
+            closeModal('modal-basic-complete');
+            closeModal('modal-advanced-complete');
+            const defaultPage = (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '') ? 'intro-video' : 'intro-infographic';
+            navGoToPage(defaultPage);
+        }
+
+        function getLessonHeaderStatusHTML(pageId) {
+            if (isPageCompleted(pageId)) {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 shadow-2xs"><i class="fa-solid fa-circle-check text-emerald-600"></i> Đã hoàn thành</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200"><i class="fa-solid fa-circle-half-stroke text-amber-500"></i> Cần lật thẻ & làm đúng Quiz</span>`;
+        }
+
+        function getFlashcardStatusPillHTML(pageId) {
+            if (flippedCards.has(pageId)) {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-circle-check text-emerald-600"></i> Bước 1: Đã xem gợi ý tư vấn</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200"><i class="fa-regular fa-hand-pointer"></i> Bước 1: Bấm vào thẻ để lật xem gợi ý</span>`;
+        }
+
+        function getQuizStatusPillHTML(scope, index) {
+            const ans = userAnswers[`${scope}_${index}`];
+            if (ans && ans.isCorrect) {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-circle-check text-emerald-600"></i> Bước 2: Đã trả lời chính xác</span>`;
+            }
+            if (ans && !ans.isCorrect) {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200"><i class="fa-solid fa-circle-exclamation text-rose-600"></i> Bước 2: Hãy chọn lại đáp án đúng</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-[#166def] border border-blue-200"><i class="fa-regular fa-circle-question"></i> Bước 2: Trả lời câu hỏi Đúng / Sai</span>`;
+        }
+
+        function getBasicCompletionBannerHTML() {
+            const stats = getBasicCompletionStats();
+            if (stats.isAllCompleted) {
+                return `
+                    <div onclick="document.getElementById('modal-basic-complete').classList.remove('hidden')" 
+                         class="w-full p-3.5 sm:p-5 rounded-2xl bg-gradient-to-r from-[#166def] via-teal-600 to-[#16a34a] text-white cursor-pointer shadow-md transition-all hover:scale-[1.008] active:scale-[0.99] flex items-center justify-between gap-2.5 sm:gap-3.5">
+                        <div class="flex items-center gap-2.5 sm:gap-3.5">
+                            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-lg sm:text-xl shrink-0 shadow-xs">
+                                <i class="fa-solid fa-trophy text-amber-300"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs sm:text-base font-black uppercase tracking-tight text-white">Chúc mừng hoàn thành ${stats.completed}/${stats.total} bài cơ bản!</h4>
+                                <p class="text-[11px] sm:text-xs text-white/90 font-medium mt-0.5">Bạn đã lật thẻ và trả lời đúng toàn bộ câu hỏi kiến thức cơ bản. Chạm vào đây để xem tổng kết.</p>
+                            </div>
+                        </div>
+                        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-chevron-right text-xs"></i>
+                        </div>
+                    </div>
+                `;
+            }
+            return `
+                <div class="w-full p-3.5 sm:p-5 rounded-2xl bg-gradient-to-r from-slate-800 via-blue-950 to-slate-900 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-blue-400/30">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-lg sm:text-xl shrink-0">
+                            <i class="fa-solid fa-list-check text-amber-300"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xs sm:text-sm font-black uppercase tracking-tight text-white">Tiến độ Kiến thức cơ bản: ${stats.completed}/${stats.total} bài hoàn thành</h4>
+                            <p class="text-[11px] sm:text-xs text-slate-300 font-medium mt-0.5">Còn bài chưa lật thẻ Flashcard hoặc chưa trả lời đúng Quiz. Hãy hoàn thành đủ để đạt 100% tick xanh!</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        ${stats.firstIncompleteId ? `
+                            <button onclick="navGoToPage('${stats.firstIncompleteId}')" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer transition-all shadow-xs whitespace-nowrap">
+                                <i class="fa-solid fa-arrow-turn-up mr-1"></i> Đến bài còn thiếu
+                            </button>
+                        ` : ''}
+                        <button onclick="document.getElementById('modal-basic-complete').classList.remove('hidden')" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs cursor-pointer transition-all whitespace-nowrap">
+                            Tổng kết
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateLiveLessonCompletionUI(scope, index) {
+            const pageId = `${scope}-${index}`;
+            const headerStatusEl = document.getElementById(`lesson-header-status-${scope}-${index}`);
+            if (headerStatusEl) headerStatusEl.innerHTML = getLessonHeaderStatusHTML(pageId);
+
+            const fcStatusEl = document.getElementById(`flashcard-status-${scope}-${index}`);
+            if (fcStatusEl) fcStatusEl.innerHTML = getFlashcardStatusPillHTML(pageId);
+
+            const quizStatusEl = document.getElementById(`quiz-status-${scope}-${index}`);
+            if (quizStatusEl) quizStatusEl.innerHTML = getQuizStatusPillHTML(scope, index);
+
+            const bannerWrapEl = document.getElementById('basic-completion-banner-wrap');
+            if (bannerWrapEl) bannerWrapEl.innerHTML = getBasicCompletionBannerHTML();
+
+            renderSidebar();
+        }
+
+        function renderCurrentPageView() {
+            const container = document.getElementById('dynamic-content-view');
+            if (!container) return;
+
+            
+            // TRANG 1: VIDEO HƯỚNG DẪN (ƯU TIÊN ĐẦU TIÊN NẾU CÓ)
+            if (currentPage === 'intro-video') {
+                if (!LESSON_VIDEO_ID || LESSON_VIDEO_ID.trim() === '') {
+                    navGoToPage('intro-infographic');
+                    return;
+                }
+                container.innerHTML = `
+                    <div class="w-full flex-1 flex flex-col items-center justify-center py-2">
+                        <div class="w-full rounded-2xl overflow-hidden shadow-md bg-black border border-slate-200 my-auto" 
+                             style="aspect-ratio: 16/9; max-height: calc(100dvh - 84px); max-width: calc((100dvh - 84px) * 16 / 9);">
+                            <iframe class="w-full h-full" src="https://www.youtube.com/embed/${LESSON_VIDEO_ID}?rel=0&cc_load_policy=0&iv_load_policy=3&playsinline=1&modestbranding=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // TRANG 2: INFOGRAPHIC
+            if (currentPage === 'intro-infographic') {
+                container.innerHTML = `
+                    <div class="w-full flex-1 flex flex-col items-center justify-center py-2">
+                        <div onclick="openImageLightbox(this.querySelector('img').src, this.querySelector('img').alt || 'Infographic')" class="zoomable-img-wrap w-full rounded-2xl overflow-hidden shadow-xs border border-slate-200 bg-white flex items-center justify-center my-auto" 
+                             style="aspect-ratio: 16/9; max-height: calc(100dvh - 84px); max-width: calc((100dvh - 84px) * 16 / 9);">
+                            <img src="https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/27072759/HNM_270726-5.jpg" 
+                                 alt="Infographic Channel Manager - Tích hợp kênh OTAs" 
+                                 class="w-full h-full object-contain select-none">
+                            <span class="zoom-hint-badge absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[10px] font-bold flex items-center gap-1 shadow-md pointer-events-none">
+                                <i class="fa-solid fa-magnifying-glass-plus"></i> Bấm để phóng to
+                            </span>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // TRANG 2: LỢI ÍCH NỔI BẬT
+            if (currentPage === 'intro-overview') {
+                container.innerHTML = `
+                    <div class="w-full space-y-3.5 pb-6">
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-blue-200 shadow-xs space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider text-white bg-[#166def]">Giới thiệu chung</span>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700"><i class="fa-solid fa-circle-check"></i> Đã xem</span>
+                            </div>
+                            <h2 class="text-base sm:text-lg font-black text-slate-900">Tính năng Channel Manager - Tích hợp kênh OTAs</h2>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Hiện nay, việc bán phòng trên các kênh OTAs như Booking.com, Agoda, Traveloka… đã trở thành xu hướng phổ biến, giúp khách sạn tiếp cận nhiều khách hàng hơn và tăng doanh thu. Tính năng tích hợp OTAs của KiotViet giúp khách sạn kết nối trực tiếp với các kênh này, mang lại quy trình vận hành đồng bộ và hiệu quả hơn.
+                            </p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3">
+                            <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-star text-amber-500"></i> Lợi ích nổi bật dành cho Khách sạn, Nhà nghỉ
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100 space-y-1.5">
+                                    <div class="w-7 h-7 rounded-lg bg-[#166def] text-white flex items-center justify-center font-black text-xs">
+                                        <i class="fa-solid fa-arrows-rotate"></i>
+                                    </div>
+                                    <h4 class="font-bold text-xs text-slate-800">Đồng bộ đặt phòng tự động</h4>
+                                    <p class="text-[11px] text-slate-600 leading-relaxed">Khi khách đặt phòng trên các OTAs, thông tin sẽ được cập nhật ngay lập tức trên KiotViet, giảm sai sót và tiết kiệm thời gian quản lý.</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100 space-y-1.5">
+                                    <div class="w-7 h-7 rounded-lg bg-[#166def] text-white flex items-center justify-center font-black text-xs">
+                                        <i class="fa-solid fa-clock-rotate-left"></i>
+                                    </div>
+                                    <h4 class="font-bold text-xs text-slate-800">Kiểm soát phòng thời gian thực</h4>
+                                    <p class="text-[11px] text-slate-600 leading-relaxed">Hệ thống cập nhật tự động số lượng phòng trống, ngăn chặn triệt để tình trạng đặt phòng trùng lặp (overbooking).</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100 space-y-1.5">
+                                    <div class="w-7 h-7 rounded-lg bg-[#166def] text-white flex items-center justify-center font-black text-xs">
+                                        <i class="fa-solid fa-desktop"></i>
+                                    </div>
+                                    <h4 class="font-bold text-xs text-slate-800">Điều chỉnh giá linh hoạt</h4>
+                                    <p class="text-[11px] text-slate-600 leading-relaxed">Dễ dàng quản lý và cập nhật giá phòng trên các kênh OTAs ngay từ một nền tảng duy nhất, đảm bảo giá bán luôn tối ưu.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 shadow-2xs space-y-1">
+                            <h4 class="text-xs font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-exclamation text-amber-600"></i> Lưu ý quan trọng khi triển khai:
+                            </h4>
+                            <ul class="text-xs text-amber-950 space-y-0.5 list-disc pl-5 font-medium leading-relaxed">
+                                <li>Chỉ tài khoản cấp <strong class="text-amber-900">Quản trị viên (admin)</strong> mới có quyền gửi yêu cầu đăng ký và thiết lập tích hợp các kênh bán OTAs.</li>
+                                <li>Tổng số lượng phòng bán khai báo cho tất cả các hạng trên Channel Manager không được vượt quá số lượng phòng thuộc gói hợp đồng KiotViet.</li>
+                            </ul>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            
+
+            // TRANG 4: THUẬT NGỮ (ĐÃ FIX LỖI BACKTICK KHÔNG HỢP LỆ)
+            if (currentPage === 'intro-glossary') {
+                container.innerHTML = `
+                    <div class="w-full max-w-4xl mx-auto space-y-6 pb-12 text-slate-800">
+                        
+                        <!-- HEADER TÀI LIỆU CHÍNH -->
+                        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-3">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider text-white bg-[#166def]">Giáo trình đào tạo</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">Dành cho Chuyên viên KiotViet</span>
+                            </div>
+                            <h1 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight uppercase leading-snug">
+                                TÀI LIỆU ĐÀO TẠO KIẾN THỨC NỀN TẢNG VỀ CHANNEL MANAGER (CM)
+                            </h1>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border-l-4 border-[#166def] text-xs text-slate-700 leading-relaxed space-y-1">
+                                <p class="font-bold text-slate-900 uppercase">LỜI NÓI ĐẦU &amp; MỤC TIÊU KHÓA ĐÀO TẠO:</p>
+                                <p>Tài liệu này được biên soạn nhằm chuẩn hóa kiến thức từ cấp độ cơ bản (thuật ngữ, khái niệm) đến chuyên sâu (luồng dữ liệu, mapping, xử lý ngoại lệ, quản trị doanh thu) về giải pháp <strong>Channel Manager (Hotel Link)</strong> tích hợp trên nền tảng <strong>KiotViet PMS</strong>.</p>
+                                <ul class="list-disc pl-4 space-y-0.5 font-medium">
+                                    <li>Hiểu sâu bản chất hệ thống để tự tin tư vấn giải pháp toàn diện cho khách hàng.</li>
+                                    <li>Nắm vững luồng vận hành để phối hợp hiệu quả giữa Khách sạn – KiotViet – Đối tác kỹ thuật.</li>
+                                    <li>Nhận diện chính xác "nỗi đau" của chủ khách sạn và "bắt bệnh" nhanh các lỗi kỹ thuật thường gặp.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- CHƯƠNG 1 -->
+                        <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
+                            <div class="border-b border-slate-100 pb-2.5">
+                                <span class="text-[11px] font-black text-[#166def] uppercase tracking-wider">Phần I</span>
+                                <h2 class="text-base sm:text-lg font-black text-slate-900 uppercase">CHƯƠNG 1: TỪ ĐIỂN THUẬT NGỮ CỐT LÕI (GLOSSARY)</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Các khái niệm, thuật ngữ chuyên ngành bắt buộc thành thạo khi tư vấn khách sạn.</p>
+                            </div>
+
+                            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                                <table class="w-full text-left text-xs divide-y divide-slate-200">
+                                    <thead class="bg-slate-50 font-bold text-slate-800">
+                                        <tr>
+                                            <th class="py-2.5 px-3 w-28 whitespace-nowrap">Thuật ngữ</th>
+                                            <th class="py-2.5 px-3 w-48 whitespace-nowrap">Tên tiếng Anh</th>
+                                            <th class="py-2.5 px-3">Định nghĩa &amp; Ý nghĩa nghiệp vụ thực tế</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 text-slate-700 font-normal leading-relaxed">
+                                        <tr class="hover:bg-slate-50/60">
+                                            <td class="py-2.5 px-3 font-black text-[#166def]">PMS</td>
+                                            <td class="py-2.5 px-3 font-semibold text-slate-900">Property Management System</td>
+                                            <td class="py-2.5 px-3">Hệ thống phần mềm quản lý vận hành khách sạn tại quầy (ở đây là <strong>KiotViet Khách sạn</strong>): quản lý đặt phòng, sơ đồ buồng phòng, check-in/out, hóa đơn, tồn phòng.</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50/60">
+                                            <td class="py-2.5 px-3 font-black text-[#166def]">CM</td>
+                                            <td class="py-2.5 px-3 font-semibold text-slate-900">Channel Manager</td>
+                                            <td class="py-2.5 px-3">Hệ thống quản lý kênh phân phối tập trung, kết nối đồng bộ 2 chiều giữa PMS và các trang bán phòng trực tuyến (OTA).</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50/60">
+                                            <td class="py-2.5 px-3 font-black text-[#166def]">OTA</td>
+                                            <td class="py-2.5 px-3 font-semibold text-slate-900">Online Travel Agency</td>
+                                            <td class="py-2.5 px-3">Đại lý du lịch trực tuyến – các kênh bán phòng online như Agoda, Booking.com, Traveloka, Expedia, Trip.com, Mytour,...</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50/60">
+                                            <td class="py-2.5 px-3 font-black text-[#166def]">Extranet</td>
+                                            <td class="py-2.5 px-3 font-semibold text-slate-900">OTA Extranet</td>
+                                            <td class="py-2.5 px-3">Trang quản trị riêng của khách sạn do từng OTA cung cấp (ví dụ: YCS của Agoda, Booking.com Partner Hub). Dùng để sửa giá, đóng mở phòng thủ công nếu không dùng CM.</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50/60">
+                                            <td class="py-2.5 px-3 font-black text-[#166def]">Allotment</td>
+                                            <td class="py-2.5 px-3 font-semibold text-slate-900">Room Allotment / Availability</td>
+                                            <td class="py-2.5 px-3">Số lượng phòng trống khả dụng sẵn sàng mở bán trên các kênh tại một thời điểm hoặc khoảng thời gian nhất định.</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50/60">
+                                            <td class="py-2.5 px-3 font-black text-[#166def]">Rate Plan</td>
+                                            <td class="py-2.5 px-3 font-semibold text-slate-900">Rate Plan</td>
+                                            <td class="py-2.5 px-3">Gói giá/Chính sách giá áp dụng cho hạng phòng (ví dụ: Giá tiêu chuẩn, Giá kèm ăn sáng, Giá không hoàn hủy - Non-refundable, Room Only...).</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50/60">
+                                            <td class="py-2.5 px-3 font-black text-rose-600">Overbooking</td>
+                                            <td class="py-2.5 px-3 font-semibold text-slate-900">Overbooking</td>
+                                            <td class="py-2.5 px-3">Hiện tượng khách sạn bị đặt vượt quá số lượng phòng thực tế có thể cung cấp (bán lố phòng), dẫn đến việc khách đến nơi không có phòng ở.</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50/60">
+                                            <td class="py-2.5 px-3 font-black text-[#166def]">Rate Parity / Disparity</td>
+                                            <td class="py-2.5 px-3 font-semibold text-slate-900">Rate Parity / Disparity</td>
+                                            <td class="py-2.5 px-3"><strong>Parity (Nhất quán giá):</strong> Bán cùng một mức giá trên tất cả các kênh OTA.<br><strong>Disparity (Lệch giá):</strong> Giá trên kênh A rẻ hơn kênh B, dẫn đến nguy cơ bị OTA phạt tụt thứ hạng hiển thị.</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50/60">
+                                            <td class="py-2.5 px-3 font-black text-[#166def]">Mapping</td>
+                                            <td class="py-2.5 px-3 font-semibold text-slate-900">Mapping</td>
+                                            <td class="py-2.5 px-3">Thao tác "ghép nối" tương ứng giữa <strong>Hạng phòng/Gói giá trên PMS/CM</strong> với <strong>Hạng phòng/Gói giá tương ứng trên từng OTA</strong>.</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50/60">
+                                            <td class="py-2.5 px-3 font-black text-[#166def]">Fetch Room</td>
+                                            <td class="py-2.5 px-3 font-semibold text-slate-900">Fetch Room / Retrieve Rooms</td>
+                                            <td class="py-2.5 px-3">Thao tác "truy xuất" toàn bộ danh sách hạng phòng và gói giá mới nhất từ OTA đổ về Channel Manager để tiến hành ghép nối.</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50/60">
+                                            <td class="py-2.5 px-3 font-black text-[#166def]">Channel Override</td>
+                                            <td class="py-2.5 px-3 font-semibold text-slate-900">Channel Override</td>
+                                            <td class="py-2.5 px-3">Tính năng cho phép đặt giá riêng biệt (ghi đè lên giá gốc) cho một kênh OTA cụ thể mà không làm ảnh hưởng tới các kênh khác.</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50/60">
+                                            <td class="py-2.5 px-3 font-black text-[#166def]">MOTO</td>
+                                            <td class="py-2.5 px-3 font-semibold text-slate-900">Mail Order / Telephone Order</td>
+                                            <td class="py-2.5 px-3">Phương thức thanh toán thẻ tín dụng từ xa: Thu ngân chỉ cần nhập số thẻ, ngày hết hạn và mã CVV/CVC mà <strong>không cần quẹt thẻ vật lý</strong>.</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50/60">
+                                            <td class="py-2.5 px-3 font-black text-[#166def]">VCC</td>
+                                            <td class="py-2.5 px-3 font-semibold text-slate-900">Virtual Credit Card</td>
+                                            <td class="py-2.5 px-3">Thẻ tín dụng ảo do OTA phát hành (có hạn mức đúng bằng tiền phòng và thời hạn sử dụng xác định) để trả tiền cho khách sạn sau khi khách check-out.</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50/60">
+                                            <td class="py-2.5 px-3 font-black text-rose-600">No-show</td>
+                                            <td class="py-2.5 px-3 font-semibold text-slate-900">No-show</td>
+                                            <td class="py-2.5 px-3">Khách đã đặt phòng nhưng không đến nhận phòng vào ngày check-in mà cũng không thông báo hủy trước.</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50/60">
+                                            <td class="py-2.5 px-3 font-black text-rose-600">Chargeback</td>
+                                            <td class="py-2.5 px-3 font-semibold text-slate-900">Chargeback</td>
+                                            <td class="py-2.5 px-3">Tranh chấp/Khiếu nại đòi hoàn tiền từ chủ thẻ ngân hàng khi họ cho rằng mình bị trừ tiền sai hoặc không sử dụng dịch vụ.</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50/60">
+                                            <td class="py-2.5 px-3 font-black text-[#166def]">Yield Management</td>
+                                            <td class="py-2.5 px-3 font-semibold text-slate-900">Revenue / Yield Management</td>
+                                            <td class="py-2.5 px-3">Chiến lược quản trị doanh thu tự động: Tự động điều chỉnh giá và đóng/mở phòng dựa trên công suất phòng còn lại để tối đa hóa doanh thu.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        <!-- CHƯƠNG 2 -->
+                        <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
+                            <div class="border-b border-slate-100 pb-2.5">
+                                <span class="text-[11px] font-black text-[#166def] uppercase tracking-wider">Phần II</span>
+                                <h2 class="text-base sm:text-lg font-black text-slate-900 uppercase">CHƯƠNG 2: TỔNG QUAN VỀ CHANNEL MANAGER (CM)</h2>
+                            </div>
+
+                            <div class="space-y-3 text-xs leading-relaxed text-slate-700">
+                                <h3 class="text-sm font-black text-slate-900">1. Channel Manager là gì?</h3>
+                                <p>Channel Manager là một <strong>Hub (Bộ chia &amp; điều phối trung tâm)</strong> kết nối hệ thống quản lý khách sạn (KiotViet PMS) với toàn bộ các kênh bán phòng online (OTAs).</p>
+                                <p>Thay vì nhân viên khách sạn phải mở từng trang quản trị của Agoda, Booking.com, Traveloka để gõ tay từng phòng trống và mức giá, CM đóng vai trò như một cầu nối tự động 2 chiều:</p>
+                                <ul class="list-disc pl-5 space-y-1">
+                                    <li><strong>Từ Khách sạn ra Thế giới:</strong> Thay đổi số lượng phòng hoặc giá trên KiotViet → CM lập tức đồng bộ lên toàn bộ các sàn OTA trong tích tắc.</li>
+                                    <li><strong>Từ Thế giới về Khách sạn:</strong> Có khách đặt phòng từ bất kỳ OTA nào → CM kéo booking về KiotViet, đồng thời trừ phòng trên kho chung và cập nhật ngay tồn mới lên các OTA còn lại.</li>
+                                </ul>
+
+                                <div class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto leading-relaxed shadow-inner">
+<pre>
+                      [ KHO PHÒNG CHUNG ]
+                   (Quản lý tại KiotViet PMS)
+                               ▲
+                               ▼ (Đồng bộ 2 chiều Real-time)
+                   [ HOTEL LINK CHANNEL MANAGER ]
+                    (Điều phối tồn &amp; chính sách giá)
+                               ▲
+   ┌───────────────────┬───────┴───────────┬───────────────────┐
+   ▼                   ▼                   ▼                   ▼
+[ Agoda ]       [ Booking.com ]       [ Traveloka ]       [ 150+ OTA khác ]
+</pre>
+                                </div>
+
+                                <h3 class="text-sm font-black text-slate-900 pt-3">2. Sự khác biệt Bản chất: Vận hành Thủ công vs. Có Channel Manager</h3>
+                                
+                                <div class="bg-slate-50 border border-slate-200 p-3.5 rounded-xl space-y-2 font-mono text-[11px] text-slate-800">
+                                    <div class="font-bold text-rose-700 uppercase">VẬN HÀNH THỦ CÔNG (KHÔNG CÓ CM):</div>
+                                    <p>30 phòng chia nhỏ ──> Kênh A: 6 phòng (bán hết) ──> Khách sạn chậm cập nhật ──> Mất khách tiềm năng<br>
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;──> Kênh B: 6 phòng (bán ế) &nbsp;&nbsp;──> Tồn phòng bị chôn chân<br>
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;──> Mở hết 30 phòng lên cả 5 kênh ──> 2 kênh cùng nổ đơn ──> OVERBOOKING!</p>
+                                    <div class="font-bold text-emerald-700 uppercase pt-1">VẬN HÀNH TỰ ĐỘNG (CÓ CHANNEL MANAGER):</div>
+                                    <p>30 phòng đưa vào KHO CHUNG ──> Mở bán tối đa 30 phòng trên cả 5 kênh cùng lúc.<br>
+                                    Khi Kênh A bán 1 phòng ──> Kho còn 29 ──> CM lập tức cập nhật còn 29 phòng trên cả 5 kênh.</p>
+                                </div>
+
+                                <div class="overflow-x-auto border border-slate-200 rounded-xl mt-3">
+                                    <table class="w-full text-left text-xs divide-y divide-slate-200">
+                                        <thead class="bg-slate-50 font-bold text-slate-800">
+                                            <tr>
+                                                <th class="py-2.5 px-3 w-40">Tiêu chí</th>
+                                                <th class="py-2.5 px-3">Khách sạn KHÔNG dùng CM</th>
+                                                <th class="py-2.5 px-3">Khách sạn DÙNG KiotViet + CM</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-100 text-slate-700 leading-relaxed">
+                                            <tr>
+                                                <td class="py-2 px-3 font-bold text-slate-900">Tận dụng công suất</td>
+                                                <td class="py-2 px-3 text-rose-700"><strong>Kém.</strong> Phải chia nhỏ phòng ra các kênh hoặc mở hạn chế vì sợ overbooking → Không bán hết công suất (lãng phí tồn phòng).</td>
+                                                <td class="py-2 px-3 text-emerald-700"><strong>Tối đa hóa 100%.</strong> Mở bán toàn bộ số phòng khả dụng trên tất cả các kênh cùng lúc từ một kho chung duy nhất.</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="py-2 px-3 font-bold text-slate-900">Rủi ro Overbooking</td>
+                                                <td class="py-2 px-3 text-rose-700"><strong>Rất cao.</strong> Đặc biệt vào ban đêm, cuối tuần hoặc giờ nghỉ khi nhân viên không kịp vào Extranet đóng phòng.</td>
+                                                <td class="py-2 px-3 text-emerald-700"><strong>Triệt tiêu gần như 100%.</strong> Hệ thống tự động trừ kho và đồng bộ đóng phòng real-time ngay khi có đơn.</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="py-2 px-3 font-bold text-slate-900">Thời gian &amp; Nhân lực</td>
+                                                <td class="py-2 px-3">Mất từ <strong>45 – 60 phút mỗi ngày</strong> để đăng nhập 4–5 tài khoản Extranet cập nhật giá, phòng, khuyến mãi. Dễ nhầm lẫn.</td>
+                                                <td class="py-2 px-3">Chỉ mất <strong>5 – 10 phút thao tác trên KiotViet PMS</strong>. Tiết kiệm 80% thời gian, giảm tải áp lực cho lễ tân.</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="py-2 px-3 font-bold text-slate-900">Độ phủ kênh bán</td>
+                                                <td class="py-2 px-3">Thường chỉ dám bán trên 1–2 kênh vì không đủ người quản lý.</td>
+                                                <td class="py-2 px-3">Dễ dàng mở rộng bán trên 4 kênh (Gói Lite) hoặc hàng chục kênh (Gói Advance) mà không tốn thêm nhân sự.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- CHƯƠNG 3 -->
+                        <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
+                            <div class="border-b border-slate-100 pb-2.5">
+                                <span class="text-[11px] font-black text-[#166def] uppercase tracking-wider">Phần III</span>
+                                <h2 class="text-base sm:text-lg font-black text-slate-900 uppercase">CHƯƠNG 3: CÁC LUỒNG VẬN HÀNH DỮ LIỆU TỪ CƠ BẢN ĐẾN PHỨC TẠP</h2>
+                            </div>
+
+                            <div class="space-y-4 text-xs leading-relaxed text-slate-700">
+                                <!-- Luồng 1 -->
+                                <div class="space-y-2">
+                                    <h3 class="text-sm font-black text-slate-900">Luồng 1: Luồng Đồng bộ Biểu giá &amp; Tồn phòng (Push Flow)</h3>
+                                    <div class="bg-slate-100 p-2.5 rounded-lg font-mono text-[11px]">
+                                        [Khách sạn sửa giá/phòng trên PMS] ──> (1) PMS gửi dữ liệu qua API sang CM ──> (2) CM áp dụng quy tắc (Rule/Tăng giảm %) ──> (3) CM phân phối đồng loạt lên các OTA
+                                    </div>
+                                    <ul class="list-disc pl-5 space-y-1">
+                                        <li><strong>Bước 1:</strong> Khách sạn nhập giá mới hoặc có khách walk-in (vãng lai) nhận phòng tại quầy trên KiotViet PMS.</li>
+                                        <li><strong>Bước 2:</strong> KiotViet PMS tự động đẩy thông tin (Tồn phòng mới, Giá mới) sang Hotel Link CM.</li>
+                                        <li><strong>Bước 3:</strong> CM kiểm tra các điều kiện (có cài Channel Override không, có quy tắc Yield Management không).</li>
+                                        <li><strong>Bước 4:</strong> CM phân phối giá và số phòng trống mới nhất lên các Extranet của OTA theo thời gian thực.</li>
+                                    </ul>
+                                </div>
+
+                                <!-- Luồng 2 -->
+                                <div class="space-y-2 pt-2 border-t border-slate-100">
+                                    <h3 class="text-sm font-black text-slate-900">Luồng 2: Luồng Tiếp nhận Booking &amp; Xử lý Kho phòng (Pull &amp; Sync Flow)</h3>
+                                    <div class="bg-slate-100 p-2.5 rounded-lg font-mono text-[11px]">
+                                        [Khách đặt phòng trên OTA] ──> (1) OTA đẩy Booking về CM ──> (2) CM nhận diện Hạng phòng/Gói giá (Mapping) ──> (3) CM trừ 1 Allotment trong Kho chung ──> (4) CM gửi thông báo Booking về KiotViet PMS ──> (5) CM đồng bộ số phòng còn lại lên các OTA khác
+                                    </div>
+                                    <ul class="list-disc pl-5 space-y-1">
+                                        <li><strong>Bước 1:</strong> Du khách hoàn tất đặt phòng trên Agoda/Booking.com.</li>
+                                        <li><strong>Bước 2:</strong> OTA gửi gói dữ liệu booking về Hotel Link CM qua API.</li>
+                                        <li><strong>Bước 3:</strong> CM nhận diện: Booking này thuộc hạng phòng nào, gói giá nào dựa trên bảng <strong>Mapping</strong>.</li>
+                                        <li><strong>Bước 4:</strong> CM trừ tồn phòng ngay lập tức và đẩy booking về KiotViet PMS (hiển thị lên sơ đồ phòng).</li>
+                                        <li><strong>Bước 5:</strong> CM phát tín hiệu Allotment mới giảm đi 1 phòng lên toàn bộ các kênh OTA còn lại để ngăn chặn đặt trùng.</li>
+                                    </ul>
+
+                                    <div class="p-3 bg-rose-50 border-l-4 border-rose-500 rounded-r-xl text-rose-950 font-medium">
+                                        <strong>CẢNH BÁO QUAN TRỌNG:</strong> Nếu gói giá của booking phát sinh <strong>chưa được Mapping trên CM</strong>, CM sẽ <strong>KHÔNG nhận diện được</strong> → Booking không thể đẩy về KiotViet PMS và kho phòng không được tự động trừ → Nguy cơ Overbooking phát sinh ngay tại đây!
+                                    </div>
+                                </div>
+
+                                <!-- Luồng 3 -->
+                                <div class="space-y-2 pt-2 border-t border-slate-100">
+                                    <h3 class="text-sm font-black text-slate-900">Luồng 3: Luồng Nghiệp vụ Thanh toán OTA &amp; Quản trị Rủi ro (Payment Flow)</h3>
+                                    <p>Các kênh OTA trên thị trường được chia làm 2 mô hình vận hành tài chính:</p>
+                                    
+                                    <div class="bg-slate-900 text-slate-100 p-3.5 rounded-xl font-mono text-[11px] overflow-x-auto">
+<pre>
+                    MÔ HÌNH THANH TOÁN TRÊN OTA
+                                 │
+         ┌───────────────────────┴───────────────────────┐
+         ▼                                               ▼
+ KÊNH OTA THU HỘ                                KÊNH KHÔNG THU HỘ
+(Agoda, Expedia, Trip, Traveloka)               (Điển hình: Booking.com)
+         │                                               │
+ ┌───────┴───────┐                                       ▼
+ ▼               ▼                              Khách nhập thẻ Visa/Master
+OTA Chuyển khoản  Cấp thẻ ảo (VCC)              OTA đẩy số thẻ về Khách sạn
+(Chờ 15-45 ngày   Cà qua POS/Cổng online        Khách sạn tự thu tiền của khách
+sau check-out)    ngay khi khách check-out      (Rủi ro cực lớn nếu không có MOTO)
+</pre>
+                                    </div>
+
+                                    <p class="font-bold text-slate-900 pt-1">Nỗi đau lớn nhất của khách sạn với Booking.com:</p>
+                                    <ul class="list-disc pl-5 space-y-1">
+                                        <li>Booking.com chỉ kiểm tra cấu trúc thẻ Visa/Master, <strong>không kiểm tra thẻ có tiền hay không, không kiểm tra mã CVV</strong>.</li>
+                                        <li>Khách đặt giữ chỗ không cần trả trước → Tỷ lệ <strong>Hủy phòng phút chót và No-show lên tới 15–20%</strong>.</li>
+                                        <li>Khách sạn không có máy POS hoặc bị ngân hàng khóa tính năng MOTO → Phải chờ đến 00:00 đêm khách không đến mới biết bị "bùng" phòng, mất trắng doanh thu đêm đó.</li>
+                                    </ul>
+
+                                    <p class="font-bold text-slate-900 pt-1">Giải pháp Đột phá từ Hotel Link Pay (Covena):</p>
+                                    <ul class="list-disc pl-5 space-y-1">
+                                        <li>Cung cấp tính năng <strong>MOTO Online tích hợp sẵn</strong>: Cho phép nhân viên khách sạn trừ tiền cọc trực tiếp từ số thẻ khách đã đăng ký trên Booking.com mà không cần thẻ cứng.</li>
+                                        <li><strong>Đặt lịch thanh toán tự động (Schedule Payment):</strong> Cài đặt trừ cọc trước ngày hết hạn hủy miễn phí (ví dụ trước 7 ngày). Nếu thẻ lỗi/thẻ rác → Phát hiện sớm → Khách sạn yêu cầu cập nhật thẻ mới hoặc hủy phòng để mở bán lại kịp thời.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- CHƯƠNG 4 -->
+                        <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
+                            <div class="border-b border-slate-100 pb-2.5">
+                                <span class="text-[11px] font-black text-[#166def] uppercase tracking-wider">Phần IV</span>
+                                <h2 class="text-base sm:text-lg font-black text-slate-900 uppercase">CHƯƠNG 4: KỸ THUẬT VẬN HÀNH &amp; NÂNG CAO (ADVANCED OPERATIONS)</h2>
+                            </div>
+
+                            <div class="space-y-4 text-xs leading-relaxed text-slate-700">
+                                <div>
+                                    <h3 class="text-sm font-black text-slate-900">1. Phân loại 2 Hình thức Kết nối API giữa CM và OTA</h3>
+                                    <div class="overflow-x-auto border border-slate-200 rounded-xl mt-2">
+                                        <table class="w-full text-left text-xs divide-y divide-slate-200">
+                                            <thead class="bg-slate-50 font-bold text-slate-800">
+                                                <tr>
+                                                    <th class="py-2.5 px-3">Đặc điểm</th>
+                                                    <th class="py-2.5 px-3">Hình thức 1: Kết nối qua API của OTA</th>
+                                                    <th class="py-2.5 px-3">Hình thức 2: Kết nối qua API của Hotel Link</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-slate-100 text-slate-700 leading-relaxed">
+                                                <tr>
+                                                    <td class="py-2 px-3 font-bold text-slate-900">Kênh tiêu biểu</td>
+                                                    <td class="py-2 px-3">Agoda, Booking.com, Expedia, Trip.com,...</td>
+                                                    <td class="py-2 px-3">Mytour, HyperGuest, Dida Travel, BizTrip, GL Tour,...</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="py-2 px-3 font-bold text-slate-900">Nơi mở cổng</td>
+                                                    <td class="py-2 px-3">Mở cổng kết nối trên <strong>Extranet của OTA</strong>.</td>
+                                                    <td class="py-2 px-3">Bấm kích hoạt (<strong>Activate</strong>) trên <strong>Extranet của Hotel Link</strong>.</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="py-2 px-3 font-bold text-slate-900">Nơi thực hiện Mapping</td>
+                                                    <td class="py-2 px-3">Thao tác ghép phòng/giá trên <strong>Hotel Link CM</strong>.</td>
+                                                    <td class="py-2 px-3">Lấy ID &amp; Key từ Hotel Link → Đăng nhập <strong>Extranet của OTA để làm mapping</strong>.</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class="pt-2 border-t border-slate-100 space-y-2">
+                                    <h3 class="text-sm font-black text-slate-900">2. Bản chất Cơ chế Mapping: Gói giá Cha và Gói giá Con</h3>
+                                    <div class="bg-slate-100 p-2.5 rounded-lg font-mono text-[11px]">
+                                        [Hạng phòng: Deluxe Queen Studio]<br>
+                                        &nbsp;&nbsp;├── Gói Cha: Studio Autumn Standard (Nhận Tồn &amp; Giá trực tiếp từ CM)<br>
+                                        &nbsp;&nbsp;└── Gói Con: Studio Autumn Room Only (Tự tính giá theo Gói Cha trên OTA)
+                                    </div>
+                                    <ul class="list-disc pl-5 space-y-1">
+                                        <li><strong>Gói giá Cha (Parent Rate):</strong> Gói giá chính nhận dữ liệu trực tiếp về số lượng phòng trống và giá đẩy từ KiotViet/CM sang.</li>
+                                        <li><strong>Gói giá Con (Child/Derived Rate):</strong> Kế thừa tồn phòng và tự tính giá theo công thức trên OTA (vd: trừ 100k ăn sáng). CM không trực tiếp cập nhật giá/tồn cho gói con.</li>
+                                        <li><strong>TẠI SAO BẮT BUỘC PHẢI MAP GÓI CON?</strong> Nếu khách đặt phòng rơi vào gói Con, chỉ khi gói Con đã được map thì CM mới nhận diện được booking để kéo về KiotViet và trừ tồn.</li>
+                                        <li><strong>Cách phân biệt khi trùng tên:</strong> Rê chuột vào icon <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-100 text-[#166def] font-black text-[10px]">i</span> ở cuối dòng để xem ID chuẩn định dạng: <code>[Room ID] | [Rate Plan ID]</code>. Luôn đối chiếu theo ID, không đối chiếu theo tên.</li>
+                                    </ul>
+                                </div>
+
+                                <div class="pt-2 border-t border-slate-100 space-y-2">
+                                    <h3 class="text-sm font-black text-slate-900">3. Cài đặt Phụ thu &amp; Mô hình Giá (Occupancy vs. Full Rate)</h3>
+                                    <ul class="list-disc pl-5 space-y-1">
+                                        <li><strong>Sức chứa Tiêu chuẩn vs. Tối đa:</strong> Giao diện cấu hình <code>Extra Adult</code> / <code>Extra Child</code> chỉ hiển thị khi: <strong>Sức chứa Tối đa (Max Pax) &gt; Sức chứa Tiêu chuẩn (Standard Pax)</strong>.</li>
+                                        <li><strong>Full Rate (Bán theo phòng):</strong> Giá cố định theo phòng, không đổi dù ở 1 hay 2 người.</li>
+                                        <li><strong>Occupancy Rate (Bán theo số người):</strong> Giá thay đổi theo số lượng khách ở thực tế (1 khách giá A, 2 khách giá B). Cần map đúng occupancy trên Agoda/Traveloka để tránh bị đẩy giá về 0 đồng cho khách thứ 3.</li>
+                                    </ul>
+                                </div>
+
+                                <div class="pt-2 border-t border-slate-100 space-y-2">
+                                    <h3 class="text-sm font-black text-slate-900">4. Quản trị Doanh thu Tự động (Yield Management - Gói Advance)</h3>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
+                                            <div class="font-bold text-slate-900 text-xs">① Auto Close (Tự đóng phòng)</div>
+                                            <p class="text-[11px] text-slate-600 leading-relaxed">Khi kho phòng giảm chạm ngưỡng tối thiểu (vd: còn 2 phòng), hệ thống tự đóng các kênh phụ, chỉ giữ lại kênh bán tốt nhất hoặc bán tại quầy.</p>
+                                        </div>
+                                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
+                                            <div class="font-bold text-slate-900 text-xs">② Limit Sale (Giới hạn bán)</div>
+                                            <p class="text-[11px] text-slate-600 leading-relaxed">Giới hạn số lượng booking tối đa được bán ra trong 1 ngày cho một hạng phòng để tránh quá tải công suất dọn dẹp.</p>
+                                        </div>
+                                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
+                                            <div class="font-bold text-slate-900 text-xs">③ Availability Cap (Rule 4 mặc định)</div>
+                                            <p class="text-[11px] text-slate-600 leading-relaxed">Dù khách sạn còn 20 phòng, chỉ đẩy tối đa 4 phòng lên OTA để kích cầu khách đặt gấp và chống đối thủ book ảo giữ chỗ.</p>
+                                        </div>
+                                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
+                                            <div class="font-bold text-slate-900 text-xs">④ Rate Adjustment (Tăng giá tự động)</div>
+                                            <p class="text-[11px] text-slate-600 leading-relaxed">Khi tồn phòng giảm xuống mức chỉ định (vd: còn duy nhất 1 phòng), hệ thống tự động tăng giá thêm 20% trên OTA để tối ưu lợi nhuận.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- CHƯƠNG 5 -->
+                        <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
+                            <div class="border-b border-slate-100 pb-2.5">
+                                <span class="text-[11px] font-black text-[#166def] uppercase tracking-wider">Phần V</span>
+                                <h2 class="text-base sm:text-lg font-black text-slate-900 uppercase">CHƯƠNG 5: CẨM NANG BẮT BỆNH &amp; XỬ LÝ LỖI HỆ THỐNG (TROUBLESHOOTING)</h2>
+                            </div>
+
+                            <div class="space-y-4 text-xs leading-relaxed text-slate-700">
+                                <h3 class="text-sm font-black text-slate-900">1. Bảng Tra cứu Sự cố Vận hành Thường gặp</h3>
+                                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                                    <table class="w-full text-left text-xs divide-y divide-slate-200">
+                                        <thead class="bg-slate-50 font-bold text-slate-800">
+                                            <tr>
+                                                <th class="py-2.5 px-3 w-48">Hiện tượng</th>
+                                                <th class="py-2.5 px-3 w-56">Nguyên nhân cốt lõi</th>
+                                                <th class="py-2.5 px-3">Hướng dẫn xử lý từng bước</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-100 text-slate-700 leading-relaxed">
+                                            <tr>
+                                                <td class="py-2 px-3 font-bold text-slate-900">Booking trên OTA không đổ về KiotViet PMS</td>
+                                                <td class="py-2 px-3">1. Gói giá chưa map trên CM.<br>2. Gói giá trên OTA mới sửa nhưng chưa update mapping.</td>
+                                                <td class="py-2 px-3">Lấy mã đặt phòng, kiểm tra hạng phòng/gói giá → Vào CM bấm <strong>Fetch Room</strong> → Ghép nối gói giá đó và bấm <strong>Save</strong>.</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="py-2 px-3 font-bold text-slate-900">Giá trên OTA bị lệch so với KiotViet</td>
+                                                <td class="py-2 px-3">1. Cài tăng giảm % giá.<br>2. Có cài Channel Override.<br>3. Lệch số khách tiêu chuẩn (Pax Mismatch).</td>
+                                                <td class="py-2 px-3">Kiểm tra cột % điều chỉnh (đưa về 0%) → Kiểm tra <code>Year Rate Plan Update</code> xóa Override → Đối chiếu số khách quy định giữa CM và OTA phải bằng nhau.</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="py-2 px-3 font-bold text-slate-900">Fetch Room hiện chữ đỏ: "Success"</td>
+                                                <td class="py-2 px-3">Tên báo thành công nhưng thực tế là <strong>thất bại</strong>: Do OTA chưa tạo phòng hoặc chưa kích hoạt kết nối CM.</td>
+                                                <td class="py-2 px-3">Kiểm tra lại Extranet của OTA, đảm bảo các hạng phòng đã được kích hoạt trạng thái sẵn sàng kết nối Channel Manager.</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="py-2 px-3 font-bold text-slate-900">Lỗi sửa giá: "Rate is not valid"</td>
+                                                <td class="py-2 px-3">Giá nhập thấp hơn mức sàn tối thiểu (Minimum Rate) cho phép.</td>
+                                                <td class="py-2 px-3">Vào cấu hình gói giá (<code>Setup → Rate Plans</code>), kiểm tra giá sàn quy định và điều chỉnh giá nhập cho hợp lệ.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <h3 class="text-sm font-black text-slate-900 pt-3">2. Giải mã 3 Mã lỗi Hệ thống Thường gửi qua Email</h3>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                                        <div class="px-2 py-0.5 rounded bg-blue-100 text-[#166def] font-black text-[10px] uppercase w-fit">MÃ LỖI 101</div>
+                                        <div class="font-bold text-slate-900 text-xs">Rate Out of Range</div>
+                                        <p class="text-[11px] text-slate-600">Giá đẩy sang nằm ngoài biên độ Min/Max của kênh (ví dụ: Expedia quy định giá sàn tối thiểu 210.000đ nhưng PMS nhập 89.500đ).<br><strong>Xử lý:</strong> Điều chỉnh lại giá trên PMS nằm trong ngưỡng cho phép của sàn.</p>
+                                    </div>
+                                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                                        <div class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-black text-[10px] uppercase w-fit">MÃ LỖI 102</div>
+                                        <div class="font-bold text-slate-900 text-xs">Room/Rate Plan Not Active</div>
+                                        <p class="text-[11px] text-slate-600">Gói phòng/giá trước đây đã map nay đã bị tắt hoặc xóa trên Extranet OTA.<br><strong>Xử lý:</strong> Đăng nhập CM → Chọn kênh báo lỗi → Bấm <strong>Fetch Room</strong> để hệ thống tự dọn dẹp và cập nhật lại.</p>
+                                    </div>
+                                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                                        <div class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-black text-[10px] uppercase w-fit">MÃ LỖI 103</div>
+                                        <div class="font-bold text-slate-900 text-xs">API Key Not Authorized</div>
+                                        <p class="text-[11px] text-slate-600">Mất quyền ủy quyền kết nối giữa OTA và Hotel Link (thường do khách đổi tài khoản hoặc tắt kết nối trên sàn).<br><strong>Xử lý:</strong> Kết nối lại trên OTA hoặc vào CM bấm <strong>Deactivate</strong> nếu dừng bán.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- CHƯƠNG 6 -->
+                        <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
+                            <div class="border-b border-slate-100 pb-2.5">
+                                <span class="text-[11px] font-black text-[#166def] uppercase tracking-wider">Phần VI</span>
+                                <h2 class="text-base sm:text-lg font-black text-slate-900 uppercase">CHƯƠNG 6: KỊCH BẢN TƯ VẤN BÁN HÀNG DÀNH CHO SALES KIOTVIET</h2>
+                            </div>
+
+                            <div class="space-y-4 text-xs leading-relaxed text-slate-700">
+                                <div>
+                                    <h3 class="text-sm font-black text-slate-900">1. Bộ Câu hỏi Thăm dò Nhu cầu (Discovery Questions)</h3>
+                                    <ol class="list-decimal pl-5 space-y-1 mt-1 font-medium">
+                                        <li><em>"Hiện tại cơ sở mình đang mở bán trên những kênh OTA nào ạ? (Nếu từ 2 kênh trở lên → Khách hàng mục tiêu của CM)."</em></li>
+                                        <li><em>"Mỗi lần có sự thay đổi về giá hoặc hết phòng vào dịp cuối tuần, bên mình mất bao lâu để cập nhật hết các trang như Agoda, Booking?"</em></li>
+                                        <li><em>"Khách sạn mình đã bao giờ gặp trường hợp cùng một phòng mà cả 2 khách trên 2 kênh khác nhau cùng đặt trúng một lúc chưa ạ? Những lúc bị overbook như vậy mình xử lý đền bù thế nào?"</em></li>
+                                        <li><em>"Bên mình có bán trên Booking.com không? Tỷ lệ khách đặt xong không đến (no-show) hoặc hủy sát giờ có nhiều không? Bên mình đã có cách nào để trừ tiền cọc trước từ thẻ của khách chưa?"</em></li>
+                                    </ol>
+                                </div>
+
+                                <div class="pt-2 border-t border-slate-100 space-y-3">
+                                    <h3 class="text-sm font-black text-slate-900">2. Kịch bản Xử lý Từ chối (Objection Handling)</h3>
+                                    
+                                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
+                                        <p class="font-bold text-slate-900">Tình huống 1: "Khách sạn chị nhỏ, chỉ có mười mấy phòng, tự quản lý bằng tay cũng được, cần gì mua thêm Channel Manager cho tốn tiền?"</p>
+                                        <p class="text-slate-700 leading-relaxed">
+                                            <strong>Tư vấn:</strong> <em>"Dạ em hiểu, khách sạn quy mô vừa và nhỏ thường muốn tiết kiệm tối đa chi phí. Tuy nhiên, chính vì số lượng phòng ít nên <strong>tỷ lệ rủi ro của mình lại cao hơn khách sạn lớn rất nhiều</strong>. Khách sạn 100 phòng bị overbook 1-2 phòng họ dễ dàng nâng hạng phòng khác cho khách, nhưng nhà mình có 15 phòng mà hết phòng là mình phải tự bỏ tiền túi ra thuê khách sạn khác cho khách và chịu phạt từ OTA. Chưa kể, nếu chị chia nhỏ 15 phòng cho 3 kênh thì mỗi kênh chỉ có 5 phòng, bán rất chậm. Dùng combo KiotViet + CM, chị tự tin mở bán cả 15 phòng trên tất cả các kênh cùng lúc, phòng bán nhanh hơn gấp đôi mà không bao giờ sợ trùng phòng chị ạ."</em>
+                                        </p>
+                                    </div>
+
+                                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
+                                        <p class="font-bold text-slate-900">Tình huống 2: "Bán trên Booking.com tỷ lệ hủy cao quá, chị tính tắt kênh này đi không bán nữa."</p>
+                                        <p class="text-slate-700 leading-relaxed">
+                                            <strong>Tư vấn:</strong> <em>"Booking.com hiện đang là kênh dẫn đầu về lượng khách quốc tế và công tác, tắt đi thì mình mất một nguồn khách rất lớn chị ạ. Khách hay hủy là vì trước giờ bên mình chưa có công cụ để thu tiền cọc trước từ thẻ của họ. Tích hợp thêm giải pháp <strong>Hotel Link Pay</strong> bên em, hệ thống sẽ tự động trừ tiền cọc trực tiếp từ số thẻ khách đăng ký trên Booking.com trước ngày miễn phí hủy. Khách đã bị trừ cọc rồi thì tỷ lệ hủy giảm ngay 30%, và nếu phát hiện thẻ rác/thẻ hết tiền là hệ thống báo ngay để chị hủy đơn mở bán lại cho người khác, không lo bị om phòng đến nửa đêm nữa chị nhé."</em>
+                                        </p>
+                                    </div>
+
+                                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
+                                        <p class="font-bold text-slate-900">Tình huống 3: "Chị đang dùng phần mềm khác có kết nối CM rồi, đổi sang KiotViet làm gì?"</p>
+                                        <p class="text-slate-700 leading-relaxed">
+                                            <strong>Tư vấn:</strong> <em>"Dạ, hiện tại nếu chị dùng phần mềm A mà kết nối với một CM của bên thứ ba chưa hợp tác sâu, chị sẽ phải trả 2 đầu chi phí và thường bị mất thêm một khoản phí kết nối (connection fee) khá cao. Trong khi đó, <strong>KiotViet và Hotel Link là đối tác chiến lược sâu rộng</strong>, hệ thống đồng bộ 2 chiều mượt mà, chính sách gói combo giá ưu đãi hơn rất nhiều và khi có sự cố kỹ thuật chị chỉ cần liên hệ một đầu mối duy nhất là đội ngũ KiotViet hỗ trợ trọn gói cho chị, không có tình trạng bên nọ đổ lỗi cho bên kia chị ạ."</em>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- CHECKLIST BÀN GIAO HỆ THỐNG -->
+                        <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-3">
+                            <div class="border-b border-slate-100 pb-2.5">
+                                <span class="text-[11px] font-black text-emerald-600 uppercase tracking-wider">Tổng kết</span>
+                                <h2 class="text-base sm:text-lg font-black text-slate-900 uppercase">BẢNG KIỂM TRA NHANH (CHECKLIST TRƯỚC KHI BÀN GIAO)</h2>
+                            </div>
+
+                            <ul class="space-y-2 text-xs text-slate-700">
+                                <li class="flex items-start gap-2">
+                                    <i class="fa-solid fa-square-check text-emerald-600 text-sm mt-0.5"></i>
+                                    <span><strong>Bước 1:</strong> Tất cả các hạng phòng và gói giá đang bán trên OTA đã được <strong>Fetch Room</strong> và <strong>Mapping đầy đủ</strong> trên CM chưa?</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fa-solid fa-square-check text-emerald-600 text-sm mt-0.5"></i>
+                                    <span><strong>Bước 2:</strong> Đã kiểm tra số lượng khách tiêu chuẩn (<code>Guest included in price</code>) giữa KiotViet, CM và OTA khớp nhau hoàn toàn chưa?</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fa-solid fa-square-check text-emerald-600 text-sm mt-0.5"></i>
+                                    <span><strong>Bước 3:</strong> Cột tăng giảm giá theo % (<code>Rate Adjustment</code>) trên trang mapping đã về đúng giá trị mong muốn (mặc định 0%) chưa?</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fa-solid fa-square-check text-emerald-600 text-sm mt-0.5"></i>
+                                    <span><strong>Bước 4:</strong> Quy tắc giới hạn phòng đẩy lên sàn (<code>Availability Cap - Rule 4</code>) đã được điều chỉnh hoặc xóa theo đúng nhu cầu số phòng thực tế của khách chưa?</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fa-solid fa-square-check text-emerald-600 text-sm mt-0.5"></i>
+                                    <span><strong>Bước 5:</strong> Khách sạn đã được hướng dẫn tự tạo <strong>Mật khẩu bảo mật xem thẻ tín dụng</strong> (áp dụng cho Booking.com) chưa? <em>(Nhắc nhở: Thông tin thẻ chỉ xem được tối đa 3 lần và tự hủy sau 14 ngày kể từ ngày check-out).</em></span>
+                                </li>
+                            </ul>
+                        </section>
+
+                    </div>
+                `;
+                return;
+            }
+
+            // CHI TIẾT BÀI HỌC CƠ BẢN HOẶC NÂNG CAO
+            let scope = '';
+            let index = 0;
+            if (currentPage.startsWith('basic-')) {
+                scope = 'basic';
+                index = parseInt(currentPage.split('-')[1]);
+            } else if (currentPage.startsWith('advanced-')) {
+                scope = 'advanced';
+                index = parseInt(currentPage.split('-')[1]);
+            }
+
+            if (scope) {
+                const lessons = (scope === 'basic') ? BASIC_LESSONS : ADVANCED_LESSONS;
+                if (!lessons || !lessons[index]) return;
+                const lesson = lessons[index];
+                const scopeColor = (scope === 'basic') ? '#166def' : '#16a34a';
+                const isLastBasicLesson = (scope === 'basic' && index === BASIC_LESSONS.length - 1);
+                const pageId = `${scope}-${index}`;
+                const savedAns = userAnswers[`${scope}_${index}`];
+
+                const btnTrueClass = (savedAns && savedAns.userChoice === true)
+                    ? (savedAns.isCorrect ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-rose-600 text-white border-rose-600 shadow-sm')
+                    : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300 shadow-2xs';
+
+                const btnFalseClass = (savedAns && savedAns.userChoice === false)
+                    ? (savedAns.isCorrect ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-rose-600 text-white border-rose-600 shadow-sm')
+                    : 'bg-rose-50 hover:bg-rose-100 text-rose-800 border-rose-300 shadow-2xs';
+
+                const feedbackHTML = savedAns ? `
+                    <div id="quiz-feedback-${scope}-${index}" class="w-full mt-3 p-3 rounded-xl ${savedAns.isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'} space-y-1 text-left">
+                        <p class="font-black text-xs flex items-center gap-1.5">
+                            <i class="fa-solid ${savedAns.isCorrect ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'}"></i>
+                            ${savedAns.isCorrect ? 'CHÍNH XÁC!' : 'CHƯA CHÍNH XÁC!'}
+                        </p>
+                        <p class="text-[11px] sm:text-xs leading-relaxed text-slate-700">${lesson.quiz.explanation}</p>
+                    </div>
+                ` : `<div id="quiz-feedback-${scope}-${index}" class="hidden w-full mt-3 text-left"></div>`;
+
+                container.innerHTML = `
+                    <div class="w-full space-y-3.5 pb-20 md:pb-6">
+                        <!-- TIÊU ĐỀ BÀI HỌC -->
+                        <div class="space-y-1.5 border-b border-slate-200 pb-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="px-2.5 py-0.5 text-[10px] font-black text-white rounded-full uppercase tracking-wider" style="background-color: ${scopeColor}">
+                                    ${scope === 'basic' ? 'Kiến thức cơ bản' : 'Kiến thức nâng cao'} - Thao tác ${index + 1}/${lessons.length}
+                                </span>
+                                <div id="lesson-header-status-${scope}-${index}">
+                                    ${getLessonHeaderStatusHTML(pageId)}
+                                </div>
+                            </div>
+                            <h2 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                                <span>${lesson.title}</span>
+                            </h2>
+                        </div>
+
+                        <!-- TÌNH HUỐNG THỰC TẾ -->
+                        <div class="p-3.5 sm:p-4 rounded-xl bg-gradient-to-r from-amber-50 via-orange-50/80 to-amber-50/50 border-2 border-amber-300 shadow-2xs space-y-1.5">
+                            <div class="flex items-center gap-2 text-amber-900">
+                                <div class="w-5 h-5 rounded-md bg-amber-500 text-white flex items-center justify-center text-[11px] shadow-xs shrink-0">
+                                    <i class="fa-solid fa-lightbulb"></i>
+                                </div>
+                                <h3 class="text-xs font-black uppercase tracking-wider text-amber-900">Tình huống thực tế:</h3>
+                            </div>
+                            <p class="text-xs sm:text-sm text-amber-950 leading-relaxed font-medium pl-7">${lesson.situation}</p>
+                        </div>
+
+                        <!-- QUY TRÌNH THỰC HIỆN -->
+                        <div class="space-y-3">
+                            <h3 class="text-xs font-black uppercase tracking-wider text-slate-500">Quy trình thực hiện:</h3>
+                            <div class="space-y-3">
+                                ${lesson.steps.map((step, sIdx) => `
+                                    <div class="space-y-1.5">
+                                        <div class="flex items-start gap-2.5">
+                                            <span class="w-5 h-5 rounded-full text-white text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5 shadow-2xs" style="background-color: ${scopeColor}">${sIdx + 1}</span>
+                                            <div class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">${step.text}</div>
+                                        </div>
+                                        ${step.img ? `
+                                            <div onclick="openImageLightbox('${step.img}', '${lesson.title.replace(/'/g, "\\\'")} - Bước ${sIdx + 1}')"
+                                                 class="zoomable-img-wrap ml-7 rounded-xl overflow-hidden border border-slate-200 shadow-2xs bg-slate-100">
+                                                <img src="${step.img}" alt="UI Step ${sIdx + 1}" class="w-full h-auto object-cover">
+                                                <span class="zoom-hint-badge absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[10px] font-bold flex items-center gap-1 shadow-md pointer-events-none">
+                                                    <i class="fa-solid fa-magnifying-glass-plus"></i> Phóng to ảnh
+                                                </span>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- 1️⃣ GÓC TƯ VẤN BÁN HÀNG -->
+                        <div class="pt-3 border-t border-slate-200 space-y-2">
+                            <div class="flex flex-col sm:flex-row items-center justify-center gap-2 text-center">
+                                <h3 class="text-xs font-black uppercase tracking-wider text-slate-500">Góc tư vấn bán hàng:</h3>
+                                <div id="flashcard-status-${scope}-${index}">
+                                    ${getFlashcardStatusPillHTML(pageId)}
+                                </div>
+                            </div>
+                            
+                            <div class="flashcard-3d-scene mx-auto max-w-lg w-full my-3 cursor-pointer select-none" onclick="toggleFlashcard3D(this)">
+                                <div class="flashcard-3d-card">
+                                    <!-- MẶT TRƯỚC -->
+                                    <div class="flashcard-face bg-amber-50/95 border-2 border-amber-200 p-4 sm:p-6 shadow-xs flex flex-col justify-between gap-3">
+                                        <div class="flex items-center justify-between text-amber-950 border-b border-amber-200/80 pb-2">
+                                            <span class="text-xs font-black uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+                                                <i class="fa-solid fa-comments text-amber-600 text-sm"></i> Tình huống
+                                            </span>
+                                            <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full flex items-center gap-1 uppercase shadow-2xs whitespace-nowrap shrink-0">
+                                                Xem gợi ý <i class="fa-solid fa-rotate text-[9px]"></i>
+                                            </span>
+                                        </div>
+                                        
+                                        <div class="flex-1 flex items-center justify-center p-2">
+                                            <p class="text-xs sm:text-sm text-slate-800 font-bold leading-relaxed text-center italic">"${lesson.flashcard.situation}"</p>
+                                        </div>
+
+                                        <div class="text-[10px] text-amber-700/80 text-center font-medium italic pt-1 border-t border-amber-200/50 whitespace-nowrap truncate">
+                                            <i class="fa-solid fa-hand-pointer text-[9px] mr-1"></i> Bấm vào thẻ để lật xem gợi ý tư vấn
+                                        </div>
+                                    </div>
+
+                                    <!-- MẶT SAU -->
+                                    <div class="flashcard-face flashcard-face-back bg-teal-50/95 border-2 border-teal-200 p-4 sm:p-6 shadow-xs flex flex-col justify-between gap-3">
+                                        <div class="flex items-center justify-between text-teal-950 border-b border-teal-200/80 pb-2">
+                                            <span class="text-xs font-black uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+                                                <i class="fa-solid fa-lightbulb text-teal-600 text-sm"></i> Gợi ý tư vấn
+                                            </span>
+                                            <span class="text-[10px] font-bold bg-teal-100 text-teal-800 px-2.5 py-0.5 rounded-full flex items-center gap-1 uppercase shadow-2xs whitespace-nowrap shrink-0">
+                                                Lật lại <i class="fa-solid fa-rotate text-[9px]"></i>
+                                            </span>
+                                        </div>
+
+                                        <div class="flex-1 flex items-center justify-center p-2">
+                                            <p class="text-[11px] sm:text-sm text-slate-800 font-semibold leading-relaxed text-left">${lesson.flashcard.advice}</p>
+                                        </div>
+
+                                        <div class="text-[10px] text-teal-700/80 text-center font-medium italic pt-1 border-t border-teal-200/50 whitespace-nowrap truncate">
+                                            <i class="fa-solid fa-hand-pointer text-[9px] mr-1"></i> Bấm vào thẻ để quay lại tình huống
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2️⃣ KIỂM TRA NHANH KIẾN THỨC -->
+                        <div class="pt-3 border-t border-slate-200 space-y-2">
+                            <div class="flex flex-col sm:flex-row items-center justify-center gap-2 text-center">
+                                <h3 class="text-xs font-black uppercase tracking-wider text-slate-500">Kiểm tra nhanh kiến thức:</h3>
+                                <div id="quiz-status-${scope}-${index}">
+                                    ${getQuizStatusPillHTML(scope, index)}
+                                </div>
+                            </div>
+
+                            <div class="mx-auto max-w-lg w-full min-h-[210px] h-auto my-3 p-4 sm:p-6 rounded-2xl bg-white border-2 border-slate-200 shadow-xs flex flex-col justify-between gap-3 select-none">
+                                <div class="flex items-center justify-between text-slate-800 border-b border-slate-100 pb-2">
+                                    <span class="text-xs font-black uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap" style="color: ${scopeColor}">
+                                        <i class="fa-solid fa-circle-question text-sm"></i> Câu hỏi
+                                    </span>
+                                    <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full uppercase whitespace-nowrap shrink-0">
+                                        Đúng / Sai
+                                    </span>
+                                </div>
+
+                                <div class="flex-1 flex flex-col justify-center items-center py-2 text-center">
+                                    <p class="text-xs sm:text-sm text-slate-800 font-bold leading-relaxed">${lesson.quiz.question}</p>
+                                    ${feedbackHTML}
+                                </div>
+
+                                <div class="flex items-center gap-2.5 sm:gap-3 pt-2 border-t border-slate-100">
+                                    <button id="btn-quiz-${scope}-${index}-true" onclick="checkQuiz('${scope}', ${index}, true)" class="flex-1 py-2 sm:py-2.5 px-2 rounded-xl font-black text-xs border-2 transition-all cursor-pointer ${btnTrueClass}">
+                                        ✓ ĐÚNG
+                                    </button>
+                                    <button id="btn-quiz-${scope}-${index}-false" onclick="checkQuiz('${scope}', ${index}, false)" class="flex-1 py-2 sm:py-2.5 px-2 rounded-xl font-black text-xs border-2 transition-all cursor-pointer ${btnFalseClass}">
+                                        ✕ SAI
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3️⃣ BANNER FULL-WIDTH CHÚC MỪNG HOÀN THÀNH -->
+                        ${isLastBasicLesson ? `
+                            <div id="basic-completion-banner-wrap" class="pt-5 sm:pt-6">
+                                ${getBasicCompletionBannerHTML()}
+                            </div>
+                        ` : ''}
+
+                    </div>
+                `;
+            }
+        }
+
+        function toggleFlashcard3D(sceneEl) {
+            const cardEl = sceneEl ? sceneEl.querySelector('.flashcard-3d-card') : null;
+            if (cardEl) cardEl.classList.toggle('is-flipped');
+
+            if (currentPage && (currentPage.startsWith('basic-') || currentPage.startsWith('advanced-'))) {
+                flippedCards.add(currentPage);
+                saveProgressState();
+                const parts = currentPage.split('-');
+                updateLiveLessonCompletionUI(parts[0], parseInt(parts[1], 10));
+            }
+        }
+
+        function checkQuiz(scope, index, choice) {
+            const lessons = scope === 'basic' ? BASIC_LESSONS : ADVANCED_LESSONS;
+            if (!lessons || !lessons[index]) return;
+            const lesson = lessons[index];
+            const isCorrect = (choice === lesson.quiz.answer);
+            userAnswers[`${scope}_${index}`] = { userChoice: choice, isCorrect: isCorrect };
+            saveProgressState();
+
+            const btnTrue = document.getElementById(`btn-quiz-${scope}-${index}-true`);
+            const btnFalse = document.getElementById(`btn-quiz-${scope}-${index}-false`);
+            if (btnTrue && btnFalse) {
+                const baseBtn = 'flex-1 py-2 sm:py-2.5 px-2 rounded-xl font-black text-xs border-2 transition-all cursor-pointer ';
+                if (choice === true) {
+                    btnTrue.className = baseBtn + (isCorrect ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-rose-600 text-white border-rose-600 shadow-sm');
+                    btnFalse.className = baseBtn + 'bg-rose-50 hover:bg-rose-100 text-rose-800 border-rose-300 shadow-2xs';
+                } else {
+                    btnFalse.className = baseBtn + (isCorrect ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-rose-600 text-white border-rose-600 shadow-sm');
+                    btnTrue.className = baseBtn + 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300 shadow-2xs';
+                }
+            }
+
+            const feedbackEl = document.getElementById(`quiz-feedback-${scope}-${index}`);
+            if (feedbackEl) {
+                feedbackEl.className = `w-full mt-3 p-3 rounded-xl ${isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'} space-y-1 block text-left`;
+                feedbackEl.innerHTML = `
+                    <p class="font-black text-xs flex items-center gap-1.5">
+                        <i class="fa-solid ${isCorrect ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'}"></i>
+                        ${isCorrect ? 'CHÍNH XÁC!' : 'CHƯA CHÍNH XÁC!'}
+                    </p>
+                    <p class="text-[11px] sm:text-xs leading-relaxed text-slate-700">${lesson.quiz.explanation}</p>
+                `;
+            }
+
+            updateLiveLessonCompletionUI(scope, index);
+        }
+
+        function closeModal(id) { 
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden'); 
+        }
+
+    </script>
+</body>
+</html>

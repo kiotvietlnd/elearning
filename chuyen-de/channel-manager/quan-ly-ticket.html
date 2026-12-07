@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Portal Góp Ý Hoàn Thiện Nội Dung Khóa Học - KiotViet Channel Manager</title>
+    <meta name="description" content="Hệ thống quản lý ticket góp ý, chỉnh sửa, phân tích tính khả thi và nghiệm thu đánh giá khóa học KiotViet Channel Manager.">
+    
+    <!-- Favicon KiotViet -->
+    <link rel="icon" type="image/png" href="https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2023/10/31095822/64x64.png" sizes="64x64">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- PapaParse để parse CSV từ Google Sheets -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+    <!-- Font: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        .ticket-card {
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .ticket-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+            border-color: #93c5fd;
+        }
+
+        .star-rating i {
+            cursor: pointer;
+            transition: transform 0.15s ease, color 0.15s ease;
+        }
+        .star-rating i:hover {
+            transform: scale(1.2);
+        }
+
+        .status-new { background-color: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+        .status-progress { background-color: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+        .status-review { background-color: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+        .status-closed { background-color: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+        .status-backlog { background-color: #f3f4f6; color: #6b7280; border: 1px solid #d1d5db; }
+        /* Tương thích ngược */
+        .status-analyzing { background-color: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+        .status-rejected { background-color: #f3f4f6; color: #6b7280; border: 1px solid #d1d5db; }
+
+        .drag-over {
+            border: 2px dashed #0070F4 !important;
+            background-color: #eff6ff !important;
+        }
+
+        /* Tối ưu vuốt mượt trên mobile */
+        .touch-scroll {
+            -webkit-overflow-scrolling: touch;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. NAVBAR CHÍNH - RESPONSIVE TRÊN ĐIỆN THOẠI & DESKTOP -->
+    <header class="sticky top-0 z-50 bg-[#0070F4] border-b border-[#0058C6] shadow-md">
+        <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-2">
+            <!-- Brand & Version -->
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <a href="#" class="inline-flex items-center leading-none bg-white px-2.5 sm:px-3 py-1.5 rounded-xl shadow-xs hover:bg-slate-50 transition-colors shrink-0">
+                    <img src="https://logo.kiotviet.vn/KiotViet-Logo-Horizontal.svg" alt="KiotViet Logo" class="h-4 sm:h-5 md:h-6 object-contain block">
+                </a>
+                <div class="h-5 w-px bg-white/20 hidden md:block"></div>
+                <div class="text-white hidden md:block truncate">
+                    <span class="text-xs font-black uppercase tracking-wider block truncate">PORTAL GÓP Ý HOÀN THIỆN NỘI DUNG KHÓA HỌC</span>
+                    <span class="text-[10px] text-blue-100 font-medium">Khóa học KiotViet Channel Manager</span>
+                </div>
+            </div>
+
+            <!-- Action Buttons: Tối ưu kích thước trên mobile -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <!-- Nút Kế Hoạch Học Liệu: MỞ TRANG MỚI (target="_blank") -->
+                <a href="ke-hoach-khoa-hoc.html" target="_blank" rel="noopener noreferrer" 
+                   class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] sm:text-xs transition-all border border-white/20 shadow-xs" title="Mở trang Kế hoạch học liệu sang tab mới">
+                    <i class="fa-solid fa-list-check text-xs"></i>
+                    <span class="hidden sm:inline">Kế Hoạch</span>
+                    <span class="sm:hidden">Kế hoạch</span>
+                </a>
+
+                
+
+                <!-- Nút THIẾT LẬP (yêu cầu mã PIN) -->
+                <button id="btnAdminAuth" onclick="toggleAdminAuth()" 
+                        class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] sm:text-xs transition-all border border-white/20 shadow-xs" title="Thiết lập">
+                    <i id="btnAdminIcon" class="fa-solid fa-lock text-amber-300 text-xs"></i>
+                    <span id="btnAdminText" class="hidden sm:inline">Thiết lập</span>
+                    <span id="btnAdminTextMobile" class="sm:hidden">Thiết lập</span>
+                </button>
+
+                <!-- Nút Tạo Ticket Mới -->
+                <button onclick="openCreateModal()" 
+                        class="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-[11px] sm:text-xs shadow-md transition-all border border-emerald-300/60 transform hover:scale-102">
+                    <i class="fa-solid fa-plus-circle text-xs sm:text-sm"></i>
+                    <span>Tạo Ticket</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. MAIN CONTENT -->
+    <main class="max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex-1 flex flex-col gap-4 sm:gap-5">
+        
+        <!-- HERO BANNER TỔNG QUAN HỆ THỐNG (VERSION 0.1 BETA) -->
+        <section class="rounded-2xl p-4 sm:p-6 bg-gradient-to-r from-[#002957] via-[#0b4d8c] to-[#047857] border border-slate-300 text-white grid grid-cols-1 lg:grid-cols-12 items-center gap-4 sm:gap-5 shadow-lg relative overflow-hidden">
+            <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(rgba(255, 255, 255, 0.4) 1px, transparent 1px); background-size: 20px 20px;"></div>
+            
+            <div class="lg:col-span-5 relative z-10 flex items-start sm:items-center gap-3.5 sm:gap-4">
+                <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-xl sm:text-2xl text-emerald-300 shrink-0 shadow-inner">
+                    <i class="fa-solid fa-ticket-simple"></i>
+                </div>
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-[10.5px] sm:text-[11px] font-bold mb-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Hệ Thống Rà Soát & Nghiệm Thu Học Liệu
+                    </div>
+                    <h1 class="text-base sm:text-xl font-black uppercase text-white tracking-tight leading-snug flex flex-wrap items-center gap-x-2 gap-y-1" style="text-wrap: balance;">
+                        <span>Khóa học KiotViet Channel Manager</span>
+                        <span class="px-2 py-0.5 rounded-md bg-amber-400 text-slate-900 font-black text-[10px] sm:text-[11px] tracking-tight shadow-xs whitespace-nowrap">Phiên bản 0.1 (Beta)</span>
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-blue-100 font-normal">Góp ý, rà soát tiến độ, phân tích tính khả thi và nghiệm thu đánh giá chất lượng.</p>
+                </div>
+            </div>
+
+            <!-- METRIC CARDS -->
+            <div class="lg:col-span-7 relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 p-2 sm:p-2.5 rounded-xl text-center">
+                    <span id="metricTotal" class="text-xl sm:text-2xl font-black text-white block">0</span>
+                    <span class="text-[10px] sm:text-[10.5px] font-bold text-blue-200 uppercase tracking-tight flex items-center justify-center gap-1 mt-0.5">
+                        <i class="fa-solid fa-list-ol text-[9.5px]"></i> Tổng Ticket
+                    </span>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 p-2 sm:p-2.5 rounded-xl text-center">
+                    <span id="metricNew" class="text-xl sm:text-2xl font-black text-slate-200 block">0</span>
+                    <span class="text-[10px] sm:text-[10.5px] font-bold text-slate-200 uppercase tracking-tight flex items-center justify-center gap-1 mt-0.5">
+                        <i class="fa-solid fa-inbox text-[9.5px]"></i> Mới Tạo
+                    </span>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 p-2 sm:p-2.5 rounded-xl text-center">
+                    <span id="metricProgress" class="text-xl sm:text-2xl font-black text-amber-300 block">0</span>
+                    <span class="text-[10px] sm:text-[10.5px] font-bold text-amber-100 uppercase tracking-tight flex items-center justify-center gap-1 mt-0.5">
+                        <i class="fa-solid fa-spinner text-[9.5px]"></i> Đang Xử Lý
+                    </span>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 p-2 sm:p-2.5 rounded-xl text-center">
+                    <span id="metricRating" class="text-xl sm:text-2xl font-black text-emerald-300 block">--</span>
+                    <span class="text-[10px] sm:text-[10.5px] font-bold text-emerald-200 uppercase tracking-tight flex items-center justify-center gap-1 mt-0.5">
+                        <i class="fa-solid fa-star text-[9.5px]"></i> Đánh Giá Hài Lòng
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- THANH CÔNG CỤ TÌM KIẾM, BỘ LỌC & CHUYỂN VIEW -->
+        <section class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 sm:gap-3">
+            <div class="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5 flex-wrap">
+                <!-- Search Box -->
+                <div class="relative flex-1 min-w-[180px]">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input id="searchInput" type="text" oninput="applyFilters()" placeholder="Tìm mã, bài học, nội dung, người tạo..." 
+                           class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#0070F4] focus:bg-white transition-all">
+                </div>
+
+                <!-- Lọc Bài Học -->
+                <select id="filterLesson" onchange="applyFilters()" class="w-full sm:w-auto py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 font-medium focus:outline-none focus:border-[#0070F4]">
+                    <option value="ALL">-- Tất cả bài học --</option>
+                    <option value="Bài 0">Bài 0: Mở đầu khóa học</option>
+                    <option value="Bài 1.1">Bài 1.1: Bản chất Channel Manager</option>
+                    <option value="Bài 1.2">Bài 1.2: Kiến trúc luồng dữ liệu</option>
+                    <option value="Bài 1.3">Bài 1.3: Checklist tiền kết nối</option>
+                    <option value="Bài 2.1">Bài 2.1: Quy trình Ticket CRM</option>
+                    <option value="Bài 2.2">Bài 2.2: Ý nghĩa 4 gói Hotel Link</option>
+                    <option value="Bài 2.3">Bài 2.3: Bàn giao kết nối</option>
+                    <option value="Bài 3.1">Bài 3.1: Kích hoạt phân hệ OTAs</option>
+                    <option value="Bài 3.2">Bài 3.2: Ghép nối phòng & giá</option>
+                    <option value="Bài 3.3">Bài 3.3: Cấu hình thiết lập chung</option>
+                    <option value="Bài 4.1">Bài 4.1: Liên kết Agoda</option>
+                    <option value="Bài 4.2">Bài 4.2: Liên kết Booking.com</option>
+                    <option value="Bài 4.3">Bài 4.3: Liên kết Airbnb & khác</option>
+                    <option value="Bài 5.1">Bài 5.1: Tiếp nhận đơn từ OTAs</option>
+                    <option value="Bài 5.2">Bài 5.2: Xử lý lỗi đồng bộ</option>
+                    <option value="Bài 5.3">Bài 5.3: Giá & Stop Sell</option>
+                    <option value="Bài 6.1">Bài 6.1: Xử lý bán trùng phòng</option>
+                    <option value="Bài 6.2">Bài 6.2: Đổi kênh & lệch giá</option>
+                    <option value="Bài 6.3">Bài 6.3: Quy trình Ticket leo thang</option>
+                    <option value="Toàn khóa">Toàn khóa học</option>
+                </select>
+
+                <!-- Lọc Học Liệu (ĐÃ SẮP XẾP CHUẨN ALPHABET A-F) -->
+                <select id="filterModule" onchange="applyFilters()" class="w-full sm:w-auto py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 font-medium focus:outline-none focus:border-[#0070F4]">
+                    <option value="ALL">-- Tất cả học liệu (A-F) --</option>
+                    <option value="A - Video">A - Video bài giảng MP4</option>
+                    <option value="B - Web học liệu">B - Web học liệu tương tác</option>
+                    <option value="C - Đề thi LMS">C - Đề thi LMS 10 cột</option>
+                    <option value="D - Thực hành Word">D - Thực hành Word (Worksheet)</option>
+                    <option value="E - Cẩm nang PDF">E - Cẩm nang Tra cứu PDF</option>
+                    <option value="F - Giáo án">F - Giáo án chi tiết</option>
+                </select>
+
+                <!-- Lọc Trạng Thái (Chuẩn hóa 5 trạng thái) -->
+                <select id="filterStatus" onchange="applyFilters()" class="w-full sm:w-auto py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 font-medium focus:outline-none focus:border-[#0070F4]">
+                    <option value="ALL">-- Đang hoạt động (Ẩn Backlog) --</option>
+                    <option value="Mới tạo">Mới tạo</option>
+                    <option value="Đang xử lý">Đang xử lý</option>
+                    <option value="Chờ nghiệm thu">Chờ nghiệm thu</option>
+                    <option value="Hoàn thành">Hoàn thành</option>
+                    <option value="Backlog">Backlog</option>
+                </select>
+            </div>
+
+            <!-- View Switcher & Reload -->
+            <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                <button onclick="loadTickets()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors" title="Tải lại dữ liệu">
+                    <i id="reloadIcon" class="fa-solid fa-arrows-rotate text-xs"></i>
+                </button>
+                <div class="bg-slate-100 p-1 rounded-xl flex items-center border border-slate-200">
+                    <button id="btnViewTable" onclick="switchView('table')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all bg-white text-[#0070F4] shadow-xs">
+                        <i class="fa-solid fa-table-list mr-1"></i> Bảng
+                    </button>
+                    <button id="btnViewKanban" onclick="switchView('kanban')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-table-columns mr-1"></i> Kanban
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 1: DẠNG BẢNG TỐI ƯU 5 CỘT -->
+        <section id="tableViewSection" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <!-- Gợi ý vuốt ngang trên mobile -->
+            <div class="md:hidden px-3.5 py-1.5 bg-blue-50/70 border-b border-blue-100 text-[10.5px] font-semibold text-blue-700 flex items-center justify-between">
+                <span><i class="fa-solid fa-arrows-left-right text-blue-500 mr-1.5"></i>Bảng 5 cột đầy đủ</span>
+                <span class="text-[10px] text-slate-400">Vuốt ngang &gt;&gt;</span>
+            </div>
+
+            <div class="overflow-x-auto touch-scroll min-h-[340px]">
+                <table class="w-full text-left border-collapse text-xs min-w-[740px]">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10.5px]">
+                            <th class="py-3 px-4 w-72 sm:w-80">Thông Tin Ticket</th>
+                            <th class="py-3 px-4 min-w-[270px]">Nội Dung Yêu Cầu Sửa</th>
+                            <th class="py-3 px-4 w-72 sm:w-80 min-w-[240px]">Phản Hồi Của L&D</th>
+                            <th class="py-3 px-3 w-32 text-center">Trạng Thái</th>
+                            <th class="py-3 px-3 w-36 text-center">Đánh Giá & Nghiệm Thu</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ticketsTableBody" class="divide-y divide-slate-100 text-slate-700">
+                        <!-- Render JS -->
+                        <tr>
+                            <td colspan="5" class="py-12 text-center text-slate-400">
+                                <i class="fa-solid fa-circle-notch fa-spin text-xl text-[#0070F4] mb-2 block"></i>
+                                Đang tải danh sách ticket...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- VIEW 2: DẠNG BẢNG KANBAN (CHUẨN HÓA 5 CỘT: MỚI TẠO, ĐANG XỬ LÝ, CHỜ NGHIỆM THU, HOÀN THÀNH, BACKLOG) -->
+        <section id="kanbanViewSection" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4 items-start">
+            <!-- Cột 1: Mới Tạo -->
+            <div id="kanbanColNew" ondragover="allowDrop(event)" ondragleave="clearDrop(event)" ondrop="handleDropCard(event, 'Mới tạo')" 
+                 class="bg-slate-100/80 rounded-2xl p-3 border border-slate-200/80 flex flex-col gap-2.5 sm:gap-3 min-h-[380px] sm:min-h-[420px] transition-colors">
+                <div class="flex items-center justify-between px-1">
+                    <span class="font-bold text-xs uppercase text-slate-700 flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Mới Tạo
+                    </span>
+                    <span id="countColNew" class="px-2 py-0.5 rounded-md bg-white text-slate-700 font-bold text-[10.5px] shadow-2xs">0</span>
+                </div>
+                <div id="colNew" class="flex flex-col gap-2.5 flex-1"></div>
+            </div>
+
+            <!-- Cột 2: Đang Xử Lý -->
+            <div id="kanbanColProgress" ondragover="allowDrop(event)" ondragleave="clearDrop(event)" ondrop="handleDropCard(event, 'Đang xử lý')" 
+                 class="bg-amber-50/60 rounded-2xl p-3 border border-amber-200/60 flex flex-col gap-2.5 sm:gap-3 min-h-[380px] sm:min-h-[420px] transition-colors">
+                <div class="flex items-center justify-between px-1">
+                    <span class="font-bold text-xs uppercase text-amber-800 flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Đang Xử Lý
+                    </span>
+                    <span id="countColProgress" class="px-2 py-0.5 rounded-md bg-white text-amber-800 font-bold text-[10.5px] shadow-2xs">0</span>
+                </div>
+                <div id="colProgress" class="flex flex-col gap-2.5 flex-1"></div>
+            </div>
+
+            <!-- Cột 3: Chờ Nghiệm Thu -->
+            <div id="kanbanColReview" ondragover="allowDrop(event)" ondragleave="clearDrop(event)" ondrop="handleDropCard(event, 'Chờ nghiệm thu')" 
+                 class="bg-blue-50/60 rounded-2xl p-3 border border-blue-200/60 flex flex-col gap-2.5 sm:gap-3 min-h-[380px] sm:min-h-[420px] transition-colors">
+                <div class="flex items-center justify-between px-1">
+                    <span class="font-bold text-xs uppercase text-blue-800 flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Chờ Nghiệm Thu
+                    </span>
+                    <span id="countColReview" class="px-2 py-0.5 rounded-md bg-white text-blue-800 font-bold text-[10.5px] shadow-2xs">0</span>
+                </div>
+                <div id="colReview" class="flex flex-col gap-2.5 flex-1"></div>
+            </div>
+
+            <!-- Cột 4: Hoàn Thành -->
+            <div id="kanbanColClosed" ondragover="allowDrop(event)" ondragleave="clearDrop(event)" ondrop="handleDropCard(event, 'Hoàn thành')" 
+                 class="bg-emerald-50/60 rounded-2xl p-3 border border-emerald-200/60 flex flex-col gap-2.5 sm:gap-3 min-h-[380px] sm:min-h-[420px] transition-colors">
+                <div class="flex items-center justify-between px-1">
+                    <span class="font-bold text-xs uppercase text-emerald-800 flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Hoàn Thành
+                    </span>
+                    <span id="countColClosed" class="px-2 py-0.5 rounded-md bg-white text-emerald-800 font-bold text-[10.5px] shadow-2xs">0</span>
+                </div>
+                <div id="colClosed" class="flex flex-col gap-2.5 flex-1"></div>
+            </div>
+
+            <!-- Cột 5: Backlog -->
+            <div id="kanbanColBacklog" ondragover="allowDrop(event)" ondragleave="clearDrop(event)" ondrop="handleDropCard(event, 'Backlog')" 
+                 class="bg-slate-50/80 rounded-2xl p-3 border border-slate-200/80 flex flex-col gap-2.5 sm:gap-3 min-h-[380px] sm:min-h-[420px] transition-colors">
+                <div class="flex items-center justify-between px-1">
+                    <span class="font-bold text-xs uppercase text-slate-600 flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Backlog
+                    </span>
+                    <span id="countColBacklog" class="px-2 py-0.5 rounded-md bg-white text-slate-700 font-bold text-[10.5px] shadow-2xs">0</span>
+                </div>
+                <div id="colBacklog" class="flex flex-col gap-2.5 flex-1"></div>
+            </div>
+        </section>
+</main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-3.5 sm:py-4 mt-auto">
+        <div class="max-w-[1440px] mx-auto px-4 text-center text-[11px] sm:text-xs text-slate-500">
+            KiotViet L&D • Khóa học Channel Manager • Portal góp ý hoàn thiện nội dung khóa học 2026.
+        </div>
+    </footer>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- MODAL 1: TẠO TICKET MỚI -->
+    <div id="createModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[100] flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full p-4 sm:p-6 my-4 sm:my-8 flex flex-col gap-3.5 sm:gap-4 animate-in fade-in zoom-in-95 duration-200">
+            <div class="flex items-center justify-between pb-2.5 sm:pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-plus-circle text-sm sm:text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xs sm:text-sm text-slate-800">Tạo Ticket Chỉnh Sửa Học Liệu</h3>
+                        <p class="text-[10.5px] sm:text-[11px] text-slate-500">Góp ý sẽ được gửi cho Chuyên viên L&D rà soát và xử lý</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('createModal')" class="p-1.5 sm:p-2 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            <form id="createTicketForm" onsubmit="handleCreateTicket(event)" class="flex flex-col gap-3 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="font-bold text-slate-700 block mb-1">Người gửi / Bộ phận <span class="text-rose-500">*</span></label>
+                        <input id="inputRequester" type="text" required placeholder="VD: Nguyễn Hữu Đại, Bùi Quang Linh..." 
+                               class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0070F4] outline-none text-xs sm:text-sm">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-700 block mb-1">Chọn Bài Học <span class="text-rose-500">*</span></label>
+                        <select id="inputLesson" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0070F4] outline-none text-xs">
+                            <option value="Bài 0: Giới thiệu khóa học, Mục tiêu, Yêu cầu, Cấu trúc, Cách học & Checklist tự theo dõi">Bài 0: Giới thiệu khóa học & Checklist</option>
+                            <option value="Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn">Bài 1.1: Bản chất Channel Manager & Thuật ngữ</option>
+                            <option value="Bài 1.2: Kiến trúc luồng dữ liệu & Phân định KiotViet - Hotel Link - OTAs">Bài 1.2: Kiến trúc luồng dữ liệu</option>
+                            <option value="Bài 1.3: Checklist thẩm định gian hàng trước khi kết nối (Pre-onboarding)">Bài 1.3: Checklist thẩm định gian hàng</option>
+                            <option value="Bài 2.1: Quy trình tiếp nhận & xử lý Ticket CRM từ Sales">Bài 2.1: Quy trình Ticket CRM</option>
+                            <option value="Bài 2.2: Ý nghĩa & đặc quyền 4 gói dịch vụ Hotel Link">Bài 2.2: Ý nghĩa 4 gói Hotel Link</option>
+                            <option value="Bài 2.3: Tiếp nhận & bàn giao thông tin kết nối OTAs">Bài 2.3: Tiếp nhận & bàn giao kết nối</option>
+                            <option value="Bài 3.1: Kích hoạt phân hệ OTAs & kết nối Hotel Link Engine">Bài 3.1: Kích hoạt phân hệ OTAs</option>
+                            <option value="Bài 3.2: Thêm Hạng phòng, Gói giá & Ghép nối dữ liệu 2 chiều">Bài 3.2: Thêm Hạng phòng & Ghép nối</option>
+                            <option value="Bài 3.3: Cấu hình thiết lập chung & tự động hoàn phòng trống">Bài 3.3: Cấu hình thiết lập chung</option>
+                            <option value="Bài 4.1: Liên kết Agoda & Agoda Homes">Bài 4.1: Liên kết Agoda</option>
+                            <option value="Bài 4.2: Liên kết Booking.com">Bài 4.2: Liên kết Booking.com</option>
+                            <option value="Bài 4.3: Liên kết Airbnb & các kênh OTA khác">Bài 4.3: Liên kết Airbnb & khác</option>
+                            <option value="Bài 5.1: Tiếp nhận & xử lý đơn đặt phòng từ OTAs">Bài 5.1: Tiếp nhận đơn từ OTAs</option>
+                            <option value="Bài 5.2: Xử lý đơn rơi vào tab Lỗi đồng bộ">Bài 5.2: Xử lý lỗi đồng bộ</option>
+                            <option value="Bài 5.3: Quản lý số lượng phòng mở bán, giá & Stop Sell">Bài 5.3: Giá & Stop Sell</option>
+                            <option value="Bài 6.1: Xử lý bán trùng phòng (Overbooking)">Bài 6.1: Xử lý bán trùng phòng</option>
+                            <option value="Bài 6.2: Thêm kênh, đổi kênh gói Lite & lệch giá OTA">Bài 6.2: Đổi kênh & lệch giá</option>
+                            <option value="Bài 6.3: Quy trình tạo Ticket & leo thang hỗ trợ kỹ thuật">Bài 6.3: Ticket leo thang kỹ thuật</option>
+                            <option value="Toàn khóa học">Toàn khóa học / Tài liệu chung</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="font-bold text-slate-700 block mb-1">Học liệu cần sửa (A-F) <span class="text-rose-500">*</span></label>
+                        <select id="inputModule" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0070F4] outline-none text-xs">
+                            <option value="A - Video">A - Video bài giảng MP4</option>
+                            <option value="B - Web học liệu">B - Web học liệu tương tác</option>
+                            <option value="C - Đề thi LMS">C - Đề thi LMS 10 cột</option>
+                            <option value="D - Thực hành Word">D - Thực hành Word (Worksheet)</option>
+                            <option value="E - Cẩm nang PDF">E - Cẩm nang Tra cứu PDF</option>
+                            <option value="F - Giáo án">F - Giáo án chi tiết</option>
+                            <option value="Toàn khóa học / Khác">Toàn khóa học / Khác</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-700 block mb-1">Vị trí / Chặng / Mục</label>
+                        <input id="inputLocation" type="text" placeholder="VD: Chặng 1, Mục III.2, Tình huống 2..." 
+                               class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0070F4] outline-none text-xs sm:text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Nội dung chi tiết yêu cầu sửa <span class="text-rose-500">*</span></label>
+                    <textarea id="inputDesc" rows="3" required placeholder="Ghi rõ nội dung hiện tại sai hoặc chưa rõ, và đề xuất cách sửa chuẩn..." 
+                              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0070F4] outline-none text-xs sm:text-sm"></textarea>
+                </div>
+
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Link ảnh minh họa (prnt.sc, Google Drive, Imgur...)</label>
+                    <input id="inputScreenshot" type="url" placeholder="https://prnt.sc/..." 
+                           class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0070F4] outline-none text-xs sm:text-sm">
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('createModal')" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-bold">Hủy</button>
+                    <button type="submit" id="btnSubmitCreate" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold shadow-md flex items-center gap-1.5">
+                        <i class="fa-solid fa-paper-plane text-xs"></i> Gửi Ticket
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: XÁC THỰC MÃ PIN BẢO MẬT -->
+    <div id="pinModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[110] flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-sm w-full p-4 sm:p-5 text-center flex flex-col gap-3 animate-in fade-in zoom-in-95 duration-200">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-100 text-[#0070F4] flex items-center justify-center mx-auto text-lg sm:text-xl">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <h3 class="font-black text-slate-800 text-xs sm:text-sm">Xác Thực Thiết Lập</h3>
+            <p class="text-[11px] sm:text-xs text-slate-500">Nhập mã PIN thiết lập để bật quyền Setting từng câu và kéo thả Kanban.</p>
+            <input id="pinInput" type="password" maxlength="8" placeholder="Nhập mã PIN thiết lập" 
+                   class="w-full text-center tracking-widest text-lg font-black py-2 bg-slate-50 border border-slate-300 rounded-xl outline-none focus:border-[#0070F4]">
+            <p id="pinError" class="text-rose-500 text-[11px] hidden font-bold">Mã PIN không chính xác! Vui lòng thử lại.</p>
+            <div class="flex items-center justify-center gap-2 pt-1.5">
+                <button onclick="closeModal('pinModal')" class="px-4 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl">Đóng</button>
+                <button onclick="verifyPin()" class="px-4 py-1.5 text-xs font-black bg-[#0070F4] hover:bg-[#0058C6] text-white rounded-xl shadow-xs">Mở Khóa</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: CÀI ĐẶT L&D (XEM & CẬP NHẬT ĐƯỢC TÊN NGƯỜI TẠO TICKET) -->
+    <div id="planningModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[105] flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full p-4 sm:p-6 my-4 sm:my-8 flex flex-col gap-3.5 sm:gap-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-2.5 sm:pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <span id="planTicketIdBadge" class="px-2.5 py-1 rounded-lg bg-blue-100 text-[#0070F4] font-black text-xs">TK-CM-001</span>
+                    <h3 class="font-bold text-xs sm:text-sm text-slate-800">Cài Đặt & Kế Hoạch Triển Khai (L&D)</h3>
+                </div>
+                <button onclick="closeModal('planningModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            <!-- Tóm tắt ticket -->
+            <div class="bg-slate-50 p-3 sm:p-3.5 rounded-xl border border-slate-200 text-xs flex flex-col gap-1.5">
+                <div class="flex items-center justify-between text-slate-500 font-semibold text-[10.5px] sm:text-[11px]">
+                    <span id="planTicketLesson">Bài học</span>
+                    <span id="planTicketModule" class="font-bold text-[#0070F4]">Học liệu</span>
+                </div>
+                <p id="planTicketDesc" class="font-medium text-slate-800">Nội dung yêu cầu</p>
+                <div id="planTicketScreenshotBox" class="pt-1 hidden">
+                    <a id="planTicketScreenshotLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:underline">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Mở xem ảnh minh họa đính kèm
+                    </a>
+                </div>
+            </div>
+
+            <!-- Form cập nhật kế hoạch -->
+            <form id="planningForm" onsubmit="handleSavePlanning(event)" class="flex flex-col gap-3 text-xs">
+                <input type="hidden" id="planTicketId">
+
+                <!-- TRƯỜNG NGƯỜI TẠO TICKET: XEM VÀ CẬP NHẬT ĐƯỢC -->
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Người tạo ticket (Người gửi)</label>
+                    <input id="planRequester" type="text" placeholder="Tên người tạo ticket (VD: Nguyễn Hữu Đại, Bùi Quang Linh...)" 
+                           class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0070F4] outline-none font-bold text-slate-800 text-xs sm:text-sm">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="font-bold text-slate-700 block mb-1">Trạng thái xử lý (5 Trạng thái chuẩn)</label>
+                        <select id="planStatus" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0070F4] outline-none font-bold text-xs">
+                            <option value="Mới tạo">Mới tạo</option>
+                            <option value="Đang xử lý">Đang xử lý</option>
+                            <option value="Chờ nghiệm thu">Chờ nghiệm thu</option>
+                            <option value="Hoàn thành">Hoàn thành</option>
+                            <option value="Backlog">Backlog</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-700 block mb-1">Đánh giá Tính khả thi</label>
+                        <select id="planFeasibility" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0070F4] outline-none text-xs">
+                            <option value="Khả thi - Làm ngay">Khả thi - Làm ngay</option>
+                            <option value="Cần đối chiếu giáo án">Cần đối chiếu giáo án</option>
+                            <option value="Lệch logic thực tế (Khuyên giữ nguyên)">Lệch logic thực tế</option>
+                            <option value="Chờ chốt giao diện">Chờ chốt giao diện</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Kế hoạch triển khai & File cần sửa</label>
+                    <input id="planActionPlan" type="text" placeholder="VD: Sửa file bai-1-1.html, build lại PDF 1.1E..." 
+                           class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0070F4] outline-none text-xs sm:text-sm">
+                </div>
+
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Link nghiệm thu (Sau khi sửa xong)</label>
+                    <input id="planResolutionLink" type="url" placeholder="https://kiotvietlnd.github.io/elearning/..." 
+                           class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0070F4] outline-none text-xs sm:text-sm">
+                </div>
+
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Ảnh bằng chứng đã xử lý (URL ảnh)</label>
+                    <input id="planProofImageUrl" type="text" placeholder="assets/proof/tk-cm-015.png hoặc https://..." 
+                           class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0070F4] outline-none text-xs sm:text-sm">
+                </div>
+
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Phản hồi / Ghi chú của L&D cho DVKH (Hiển thị trực tiếp trên bảng)</label>
+                    <textarea id="planLndNote" rows="2" placeholder="Giải thích giải pháp hoặc phản hồi cho reviewer..." 
+                              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0070F4] outline-none font-medium text-xs sm:text-sm"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('planningModal')" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-bold">Đóng</button>
+                    <button type="submit" id="btnSavePlan" class="px-5 py-2 rounded-xl bg-[#0070F4] hover:bg-[#0058C6] text-white font-extrabold shadow-md flex items-center gap-1.5">
+                        <i class="fa-solid fa-floppy-disk text-xs"></i> Lưu Cài Đặt
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: NGHIỆM THU & ĐÁNH GIÁ (REVIEWER / DVKH) -->
+    <div id="csatModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[105] flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full p-4 sm:p-6 flex flex-col gap-3.5 sm:gap-4 animate-in fade-in zoom-in-95 duration-200 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-2.5 sm:pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-star text-sm sm:text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xs sm:text-sm text-slate-800">Đánh Giá & Nghiệm Thu Học Liệu</h3>
+                        <p class="text-[10.5px] sm:text-[11px] text-slate-500">Dành cho Reviewer / DVKH kiểm tra kết quả chỉnh sửa</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('csatModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            <!-- Xem link sản phẩm đã sửa -->
+            <div class="bg-blue-50/70 p-3 sm:p-3.5 rounded-xl border border-blue-200/80 text-xs flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                    <span id="csatTicketId" class="font-black text-[#0070F4]">TK-CM-001</span>
+                    <span id="csatTicketModule" class="font-bold text-slate-600">Web học liệu</span>
+                </div>
+                <div id="csatTicketDesc" class="text-slate-700 leading-relaxed">Mô tả ticket</div>
+                
+                <div id="csatResolutionBox" class="pt-2 border-t border-blue-200/60 flex items-center justify-between gap-2 flex-wrap">
+                    <span class="text-[11px] font-bold text-slate-600">Sản phẩm đã cập nhật:</span>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button id="csatProofBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] shadow-2xs transition-colors" title="Xem chi tiết ticket">
+                            <i class="fa-solid fa-circle-info"></i> Xem chi tiết
+                        </button>
+                        <a id="csatResolutionLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#0070F4] text-white font-extrabold text-[11px] hover:bg-[#0058C6] shadow-2xs">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Xem nội dung
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <form id="csatForm" onsubmit="handleSaveCsat(event)" class="flex flex-col gap-3 text-xs">
+                <input type="hidden" id="csatTicketIdInput">
+
+                <!-- Bộ chọn Sao -->
+                <div class="text-center py-2 bg-slate-50 rounded-xl border border-slate-200">
+                    <span class="font-bold text-slate-700 block mb-2">Mức độ hài lòng của bạn</span>
+                    <div class="star-rating flex items-center justify-center gap-2 text-2xl text-slate-300">
+                        <i class="fa-solid fa-star" data-val="1" onclick="setCsatStar(1)"></i>
+                        <i class="fa-solid fa-star" data-val="2" onclick="setCsatStar(2)"></i>
+                        <i class="fa-solid fa-star" data-val="3" onclick="setCsatStar(3)"></i>
+                        <i class="fa-solid fa-star" data-val="4" onclick="setCsatStar(4)"></i>
+                        <i class="fa-solid fa-star" data-val="5" onclick="setCsatStar(5)"></i>
+                    </div>
+                    <span id="csatStarText" class="text-xs font-bold text-amber-600 block mt-2">Chọn số sao để đánh giá</span>
+                    <input type="hidden" id="csatScoreVal" value="">
+                </div>
+
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Nhận xét nghiệm thu (Nếu có)</label>
+                    <textarea id="csatFeedbackInput" rows="2" placeholder="Ví dụ: Đã sửa chuẩn rồi, hoặc cần chỉnh thêm điểm nào..." 
+                              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0070F4] outline-none text-xs sm:text-sm"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('csatModal')" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-bold">Hủy</button>
+                    <button type="submit" id="btnSubmitCsat" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold shadow-md flex items-center gap-1.5">
+                        <i class="fa-solid fa-check-circle text-xs"></i> Xác Nhận Nghiệm Thu
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 5: XEM CHI TIẾT TICKET ĐẦY ĐỦ -->
+    <div id="ticketDetailModal" onclick="if (event.target === this) closeModal('ticketDetailModal')" 
+         class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[104] flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full p-4 sm:p-6 flex flex-col gap-3.5 sm:gap-4 animate-in fade-in zoom-in-95 duration-200 max-h-[92vh] overflow-y-auto">
+            <!-- Header -->
+            <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+                <div class="flex flex-col gap-1.5 min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="detailTicketId" class="px-2.5 py-1 rounded-lg bg-[#0070F4] text-white font-black text-xs shadow-2xs">TK-CM-001</span>
+                        <span id="detailTicketStatus" class="px-2.5 py-1 rounded-full text-[11px] font-black status-review">Chờ nghiệm thu</span>
+                        <span id="detailTicketPriority" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[10.5px] border border-slate-200">P2 - Tiêu chuẩn</span>
+                    </div>
+                    <h3 id="detailTicketLesson" class="font-extrabold text-sm sm:text-base text-[#002957] leading-snug mt-0.5">Tên bài học</h3>
+                </div>
+                <button onclick="closeModal('ticketDetailModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg shrink-0" title="Đóng">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Metadata -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-user-pen text-[#0070F4] w-4 text-center"></i>
+                    <div>
+                        <span class="text-[10.5px] text-slate-500 block">Người gửi / Bộ phận</span>
+                        <span id="detailTicketRequester" class="font-bold text-slate-800">--</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <i class="fa-regular fa-clock text-[#0070F4] w-4 text-center"></i>
+                    <div>
+                        <span class="text-[10.5px] text-slate-500 block">Thời gian tạo</span>
+                        <span id="detailTicketTimestamp" class="font-bold text-slate-800">--</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-[#0070F4] w-4 text-center"></i>
+                    <div>
+                        <span class="text-[10.5px] text-slate-500 block">Học liệu / Phân loại</span>
+                        <span id="detailTicketModule" class="font-bold text-slate-800">--</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-location-dot text-[#0070F4] w-4 text-center"></i>
+                    <div>
+                        <span class="text-[10.5px] text-slate-500 block">Vị trí / Chặng / Mục</span>
+                        <span id="detailTicketLocation" class="font-bold text-slate-800">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nội dung yêu cầu sửa -->
+            <div class="flex flex-col gap-1.5">
+                <span class="text-xs font-extrabold text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-lines text-[#0070F4]"></i> Nội dung yêu cầu sửa chi tiết
+                </span>
+                <div id="detailTicketDesc" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                    --
+                </div>
+                <div id="detailScreenshotBox" class="hidden pt-1">
+                    <a id="detailScreenshotLink" href="#" target="_blank" rel="noopener noreferrer" 
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white font-bold text-xs border border-blue-200 transition-all">
+                        <i class="fa-solid fa-image"></i> Xem ảnh <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Xử lý & Phản hồi L&D -->
+            <div class="bg-blue-50/70 p-3.5 rounded-xl border border-blue-200/80 flex flex-col gap-2.5 text-xs">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <span class="font-extrabold text-[#002957] uppercase tracking-wide flex items-center gap-1.5">
+                        <i class="fa-solid fa-screwdriver-wrench text-[#0070F4]"></i> Phản hồi từ L&D
+                    </span>
+                    <span id="detailFeasibility" class="px-2 py-0.5 rounded-md bg-white text-[#0070F4] font-bold text-[10.5px] border border-blue-200">--</span>
+                </div>
+                <div id="detailActionPlanWrap" class="hidden">
+                    <span class="text-[11px] font-bold text-slate-600 block mb-0.5">Kế hoạch triển khai & File xử lý (Nội bộ L&D):</span>
+                    <p id="detailActionPlan" class="text-emerald-800 font-semibold leading-relaxed whitespace-pre-line">--</p>
+                </div>
+                <div>
+                    <span class="text-[11px] font-bold text-slate-600 block mb-1">Kết quả xử lý:</span>
+                    <div id="detailLndNote" class="text-slate-800 font-medium leading-relaxed">--</div>
+                </div>
+                <div id="detailProofImageWrap" class="hidden pt-1 flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold text-emerald-800 flex items-center gap-1.5">
+                            <i class="fa-regular fa-image text-emerald-600"></i> Ảnh bằng chứng đã xử lý:
+                        </span>
+                        <a id="detailProofOriginalLink" href="#" target="_blank" rel="noopener noreferrer"
+                           class="text-[11px] font-bold text-[#0070F4] hover:underline inline-flex items-center gap-1">
+                            <i class="fa-solid fa-magnifying-glass-plus text-[10px]"></i> Mở ảnh gốc
+                        </a>
+                    </div>
+                    <a id="detailProofImgLink" href="#" target="_blank" rel="noopener noreferrer" title="Bấm để mở ảnh gốc kích thước đầy đủ">
+                        <img id="detailProofImg" src="" alt="Ảnh bằng chứng đã xử lý" class="w-full max-h-[380px] object-contain rounded-xl border border-blue-200 bg-white p-1.5 shadow-2xs cursor-zoom-in">
+                    </a>
+                </div>
+                <div id="detailResolutionBox" class="hidden pt-2 border-t border-blue-200/60 flex items-center justify-between gap-2 flex-wrap">
+                    <span class="text-[11px] font-bold text-slate-600">Kiểm tra & nghiệm thu:</span>
+                    <a id="detailResolutionLink" href="#" target="_blank" rel="noopener noreferrer" 
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0070F4] text-white font-extrabold text-[11px] hover:bg-[#0058C6] shadow-2xs">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Xem nội dung
+                    </a>
+                </div>
+            </div>
+
+            <!-- Đánh giá nghiệm thu -->
+            <div class="bg-amber-50/70 p-3 rounded-xl border border-amber-200/80 flex flex-col gap-1 text-xs">
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-amber-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-star text-amber-500"></i> Nghiệm thu & Đánh giá (CSAT)
+                    </span>
+                    <span id="detailCsatScore" class="font-black text-amber-700">Chưa đánh giá</span>
+                </div>
+                <p id="detailReviewerFeedback" class="text-slate-700 italic hidden"></p>
+            </div>
+
+            <!-- Footer Actions -->
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 flex-wrap">
+                <button id="detailPlanBtn" type="button" class="hidden px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#0070F4] font-bold text-xs border border-blue-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-gear"></i> Cài đặt L&D
+                </button>
+                <button id="detailCsatBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs shadow-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-star"></i> Nghiệm thu & Đánh giá
+                </button>
+                <button type="button" onclick="closeModal('ticketDetailModal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+                    Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING HOVER POPOVER CHO KANBAN (HIỂN THỊ FULL NỘI DUNG KHI RÊ CHUỘT) -->
+    <div id="kanbanHoverPopover" class="hidden fixed z-[150] pointer-events-none w-[340px] sm:w-[400px] bg-white rounded-2xl border-2 border-[#0070F4]/40 shadow-2xl p-4 text-xs flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <div class="flex items-center gap-1.5">
+                <span id="hoverTicketId" class="font-black text-[#0070F4] text-xs">TK-CM-001</span>
+                <span id="hoverTicketStatus" class="px-2 py-0.5 rounded-full text-[10px] font-black status-review">Chờ nghiệm thu</span>
+            </div>
+            <span id="hoverTicketModule" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">Module</span>
+        </div>
+        <div>
+            <div id="hoverTicketLesson" class="font-extrabold text-[#002957] text-xs leading-snug">Bài học</div>
+            <div id="hoverTicketLocation" class="text-[10.5px] font-semibold text-blue-600 mt-0.5"></div>
+        </div>
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-[11.5px] text-slate-800 leading-relaxed" id="hoverTicketDesc">
+            Nội dung chi tiết
+        </div>
+        <div id="hoverLndBox" class="bg-blue-50/80 p-2.5 rounded-xl border border-blue-100 text-[11px] text-[#002957] leading-relaxed">
+            <span class="font-bold text-[#0070F4] block mb-1"><i class="fa-solid fa-comment-dots mr-1"></i>Phản hồi L&D:</span>
+            <div id="hoverLndNote"></div>
+        </div>
+        <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-[10px] text-slate-500">
+            <span id="hoverTicketRequester" class="font-bold text-slate-700"><i class="fa-solid fa-user-pen text-[#0070F4] mr-1"></i>--</span>
+            <span class="text-[#0070F4] font-semibold italic"><i class="fa-solid fa-arrow-pointer mr-1"></i>Bấm vào thẻ để xem đầy đủ</span>
+        </div>
+    </div>
+
+
+
+    <!-- TOAST THÔNG BÁO -->
+    <div id="toast" class="fixed top-8 left-1/2 -translate-x-1/2 z-[200] bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-2xl border border-slate-700 flex items-center gap-2 opacity-0 -translate-y-4 pointer-events-none transition-all duration-300">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-sm" id="toastIcon"></i> 
+        <span id="toastMsg">Thành công!</span>
+    </div>
+
+    <!-- SCRIPT CHÍNH ĐIỀU KHIỂN & ĐỒNG BỘ DỮ LIỆU TỨC THÌ -->
+    <script>
+        // CẤU HÌNH SHEET & ĐỒNG BỘ
+        const SPREADSHEET_ID = '1G5uqpaHYk_O4YEwbhnU_6nxMV-upVn0G4YNtCU1mlqI';
+        const GVIZ_CSV_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=Review_Tickets`;
+        const LOCAL_STORAGE_KEY = 'kiotviet_cm_tickets_cache_v9';
+        const GAS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzBRc6ujH2TPyXMyvSAiyfVe6F7W17pZ80SnnUWDM8rOABZDljPqjX6AeXI4KQJA_MQ/exec';
+        const DEFAULT_INITIAL_TICKETS = [
+        {
+                "id": "TK-CM-025",
+                "timestamp": "19/11/2026 16:33",
+                "requester": "Nguyễn Hữu Đại",
+                "lesson": "Bài 1.2: Kiến trúc luồng dữ liệu & Phân định KiotViet - Hotel Link - OTAs",
+                "module": "A - Video",
+                "location": "",
+                "issue_desc": "Agoda và Booking tự động quét đơn cũ. Traveloka và AirBnB bắt buộc lễ tân phải nhập tay đơn cũ vào Kiotviet.\nCần sửa: Agoda và Booking sẽ đồng bộ các đặt phòng nhận từ 00:00, ngày hoàn tất kết nối. Các kênh OTAs khách sẽ đồng bộ đặt phòng được đặt từ thời điểm này",
+                "screenshot_url": "https://prnt.sc/eTN0PS3s21jS",
+                "status": "Chờ nghiệm thu",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P1 - Khẩn cấp",
+                "action_plan": "Đã thu âm lại giọng Hải Đăng + render mới Video whiteboard 1.2A (60fps) theo quy tắc 00:00 ngày hoàn tất kết nối, đồng bộ Google Drive, Web 1.2, PDF 1.2E, Quiz 1.2C và Quiz Tổng hợp.",
+                "resolution_link": "https://drive.google.com/file/d/1V_2UwuxZ9kKJvbef805cK3x-vAM8R2p7/view",
+                "lnd_note": "Đã sửa và xuất lại Video Bài 1.2 đúng quy tắc đồng bộ từ 00:00 ngày hoàn tất kết nối (Agoda, Booking.com) và từ thời điểm kết nối (các kênh OTA khác).",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/assets/proof/tk-cm-025.png"
+        },
+        {
+                "id": "TK-CM-024",
+                "timestamp": "19/11/2026 16:32",
+                "requester": "Nguyễn Hữu Đại",
+                "lesson": "Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn",
+                "module": "E - Cẩm nang PDF",
+                "location": "Chặng 5",
+                "issue_desc": "Hướng dẫn đúng:  Vào CM kiểm tra kết nối các kênh bán và Kết nối các hạng phòng. Kiểm tra Kết nối các Hạng phòng trên Kiotviet và CM",
+                "screenshot_url": "https://prnt.sc/GhatYRrqugNy",
+                "status": "Chờ nghiệm thu",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P2 - Tiêu chuẩn",
+                "action_plan": "Đã bổ sung checklist 2 bước kiểm tra 2 chiều (kênh bán & hạng phòng trên CM và KiotViet)",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/1.1E_Ban_chat_Channel_Manager_va_Thuat_ngu.pdf",
+                "lnd_note": "Đã sửa hướng dẫn kiểm tra 2 chiều: kiểm tra kênh bán/hạng phòng trên Channel Manager và kiểm tra ghép nối hạng phòng trên KiotViet.",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/assets/proof/tk-cm-024.png"
+        },
+        {
+                "id": "TK-CM-023",
+                "timestamp": "19/11/2026 16:32",
+                "requester": "Nguyễn Hữu Đại",
+                "lesson": "Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn",
+                "module": "E - Cẩm nang PDF",
+                "location": "Chặng 5",
+                "issue_desc": "Câu khách nói là Đúng. 3 Hướng dẫn khách sai",
+                "screenshot_url": "https://prnt.sc/zILX4k7su9qR",
+                "status": "Chờ nghiệm thu",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P2 - Tiêu chuẩn",
+                "action_plan": "Đã bổ sung nút Channel Manager còn thiếu ở FAQ 3 Trang 2 PDF 1.1E, chuẩn hóa từ 'kênh OTA' trong Quiz 1.1C và xuất bản file 1.1E PDF lên GitHub Pages.",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/1.1E_Ban_chat_Channel_Manager_va_Thuat_ngu.pdf",
+                "lnd_note": "Đã sửa đúng đường dẫn thao tác: Kênh bán và OTA › Channel Manager › OTAs › Giá trên OTAs.",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/assets/proof/tk-cm-023.png"
+        },
+        {
+                "id": "TK-CM-022",
+                "timestamp": "19/11/2026 16:31",
+                "requester": "Nguyễn Hữu Đại",
+                "lesson": "Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn",
+                "module": "E - Cẩm nang PDF",
+                "location": "Chặng 5",
+                "issue_desc": " Hướng dẫn đúng: Kênh Agoda, booking sẽ đồng bộ các đặt phòng lúc 00:00 vào ngày hoàn tất kết nối",
+                "screenshot_url": "https://prnt.sc/KWGX9K2lmYzm",
+                "status": "Chờ nghiệm thu",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P1 - Khẩn cấp",
+                "action_plan": "Đã cập nhật quy tắc quét đơn cũ 00:00 của Agoda & Booking trên 1.1E và đóng mâu thuẫn #7",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/1.1E_Ban_chat_Channel_Manager_va_Thuat_ngu.pdf",
+                "lnd_note": "Đã sửa đúng quy tắc: Agoda và Booking.com tự đồng bộ đặt phòng từ 00:00 ngày hoàn tất kết nối, các kênh khác từ thời điểm kết nối.",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/assets/proof/tk-cm-022.png"
+        },
+        {
+                "id": "TK-CM-021",
+                "timestamp": "19/11/2026 16:21",
+                "requester": "Nguyễn Hữu Đại",
+                "lesson": "Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn",
+                "module": "E - Cẩm nang PDF",
+                "location": "Chặng 5",
+                "issue_desc": "Thay đổi: Kênh OTA >> Channel Manager",
+                "screenshot_url": "https://prnt.sc/LjUlaJFqHUMi",
+                "status": "Chờ nghiệm thu",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P2 - Tiêu chuẩn",
+                "action_plan": "Đã điều chỉnh chữ 'Kênh OTA' thành 'Channel Manager' trong kịch bản đối thoại",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/1.1E_Ban_chat_Channel_Manager_va_Thuat_ngu.pdf",
+                "lnd_note": "Đã sửa \"Kênh OTA\" thành \"Channel Manager\" theo yêu cầu.",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/assets/proof/tk-cm-021.png"
+        },
+        {
+                "id": "TK-CM-020",
+                "timestamp": "19/11/2026 16:19",
+                "requester": "Nguyễn Hữu Đại",
+                "lesson": "Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn",
+                "module": "E - Cẩm nang PDF",
+                "location": "Mục 3",
+                "issue_desc": "Sửa thông tin từ Kiotviet >> Channel manager",
+                "screenshot_url": "https://prnt.sc/74CKFZJHFPGt",
+                "status": "Chờ nghiệm thu",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P2 - Tiêu chuẩn",
+                "action_plan": "Đã cập nhật vai trò quản lý giá/phòng từ KiotViet sang Channel Manager (sau kết nối) trên 1.1E",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/1.1E_Ban_chat_Channel_Manager_va_Thuat_ngu.pdf",
+                "lnd_note": "Đã sửa vai trò cập nhật giá và Stop Sell từ KiotViet sang Channel Manager.",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/assets/proof/tk-cm-020.png"
+        },
+        {
+                "id": "TK-CM-019",
+                "timestamp": "19/11/2026 16:17",
+                "requester": "Nguyễn Hữu Đại",
+                "lesson": "Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn",
+                "module": "E - Cẩm nang PDF",
+                "location": "Mục 3",
+                "issue_desc": "Thay đổi bán tại quầy >> Bán cho khách đến trực tiếp Lễ tân",
+                "screenshot_url": "https://prnt.sc/YeAr9JgaDz5j",
+                "status": "Chờ nghiệm thu",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P2 - Tiêu chuẩn",
+                "action_plan": "Đã thay đổi toàn bộ thuật ngữ 'Bán tại quầy' thành 'Bán cho khách đến trực tiếp Lễ tân' trên 6 module Bài 1.1",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/1.1E_Ban_chat_Channel_Manager_va_Thuat_ngu.pdf",
+                "lnd_note": "Đã đổi toàn bộ \"Bán tại quầy\" thành \"Bán cho khách đến trực tiếp Lễ tân\".",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/assets/proof/tk-cm-019.png"
+        },
+        {
+                "id": "TK-CM-018",
+                "timestamp": "19/11/2026 16:16",
+                "requester": "Nguyễn Hữu Đại",
+                "lesson": "Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn",
+                "module": "E - Cẩm nang PDF",
+                "location": "Mục 4",
+                "issue_desc": "Dạ anh sửa giá trong Channel manager giúp em ạ. Channel manager sẽ đẩy giá lên các kênh OTA, không phải vào từng kênh OTA để sửa mất thời gian.",
+                "screenshot_url": "https://prnt.sc/snvgpuHZjpur",
+                "status": "Chờ nghiệm thu",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P2 - Tiêu chuẩn",
+                "action_plan": "Đã chuẩn hóa câu thoại tư vấn CSAT chuẩn chỉnh tại Tình huống 2 Trang 2 file 1.1E",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/1.1E_Ban_chat_Channel_Manager_va_Thuat_ngu.pdf",
+                "lnd_note": "Đã sửa câu mẫu Tình huống 2 đúng theo nội dung góp ý.",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/assets/proof/tk-cm-018.png"
+        },
+        {
+                "id": "TK-CM-017",
+                "timestamp": "19/11/2026 16:14",
+                "requester": "Nguyễn Hữu Đại",
+                "lesson": "Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn",
+                "module": "E - Cẩm nang PDF",
+                "location": "Mục 2",
+                "issue_desc": "Channel manager là nơi khách thao tác: Sửa giá, Stop Sell, Kết nối OTA. Tiếp nhận thông tin Đặt phòng phát sinh từ OTA đẩy về Kiotviet và Nhận thông tin Phòng trống từ Kiotviet đẩy lên các kênh OTA",
+                "screenshot_url": "https://prnt.sc/UWMpg3_ohpq8",
+                "status": "Chờ nghiệm thu",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P1 - Khẩn cấp",
+                "action_plan": "Đã chuẩn hóa định nghĩa Channel Manager vào Trang 1 tài liệu tra cứu 1.1E và rebuild PDF",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/1.1E_Ban_chat_Channel_Manager_va_Thuat_ngu.pdf",
+                "lnd_note": "Đã sửa định nghĩa Channel Manager đầy đủ chức năng sửa giá, Stop Sell, kết nối và đồng bộ 2 chiều.",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/assets/proof/tk-cm-017.png"
+        },
+        {
+                "id": "TK-CM-016",
+                "timestamp": "19/11/2026 16:14",
+                "requester": "Nguyễn Hữu Đại",
+                "lesson": "Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn",
+                "module": "B - Web học liệu",
+                "location": "Chặng 2",
+                "issue_desc": "Thay đổi hình ảnh luồng dữ liệu thành mũi tên. Tăng độ trực quan",
+                "screenshot_url": "https://prnt.sc/8vcrcY9LFeYl",
+                "status": "Chờ nghiệm thu",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P2 - Tiêu chuẩn",
+                "action_plan": "Đã nâng cấp sơ đồ Chặng 2 Web 1.1 thêm mũi tên 2 chiều tĩnh (Push xanh dương -> / Pull xanh lá <-), chú giải rõ nét và hạt chạy tương tác.",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/bai-1-1-ban-chat-channel-manager.html",
+                "lnd_note": "Đã thay sơ đồ Chặng 2 Bài 1.1 bằng mũi tên 2 chiều trực quan kèm chú giải.",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/assets/proof/tk-cm-016.png"
+        },
+        {
+                "id": "TK-CM-015",
+                "timestamp": "19/11/2026 16:13",
+                "requester": "Nguyễn Hữu Đại",
+                "lesson": "Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn",
+                "module": "B - Web học liệu",
+                "location": "Chặng 1",
+                "issue_desc": "Mô tả chưa rõ việc chọn 1 trong 2 phương án",
+                "screenshot_url": "https://prnt.sc/ZxA9QTmctMHX",
+                "status": "Chờ nghiệm thu",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P2 - Tiêu chuẩn",
+                "action_plan": "Đã sửa Chặng 1 bài web 1.1 làm rõ 2 phương án tiếp cận (Extranet thủ công vs Channel Manager)",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/bai-1-1-ban-chat-channel-manager.html",
+                "lnd_note": "Đã sửa Chặng 1 Bài 1.1 để làm rõ 2 phương án quản lý (làm tay trên từng kênh và dùng Channel Manager).",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/assets/proof/tk-cm-015.png"
+        },
+        {
+                "id": "TK-CM-014",
+                "timestamp": "19/11/2026 10:40",
+                "requester": "Bùi Quang Linh (DVKH)",
+                "lesson": "Bài 0: Giới thiệu khóa học, Mục tiêu, Yêu cầu, Cấu trúc, Cách học & Checklist tự theo dõi",
+                "module": "B - Web học liệu",
+                "location": "Mục 3: Tạm dừng bán",
+                "issue_desc": "3. Cơ chế tạm dừng bán phòng: Cần phân biệt rõ cách thiết lập trên KiotViet và Hotel Channel Manager: Trên KiotViet: Chỉ hỗ trợ thiết lập số lượng phòng mở bán bằng 0. Trên Hotel CM: Thực hiện các thiết lập liên quan đến việc tạm dừng bán phòng (Stop Sell) trên các kênh OTA. Bổ sung hướng dẫn thao tác thực tế trên Hotel CM để học viên hiểu cách tạm dừng bán phòng và tránh nhầm lẫn với việc đưa số lượng phòng mở bán về 0 trên KiotViet.",
+                "screenshot_url": "",
+                "status": "Chờ nghiệm thu",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P1 - Khẩn cấp",
+                "action_plan": "Đã bổ sung Mục 3 so sánh KiotViet (đưa số phòng về 0) vs Hotel Channel Manager (Stop Sell) và hướng dẫn 4 bước thao tác Stop Sell thực tế tại tab 5 Web Bài 0, Giáo án 0.0 và PDF 0.0E.",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/bai-0-gioi-thieu-khoa-hoc.html",
+                "lnd_note": "Đã bổ sung phần phân biệt KiotViet (đưa số phòng về 0) với Channel Manager (Stop Sell) kèm 4 bước thao tác Stop Sell tại Bài 0.",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/assets/proof/tk-cm-014.png"
+        },
+        {
+                "id": "TK-CM-013",
+                "timestamp": "19/11/2026 10:35",
+                "requester": "Bùi Quang Linh (DVKH)",
+                "lesson": "Bài 0: Giới thiệu khóa học, Mục tiêu, Yêu cầu, Cấu trúc, Cách học & Checklist tự theo dõi",
+                "module": "B - Web học liệu",
+                "location": "Mục 2: Cơ chế phòng trống",
+                "issue_desc": "2. Cơ chế đồng bộ số lượng phòng mở bán: Bổ sung ví dụ thực tế học viên hiểu sự khác biệt giữa đặt phòng trực tiếp tại quầy lễ tân và đặt phòng qua OTA. Ví dụ: Khách sạn có tổng 10 phòng trống, mở bán OTA 8 phòng. Khách đặt trực tiếp tại quầy: phòng trống thực tế còn 9, nhưng phòng mở bán OTA vẫn là 8 phòng. Khách đặt qua Agoda: phòng mở bán OTA giảm từ 8 xuống 7. Làm rõ giải đáp 2 thắc mắc: (1) Tại sao bán trực tiếp quầy không trừ OTA? (2) Tại sao thực tế còn 9 phòng nhưng OTA chỉ hiển thị 7 phòng?",
+                "screenshot_url": "",
+                "status": "Chờ nghiệm thu",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P1 - Khẩn cấp",
+                "action_plan": "Đã làm nổi bật Mục 2: Cơ chế phòng trống (Khách sạn Biển Xanh 10 phòng / mở bán 8) tại tab 5 Web Bài 0, Giáo án 0.0 và PDF 0.0E.",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/bai-0-gioi-thieu-khoa-hoc.html",
+                "lnd_note": "Đã bổ sung ví dụ thực tế (10 phòng, mở bán 8 phòng trên OTA) và giải đáp đầy đủ 2 thắc mắc tại Bài 0.",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/assets/proof/tk-cm-013.png"
+        },
+        {
+                "id": "TK-CM-012",
+                "timestamp": "19/11/2026 10:30",
+                "requester": "Bùi Quang Linh (DVKH)",
+                "lesson": "Bài 0: Giới thiệu khóa học, Mục tiêu, Yêu cầu, Cấu trúc, Cách học & Checklist tự theo dõi",
+                "module": "B - Web học liệu",
+                "location": "Mục 1: Đồng bộ giá",
+                "issue_desc": "1. Đồng bộ giá bán giữa KiotViet và Channel Manager: Giá bán chỉ được đồng bộ từ KiotViet lên Hotel Channel Manager trong lần đầu tiên thiết lập kết nối. Sau khi kết nối, các lần cập nhật giá tiếp theo cần thực hiện trên Hotel CM. Từ đây, CM sẽ đẩy giá bán lên các kênh OTA. Có thể thiết lập mỗi kênh OTA một mức giá bán khác nhau. Lưu ý: Giá không được đẩy trực tiếp từ KiotViet lên các kênh OTA sau lần đồng bộ đầu tiên. Nên nhấn mạnh nội dung này để tránh trường hợp khách hàng thắc mắc: 'Tại sao tôi thay đổi giá trên KiotViet nhưng giá trên các kênh OTA không thay đổi?'",
+                "screenshot_url": "",
+                "status": "Chờ nghiệm thu",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P1 - Khẩn cấp",
+                "action_plan": "Đã làm nổi bật Mục 1: Đồng bộ giá bán tại tab 5 (Chặng 5) Web Bài 0, Giáo án 0.0 và PDF 0.0E (sync Drive).",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/bai-0-gioi-thieu-khoa-hoc.html",
+                "lnd_note": "Đã bổ sung mục Đồng bộ giá bán tại Bài 0 theo yêu cầu (nhấn mạnh KiotViet chỉ đẩy giá lần đầu, sau kết nối chỉnh giá trên Channel Manager).",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/assets/proof/tk-cm-012.png"
+        },
+        {
+                "id": "TK-CM-011",
+                "timestamp": "19/11/2026 10:20",
+                "requester": "Nguyễn Hữu Đại (DVKH)",
+                "lesson": "Bài 1.2: Kiến trúc luồng dữ liệu & Phân định KiotViet - Hotel Link - OTAs",
+                "module": "A - Video",
+                "location": "Toàn video",
+                "issue_desc": "Agoda và Booking tự động quét đơn cũ. Traveloka và AirBnB bắt buộc lễ tân phải nhập tay đơn cũ vào Kiotviet. Cần sửa: Agoda và Booking sẽ đồng bộ các đặt phòng nhận từ 00:00, ngày hoàn tất kết nối. Các kênh OTAs khác sẽ đồng bộ đặt phòng được đặt từ thời điểm này",
+                "screenshot_url": "https://prnt.sc/eTN0PS3s21jS",
+                "status": "Backlog",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P1 - Khẩn cấp",
+                "action_plan": "Đã thu âm lại giọng Hải Đăng + render mới Video whiteboard 1.2A (60fps) theo quy tắc 00:00 ngày hoàn tất kết nối, đồng bộ Google Drive, Web 1.2, PDF 1.2E, Quiz 1.2C và Quiz Tổng hợp.",
+                "resolution_link": "https://drive.google.com/file/d/1V_2UwuxZ9kKJvbef805cK3x-vAM8R2p7/view",
+                "lnd_note": "Trùng",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": ""
+        },
+        {
+                "id": "TK-CM-010",
+                "timestamp": "19/11/2026 10:15",
+                "requester": "Nguyễn Hữu Đại (DVKH)",
+                "lesson": "Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn",
+                "module": "E - Cẩm nang PDF",
+                "location": "Khắc phục sự cố",
+                "issue_desc": "Hướng dẫn chưa chính xác. Vào CM kiểm tra kết nối các kênh bán và Kết nối các hạng phòng. Kiểm tra Kết nối các Hạng phòng trên Kiotviet và CM",
+                "screenshot_url": "https://prnt.sc/GhatYRrqugNy",
+                "status": "Backlog",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P2 - Tiêu chuẩn",
+                "action_plan": "Đã bổ sung checklist 2 bước kiểm tra 2 chiều (kênh bán & hạng phòng trên CM và KiotViet)",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/1.1E_Ban_chat_Channel_Manager_va_Thuat_ngu.pdf",
+                "lnd_note": "Trùng",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": ""
+        },
+        {
+                "id": "TK-CM-009",
+                "timestamp": "19/11/2026 10:10",
+                "requester": "Nguyễn Hữu Đại (DVKH)",
+                "lesson": "Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn",
+                "module": "E - Cẩm nang PDF",
+                "location": "Kịch bản trắc nghiệm",
+                "issue_desc": "Câu khách nói là Đúng. 3 Hướng dẫn khách sai",
+                "screenshot_url": "https://prnt.sc/zILX4k7su9qR",
+                "status": "Backlog",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P2 - Tiêu chuẩn",
+                "action_plan": "Đã bổ sung nút Channel Manager còn thiếu ở FAQ 3 Trang 2 PDF 1.1E, chuẩn hóa từ 'kênh OTA' trong Quiz 1.1C và xuất bản file 1.1E PDF lên GitHub Pages.",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/1.1E_Ban_chat_Channel_Manager_va_Thuat_ngu.pdf",
+                "lnd_note": "Trùng",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": ""
+        },
+        {
+                "id": "TK-CM-008",
+                "timestamp": "19/11/2026 10:05",
+                "requester": "Nguyễn Hữu Đại (DVKH)",
+                "lesson": "Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn",
+                "module": "E - Cẩm nang PDF",
+                "location": "Kịch bản đồng bộ",
+                "issue_desc": "3 hướng dẫn đều sai. Hướng dẫn đúng: Kênh Agoda, booking sẽ đồng bộ các đặt phòng lúc 00:00 vào ngày hoàn tất kết nối",
+                "screenshot_url": "https://prnt.sc/KWGX9K2lmYzm",
+                "status": "Backlog",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P1 - Khẩn cấp",
+                "action_plan": "Đã cập nhật quy tắc quét đơn cũ 00:00 của Agoda & Booking trên 1.1E và đóng mâu thuẫn #7",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/1.1E_Ban_chat_Channel_Manager_va_Thuat_ngu.pdf",
+                "lnd_note": "Trùng",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": ""
+        },
+        {
+                "id": "TK-CM-007",
+                "timestamp": "19/11/2026 10:00",
+                "requester": "Nguyễn Hữu Đại (DVKH)",
+                "lesson": "Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn",
+                "module": "E - Cẩm nang PDF",
+                "location": "Thẻ đối thoại",
+                "issue_desc": "Thay đổi: Kênh OTA >> Channel Manager",
+                "screenshot_url": "https://prnt.sc/LjUlaJFqHUMi",
+                "status": "Backlog",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P2 - Tiêu chuẩn",
+                "action_plan": "Đã điều chỉnh chữ 'Kênh OTA' thành 'Channel Manager' trong kịch bản đối thoại",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/1.1E_Ban_chat_Channel_Manager_va_Thuat_ngu.pdf",
+                "lnd_note": "Trùng",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": ""
+        },
+        {
+                "id": "TK-CM-006",
+                "timestamp": "19/11/2026 09:55",
+                "requester": "Nguyễn Hữu Đại (DVKH)",
+                "lesson": "Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn",
+                "module": "E - Cẩm nang PDF",
+                "location": "Tình huống 2",
+                "issue_desc": "Tình huống 2: Dạ anh sửa giá trong Channel manager giúp em ạ. Channel manager sẽ đẩy giá lên các kênh OTA, không phải vào từng kênh OTA để sửa mất thời gian.",
+                "screenshot_url": "https://prnt.sc/snvgpuHZjpur",
+                "status": "Backlog",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P2 - Tiêu chuẩn",
+                "action_plan": "Đã chuẩn hóa câu thoại tư vấn CSAT chuẩn chỉnh tại Tình huống 2 Trang 2 file 1.1E",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/1.1E_Ban_chat_Channel_Manager_va_Thuat_ngu.pdf",
+                "lnd_note": "Trùng",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": ""
+        },
+        {
+                "id": "TK-CM-005",
+                "timestamp": "19/11/2026 09:50",
+                "requester": "Nguyễn Hữu Đại (DVKH)",
+                "lesson": "Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn",
+                "module": "E - Cẩm nang PDF",
+                "location": "Bảng thuật ngữ",
+                "issue_desc": "Sửa thông tin từ Kiotviet >> Channel manager",
+                "screenshot_url": "https://prnt.sc/74CKFZJHFPGt",
+                "status": "Backlog",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P2 - Tiêu chuẩn",
+                "action_plan": "Đã cập nhật vai trò quản lý giá/phòng từ KiotViet sang Channel Manager (sau kết nối) trên 1.1E",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/1.1E_Ban_chat_Channel_Manager_va_Thuat_ngu.pdf",
+                "lnd_note": "Trùng",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": ""
+        },
+        {
+                "id": "TK-CM-004",
+                "timestamp": "19/11/2026 09:45",
+                "requester": "Nguyễn Hữu Đại (DVKH)",
+                "lesson": "Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn",
+                "module": "E - Cẩm nang PDF",
+                "location": "Bảng thuật ngữ",
+                "issue_desc": "Thay đổi bán tại quầy >> Bán cho khách đến trực tiếp Lễ tân",
+                "screenshot_url": "https://prnt.sc/YeAr9JgaDz5j",
+                "status": "Backlog",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P2 - Tiêu chuẩn",
+                "action_plan": "Đã thay đổi toàn bộ thuật ngữ 'Bán tại quầy' thành 'Bán cho khách đến trực tiếp Lễ tân' trên 6 module Bài 1.1",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/1.1E_Ban_chat_Channel_Manager_va_Thuat_ngu.pdf",
+                "lnd_note": "Trùng",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": ""
+        },
+        {
+                "id": "TK-CM-003",
+                "timestamp": "19/11/2026 09:40",
+                "requester": "Nguyễn Hữu Đại (DVKH)",
+                "lesson": "Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn",
+                "module": "E - Cẩm nang PDF",
+                "location": "Mục định nghĩa",
+                "issue_desc": "Channel manager là nơi khách thao tác: Sửa giá, Stop Sell, Kết nối OTA. Tiếp nhận thông tin Đặt phòng phát sinh từ OTA đẩy về Kiotviet và Nhận thông tin Phòng trống từ Kiotviet đẩy lên các kênh OTA",
+                "screenshot_url": "https://prnt.sc/UWMpg3_ohpq8",
+                "status": "Backlog",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P1 - Khẩn cấp",
+                "action_plan": "Đã chuẩn hóa định nghĩa Channel Manager vào Trang 1 tài liệu tra cứu 1.1E và rebuild PDF",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/1.1E_Ban_chat_Channel_Manager_va_Thuat_ngu.pdf",
+                "lnd_note": "Trùng",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": ""
+        },
+        {
+                "id": "TK-CM-002",
+                "timestamp": "19/11/2026 09:35",
+                "requester": "Nguyễn Hữu Đại (DVKH)",
+                "lesson": "Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn",
+                "module": "B - Web học liệu",
+                "location": "Chặng 2",
+                "issue_desc": "Thay đổi hình ảnh luồng dữ liệu thành mũi tên. Tăng độ trực quan",
+                "screenshot_url": "https://prnt.sc/8vcrcY9LFeYl",
+                "status": "Backlog",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P2 - Tiêu chuẩn",
+                "action_plan": "Đã nâng cấp sơ đồ Chặng 2 Web 1.1 thêm mũi tên 2 chiều tĩnh (Push xanh dương -> / Pull xanh lá <-), chú giải rõ nét và hạt chạy tương tác.",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/bai-1-1-ban-chat-channel-manager.html",
+                "lnd_note": "Trùng",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": ""
+        },
+        {
+                "id": "TK-CM-001",
+                "timestamp": "19/11/2026 09:30",
+                "requester": "Nguyễn Hữu Đại (DVKH)",
+                "lesson": "Bài 1.1: Bản chất Channel Manager & Bộ thuật ngữ cốt lõi Khách sạn",
+                "module": "B - Web học liệu",
+                "location": "Chặng 1",
+                "issue_desc": "Mô tả chưa rõ việc chọn 1 trong 2 phương án",
+                "screenshot_url": "https://prnt.sc/ZxA9QTmctMHX",
+                "status": "Backlog",
+                "feasibility": "Khả thi - Làm ngay",
+                "priority": "P2 - Tiêu chuẩn",
+                "action_plan": "Đã sửa Chặng 1 bài web 1.1 làm rõ 2 phương án tiếp cận (Extranet thủ công vs Channel Manager)",
+                "resolution_link": "https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/bai-1-1-ban-chat-channel-manager.html",
+                "lnd_note": "Trùng",
+                "csat_score": "Chưa đánh giá",
+                "reviewer_feedback": "",
+                "proof_image_url": ""
+        }
+];
+        // Mã PIN thiết lập KHÔNG lưu trong trang: máy chủ (Apps Script) kiểm tra PIN ở mọi thao tác ghi.
+        // Trang chỉ giữ tạm PIN học viên vừa nhập trong phiên làm việc (sessionStorage) để gửi kèm.
+        let adminPin = '';
+        let isPinVerified = false;
+
+        let allTickets = [];
+        let currentView = 'table';
+        let pendingPlanningTicket = null;
+        let draggedTicketId = null;
+
+        // CHUẨN HÓA 5 TRẠNG THÁI: Mới tạo, Đang xử lý, Chờ nghiệm thu, Hoàn thành, Backlog
+        
+        const PROOF_IMAGE_MAP = {
+            'TK-CM-012': 'assets/proof/tk-cm-012.png',
+            'TK-CM-013': 'assets/proof/tk-cm-013.png',
+            'TK-CM-014': 'assets/proof/tk-cm-014.png',
+            'TK-CM-015': 'assets/proof/tk-cm-015.png',
+            'TK-CM-016': 'assets/proof/tk-cm-016.png',
+            'TK-CM-017': 'assets/proof/tk-cm-017.png',
+            'TK-CM-018': 'assets/proof/tk-cm-018.png',
+            'TK-CM-019': 'assets/proof/tk-cm-019.png',
+            'TK-CM-020': 'assets/proof/tk-cm-020.png',
+            'TK-CM-021': 'assets/proof/tk-cm-021.png',
+            'TK-CM-022': 'assets/proof/tk-cm-022.png',
+            'TK-CM-023': 'assets/proof/tk-cm-023.png',
+            'TK-CM-024': 'assets/proof/tk-cm-024.png',
+            'TK-CM-025': 'assets/proof/tk-cm-025.png'
+        };
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getProofImageUrl(t) {
+            if (!t) return '';
+            let raw = (t.proof_image_url || '').trim();
+            if (!raw && PROOF_IMAGE_MAP[t.id]) {
+                raw = PROOF_IMAGE_MAP[t.id];
+            }
+            if (!raw) return '';
+            const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:';
+            const prefix = 'https://kiotvietlnd.github.io/elearning/chuyen-de/channel-manager/';
+            if (isLocal && raw.startsWith(prefix)) {
+                return raw.slice(prefix.length);
+            }
+            return raw;
+        }
+
+        function formatMultiSentenceHtml(text) {
+            if (!text) return '';
+            const rawLines = String(text).replace(/\r\n/g, '\n').split(/\n+/);
+            const paragraphs = [];
+
+            rawLines.forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return;
+
+                const tokens = [];
+                const hold = (match) => {
+                    const key = `__TOK_${tokens.length}__`;
+                    tokens.push(match);
+                    return key;
+                };
+
+                let masked = trimmed
+                    .replace(/https?:\/\/\S+/gi, hold)
+                    .replace(/\b(?:Booking|Trip|Agoda|Airbnb|KiotViet)\.(?:com|vn|net)\b/gi, hold)
+                    .replace(/\d+(?:\.\d+)+/g, hold)
+                    .replace(/(?:^|\s)\d+\.(?=\s)/g, hold);
+
+                const parts = masked
+                    .split(/(?<=[.!?])\s+(?=[A-ZÀ-ỸĐ0-9"'“(]|__TOK_)/)
+                    .map(part => {
+                        let restored = part;
+                        for (let i = tokens.length - 1; i >= 0; i--) {
+                            restored = restored.replace(`__TOK_${i}__`, tokens[i]);
+                        }
+                        return restored.trim();
+                    })
+                    .filter(Boolean);
+
+                parts.forEach(p => paragraphs.push(p));
+            });
+
+            if (paragraphs.length === 0) return '';
+            return paragraphs
+                .map(p => `<p class="mb-2 last:mb-0 leading-relaxed">${escapeHtml(p)}</p>`)
+                .join('');
+        }
+
+        function openProofLightbox(ticketId) {
+            openDetailModal(ticketId, true);
+        }
+
+        function normalizeStatus(st) {
+            if (!st) return 'Mới tạo';
+            const s = String(st).trim();
+            if (s === 'Mới tạo' || s === 'Mới tiếp nhận') return 'Mới tạo';
+            if (s === 'Đang xử lý' || s === 'Đang phân tích' || s === 'Đang sửa đổi') return 'Đang xử lý';
+            if (s === 'Chờ nghiệm thu' || s === 'Đã sửa - Chờ review' || s === 'Chờ review' || s === 'Đã sửa') return 'Chờ nghiệm thu';
+            if (s === 'Hoàn thành' || s.includes('Đã nghiệm thu') || s.includes('Closed') || s === 'Đã đóng') return 'Hoàn thành';
+            if (s === 'Backlog' || s.includes('Từ chối') || s.includes('Tạm hoãn') || s.includes('Chờ chốt')) return 'Backlog';
+            return s;
+        }
+
+        // ƯU TIÊN HIỂN THỊ TICKET MỚI NHẤT LÊN ĐẦU (SORT DESCENDING THEO SỐ TICKET & THỜI GIAN)
+        function sortTicketsDescending(list) {
+            if (!Array.isArray(list)) return [];
+            return [...list].sort((a, b) => {
+                const numA = parseInt(String(a.id || '').replace(/\D/g, ''), 10) || 0;
+                const numB = parseInt(String(b.id || '').replace(/\D/g, ''), 10) || 0;
+                if (numB !== numA) return numB - numA;
+                return String(b.timestamp || '').localeCompare(String(a.timestamp || ''));
+            });
+        }
+
+
+        let pendingDeepLinkTicketId = '';
+        let deepLinkTicketOpened = false;
+
+        function tryOpenDeepLinkTicket() {
+            if (!pendingDeepLinkTicketId || deepLinkTicketOpened) return;
+            const found = allTickets.find(t => String(t.id).toUpperCase() === pendingDeepLinkTicketId.toUpperCase());
+            if (found) {
+                deepLinkTicketOpened = true;
+                setTimeout(() => openDetailModal(found.id), 150);
+            }
+        }
+
+        // KHỞI ĐỘNG
+        window.addEventListener('DOMContentLoaded', () => {
+            // Kiểm tra trạng thái admin session
+            try { adminPin = sessionStorage.getItem('lnd_admin_pin') || ''; } catch (e) { adminPin = ''; }
+            if (adminPin) {
+                isPinVerified = true;
+                updateAdminNavButton();
+            }
+
+            const urlParams = new URLSearchParams(window.location.search);
+            pendingDeepLinkTicketId = (urlParams.get('ticket') || '').trim();
+            const filterLessonParam = (urlParams.get('filterLesson') || '').trim();
+            const lessonParam = urlParams.get('lesson');
+
+            // Nếu có ?filterLesson=... thì lọc danh sách theo bài học trước khi render
+            if (filterLessonParam) {
+                const filterSel = document.getElementById('filterLesson');
+                if (filterSel) {
+                    const cleanFilter = decodeURIComponent(filterLessonParam).toLowerCase();
+                    for (let i = 0; i < filterSel.options.length; i++) {
+                        const optVal = filterSel.options[i].value.toLowerCase();
+                        if (optVal !== 'all' && (cleanFilter === optVal || cleanFilter.includes(optVal) || optVal.includes(cleanFilter))) {
+                            filterSel.selectedIndex = i;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // Load từ cache trước để hiển thị tức thì 0ms
+            loadFromLocalStorage();
+            tryOpenDeepLinkTicket();
+            // Fetch dữ liệu mới nhất từ Google Sheets
+            loadTickets();
+
+            // Lắng nghe phím ESC đóng modal
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    ['createModal', 'pinModal', 'planningModal', 'csatModal', 'ticketDetailModal'].forEach(id => closeModal(id));
+                }
+            });
+
+            // Tự động mở form tạo ticket nếu có tham số ?lesson=... (và không phải deep-link mở chi tiết ticket)
+            if (!pendingDeepLinkTicketId && lessonParam) {
+                setTimeout(() => {
+                    openCreateModal();
+                    const sel = document.getElementById('inputLesson');
+                    const cleanParam = decodeURIComponent(lessonParam).toLowerCase();
+                    for (let i = 0; i < sel.options.length; i++) {
+                        const optVal = sel.options[i].value.toLowerCase();
+                        if (cleanParam.includes(optVal.substring(0, 7)) || optVal.includes(cleanParam.substring(0, 7))) {
+                            sel.selectedIndex = i;
+                            break;
+                        }
+                    }
+                }, 400);
+            }
+        });
+
+        // 1. TẢI TICKETS TỪ LOCAL STORAGE (OPTIMISTIC CACHE)
+        function loadFromLocalStorage() {
+            try {
+                const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (cached) {
+                    const parsed = JSON.parse(cached);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        allTickets = sortTicketsDescending(parsed.map(t => ({ ...t, status: normalizeStatus(t.status) })));
+                    } else if (typeof DEFAULT_INITIAL_TICKETS !== 'undefined') {
+                        allTickets = sortTicketsDescending(JSON.parse(JSON.stringify(DEFAULT_INITIAL_TICKETS)).map(t => ({ ...t, status: normalizeStatus(t.status) })));
+                    }
+                } else if (typeof DEFAULT_INITIAL_TICKETS !== 'undefined') {
+                    allTickets = sortTicketsDescending(JSON.parse(JSON.stringify(DEFAULT_INITIAL_TICKETS)).map(t => ({ ...t, status: normalizeStatus(t.status) })));
+                }
+                updateMetrics();
+                applyFilters();
+            } catch (e) {
+                console.warn('Lỗi đọc local cache:', e);
+                if (typeof DEFAULT_INITIAL_TICKETS !== 'undefined') {
+                    allTickets = sortTicketsDescending(JSON.parse(JSON.stringify(DEFAULT_INITIAL_TICKETS)).map(t => ({ ...t, status: normalizeStatus(t.status) })));
+                    updateMetrics();
+                    applyFilters();
+                }
+            }
+        }
+
+        function saveToLocalStorage() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(allTickets));
+            } catch (e) {
+                console.warn('Lỗi ghi local cache:', e);
+            }
+        }
+
+        // 2. TẢI TICKETS TỪ GOOGLE SHEETS / WEBHOOK API
+        async function loadTickets() {
+            const icon = document.getElementById('reloadIcon');
+            if (icon) icon.classList.add('fa-spin');
+
+            const applyFetchedTickets = (fetched) => {
+                if (icon) icon.classList.remove('fa-spin');
+                if (fetched && fetched.length > 0) {
+                    allTickets = sortTicketsDescending(fetched.map(t => ({
+                        ...t,
+                        status: normalizeStatus(t.status)
+                    })));
+                    saveToLocalStorage();
+                    updateMetrics();
+                    applyFilters();
+                    tryOpenDeepLinkTicket();
+                }
+            };
+
+            // 1. Ưu tiên tải thời gian thực từ Google Apps Script Webhook API (JSON, zero-cache)
+            if (GAS_WEBHOOK_URL) {
+                try {
+                    const res = await fetch(`${GAS_WEBHOOK_URL}?_ts=${Date.now()}`);
+                    if (res.ok) {
+                        const json = await res.json();
+                        if (json && json.status === 'success' && Array.isArray(json.tickets) && json.tickets.length > 0) {
+                            applyFetchedTickets(json.tickets);
+                            return;
+                        }
+                    }
+                } catch (e) {
+                    console.warn('Lỗi kết nối GAS Webhook, chuyển sang Gviz CSV fallback:', e);
+                }
+            }
+
+            // 2. Dự phòng: Tải qua endpoint Gviz CSV của Google Sheets
+            const timestamp = new Date().getTime();
+            const fetchUrl = `${GVIZ_CSV_URL}&_ts=${timestamp}`;
+
+            Papa.parse(fetchUrl, {
+                download: true,
+                header: true,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    if (icon) icon.classList.remove('fa-spin');
+                    if (results.data && results.data.length > 0) {
+                        const fetchedTickets = results.data.map(item => ({
+                            id: item['Mã Ticket'] || '',
+                            timestamp: item['Thời gian tạo'] || '',
+                            requester: item['Người gửi / Bộ phận'] || '',
+                            lesson: item['Bài học'] || '',
+                            module: item['Học liệu / Phân loại'] || '',
+                            location: item['Vị trí / Chặng / Mục'] || '',
+                            issue_desc: item['Nội dung yêu cầu sửa'] || '',
+                            screenshot_url: item['Hình ảnh minh họa'] || '',
+                            status: normalizeStatus(item['Trạng thái xử lý'] || 'Mới tạo'),
+                            feasibility: item['Tính khả thi'] || 'Chờ phân tích',
+                            priority: item['Mức độ ưu tiên'] || 'P2 - Tiêu chuẩn',
+                            action_plan: item['Kế hoạch triển khai & File xử lý'] || '',
+                            resolution_link: item['Link nghiệm thu'] || '',
+                            lnd_note: item['Ghi chú phản hồi của L&D'] || '',
+                            csat_score: item['Đánh giá hài lòng (CSAT)'] || 'Chưa đánh giá',
+                            reviewer_feedback: item['Ý kiến khi nghiệm thu'] || '',
+                            proof_image_url: item['Ảnh bằng chứng đã xử lý'] || ''
+                        })).filter(t => t.id && t.id.startsWith('TK-'));
+
+                        applyFetchedTickets(fetchedTickets);
+                    }
+                },
+                error: function(err) {
+                    if (icon) icon.classList.remove('fa-spin');
+                    console.error('Lỗi tải dữ liệu ticket:', err);
+                }
+            });
+        }
+
+        // 3. CẬP NHẬT METRIC CARDS (KHÔNG ĐẾM BACKLOG VÀO TỔNG TICKET HOẠT ĐỘNG)
+        function updateMetrics() {
+            const activeTickets = allTickets.filter(t => normalizeStatus(t.status) !== 'Backlog');
+            const total = activeTickets.length;
+            const newCount = activeTickets.filter(t => normalizeStatus(t.status) === 'Mới tạo').length;
+            const inProgress = activeTickets.filter(t => normalizeStatus(t.status) === 'Đang xử lý').length;
+            
+            let ratedCount = 0;
+            let starSum = 0;
+            activeTickets.forEach(t => {
+                const csat = t.csat_score || '';
+                for (let s = 5; s >= 1; s--) {
+                    if (csat.includes(`${s} sao`)) {
+                        ratedCount++;
+                        starSum += s;
+                        break;
+                    }
+                }
+            });
+
+            document.getElementById('metricTotal').textContent = total;
+            document.getElementById('metricNew').textContent = newCount;
+            document.getElementById('metricProgress').textContent = inProgress;
+
+            if (ratedCount > 0) {
+                const avg = (starSum / ratedCount).toFixed(1);
+                document.getElementById('metricRating').textContent = `${avg} ⭐ (${ratedCount})`;
+            } else {
+                document.getElementById('metricRating').textContent = 'Chưa có';
+            }
+        }
+
+        // 4. BỘ LỌC TÌM KIẾM
+        function applyFilters() {
+            const searchVal = document.getElementById('searchInput').value.toLowerCase().trim();
+            const lessonVal = document.getElementById('filterLesson').value;
+            const moduleVal = document.getElementById('filterModule').value;
+            const statusVal = document.getElementById('filterStatus').value;
+
+            // Đảm bảo ưu tiên ticket mới nhất lên đầu trong mọi chế độ xem (Bảng & Kanban)
+            const sortedTickets = sortTicketsDescending(allTickets);
+
+            const filteredKanban = sortedTickets.filter(t => {
+                const normStatus = normalizeStatus(t.status);
+                if (lessonVal !== 'ALL' && !t.lesson.includes(lessonVal)) return false;
+                if (moduleVal !== 'ALL' && !t.module.includes(moduleVal)) return false;
+                if (statusVal !== 'ALL' && normStatus !== statusVal) return false;
+
+                if (searchVal) {
+                    const matchId = t.id.toLowerCase().includes(searchVal);
+                    const matchLesson = t.lesson.toLowerCase().includes(searchVal);
+                    const matchDesc = t.issue_desc.toLowerCase().includes(searchVal);
+                    const matchReq = t.requester.toLowerCase().includes(searchVal);
+                    const matchNote = (t.lnd_note || '').toLowerCase().includes(searchVal);
+                    if (!matchId && !matchLesson && !matchDesc && !matchReq && !matchNote) return false;
+                }
+                return true;
+            });
+
+            // Mặc định bảng danh sách ẩn Backlog để người duyệt chỉ tập trung các ticket đang xử lý/cần duyệt
+            const filteredTable = filteredKanban.filter(t => statusVal === 'Backlog' || normalizeStatus(t.status) !== 'Backlog');
+
+            renderTable(filteredTable);
+            renderKanban(filteredKanban);
+        }
+
+        // 5. RENDER TABLE VIEW (5 CỘT GỌN RÕ: BỎ CỘT ẢNH RIÊNG, BỎ GHI CHÚ KỸ THUẬT)
+        function renderTable(tickets) {
+            const tbody = document.getElementById('ticketsTableBody');
+            if (!tickets || tickets.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-12 text-center text-slate-400">Không tìm thấy ticket nào khớp với bộ lọc.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = tickets.map(t => {
+                const normStatus = normalizeStatus(t.status);
+                let statusClass = 'status-new';
+                if (normStatus === 'Đang xử lý') statusClass = 'status-progress';
+                else if (normStatus === 'Chờ nghiệm thu') statusClass = 'status-review';
+                else if (normStatus === 'Hoàn thành') statusClass = 'status-closed';
+                else if (normStatus === 'Backlog') statusClass = 'status-backlog';
+
+                // Nút Xem ảnh gốc (nằm dưới nội dung yêu cầu cần sửa)
+                const hasOrigImg = t.screenshot_url && t.screenshot_url.startsWith('http');
+                const origImgBtnHtml = hasOrigImg
+                    ? `<div class="mt-2.5">
+                         <a href="${escapeHtml(t.screenshot_url)}" target="_blank" rel="noopener noreferrer" 
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#0070F4] text-slate-700 hover:text-white font-bold text-[11px] border border-slate-200 hover:border-[#0070F4] transition-all shadow-2xs" 
+                            title="Mở ảnh minh họa gốc sang tab mới">
+                            <i class="fa-regular fa-image text-[10px]"></i>
+                            <span>Xem ảnh</span>
+                         </a>
+                       </div>`
+                    : '';
+
+                // Nút Xem chi tiết (thay thế nút Ảnh đã sửa, bỏ nút Xem nội dung)
+                const detailBtnHtml = `<button type="button" onclick="openDetailModal('${t.id}', true)"
+                               class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] shadow-2xs transition-colors"
+                               title="Xem chi tiết ticket kèm ảnh bằng chứng và kết quả xử lý">
+                            <i class="fa-solid fa-circle-info text-[10px]"></i>
+                            <span>Xem chi tiết</span>
+                       </button>`;
+                const lndActionRowHtml = `<div class="mt-2.5 pt-2 border-t border-blue-200/60 flex items-center gap-1.5 flex-wrap">${detailBtnHtml}</div>`;
+
+                // Phản hồi L&D: văn phong đơn giản, tách đoạn theo câu, kèm nút Xem chi tiết
+                const lndNoteHtml = t.lnd_note 
+                    ? `<div class="text-slate-800 font-medium bg-blue-50/70 p-3 rounded-xl border border-blue-100 text-xs">
+                         ${formatMultiSentenceHtml(t.lnd_note)}
+                         ${lndActionRowHtml}
+                       </div>`
+                    : `<div class="text-xs">
+                         <span class="text-slate-400 italic text-[11px] block mb-2">Chưa có phản hồi</span>
+                         ${detailBtnHtml}
+                       </div>`;
+
+                // Cột Đánh Giá & Nghiệm Thu
+                const csatText = t.csat_score || 'Chưa đánh giá';
+                const ratingBadge = csatText.includes('sao') 
+                    ? `<span class="font-black text-amber-600 block text-xs mb-1">${escapeHtml(csatText.split(' ')[0])}</span>`
+                    : `<span class="text-slate-400 text-[10.5px] block mb-1">Chưa đánh giá</span>`;
+
+                // Nút Thao tác: L&D Setting chỉ hiển thị khi đã mở khóa PIN
+                const settingBtn = isPinVerified ? `
+                    <button onclick="openPlanningFormById('${t.id}')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#0070F4] font-bold text-[10.5px] border border-blue-200 shadow-2xs mr-1" title="Cài đặt L&D">
+                        <i class="fa-solid fa-gear"></i>
+                    </button>
+                ` : '';
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition-colors align-top">
+                        <!-- CỘT 1: GỘP THÔNG TIN TICKET (CLICK XEM CHI TIẾT ĐẦY ĐỦ) -->
+                        <td onclick="openDetailModal('${t.id}')" class="py-3.5 px-4 w-72 sm:w-80 cursor-pointer group" title="Bấm để xem chi tiết đầy đủ ticket ${t.id}">
+                            <div class="flex flex-col gap-1.5">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="font-black text-[#0070F4] text-xs group-hover:underline">${t.id}</span>
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(t.module)}</span>
+                                    ${t.location ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-100">${escapeHtml(t.location)}</span>` : ''}
+                                </div>
+                                <div class="font-bold text-slate-900 group-hover:text-[#0070F4] text-xs leading-snug transition-colors">
+                                    ${escapeHtml(t.lesson)}
+                                </div>
+                                <div class="text-[10.5px] text-slate-500 font-medium flex items-center gap-2 flex-wrap">
+                                    <span class="text-slate-700 font-bold flex items-center gap-1">
+                                        <i class="fa-solid fa-user-pen text-[9.5px] text-[#0070F4]"></i> ${escapeHtml(t.requester || 'DVKH')}
+                                    </span>
+                                    <span class="text-slate-400 text-[10px]">
+                                        <i class="fa-regular fa-clock text-[9px] mr-0.5"></i>${escapeHtml(t.timestamp || '')}
+                                    </span>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- CỘT 2: NỘI DUNG YÊU CẦU SỬA (TÁCH DÒNG THEO CÂU + NÚT XEM ẢNH BÊN DƯỚI) -->
+                        <td class="py-3.5 px-4 min-w-[270px]">
+                            <div class="text-slate-800 font-normal text-xs">${formatMultiSentenceHtml(t.issue_desc)}</div>
+                            ${origImgBtnHtml}
+                        </td>
+
+                        <!-- CỘT 3: PHẢN HỒI CỦA L&D + NÚT XEM CHI TIẾT -->
+                        <td class="py-3.5 px-4 w-72 sm:w-80 min-w-[240px]">${lndNoteHtml}</td>
+
+                        <!-- CỘT 4: TRẠNG THÁI -->
+                        <td class="py-3.5 px-3 w-32 text-center">
+                            <span class="px-2.5 py-1 rounded-full text-[10.5px] font-black ${statusClass}">${normStatus}</span>
+                        </td>
+
+                        <!-- CỘT 5: ĐÁNH GIÁ & NGHIỆM THU -->
+                        <td class="py-3.5 px-3 w-36 text-center">
+                            <div class="flex flex-col items-center justify-center">
+                                ${ratingBadge}
+                                <div class="flex items-center gap-1 mt-0.5">
+                                    ${settingBtn}
+                                    <button onclick="openCsatModal('${t.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-[10.5px] border border-amber-200 shadow-2xs" title="Nghiệm thu & Đánh giá">
+                                        <i class="fa-solid fa-star text-amber-500 mr-1"></i>Đánh giá
+                                    </button>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Kiểm tra ticket Backlog có nội dung Trùng (để bỏ qua hiển thị trên Kanban)
+        function isDuplicateBacklog(t) {
+            if (!t) return false;
+            const normSt = normalizeStatus(t.status);
+            if (normSt !== 'Backlog') return false;
+            const note = (t.lnd_note || '').toLowerCase();
+            const plan = (t.action_plan || '').toLowerCase();
+            const desc = (t.issue_desc || '').toLowerCase();
+            const feas = (t.feasibility || '').toLowerCase();
+            return note.includes('trùng') || plan.includes('trùng') || desc.includes('trùng') || feas.includes('trùng');
+        }
+
+        // 6. RENDER KANBAN VIEW (KÉO THẢ TICKET KHI L&D ĐÃ ĐĂNG NHẬP)
+        function renderKanban(tickets) {
+            const colNew = document.getElementById('colNew');
+            const colProgress = document.getElementById('colProgress');
+            const colReview = document.getElementById('colReview');
+            const colClosed = document.getElementById('colClosed');
+            const colBacklog = document.getElementById('colBacklog');
+
+            const listNew = tickets.filter(t => normalizeStatus(t.status) === 'Mới tạo');
+            const listProgress = tickets.filter(t => normalizeStatus(t.status) === 'Đang xử lý');
+            const listReview = tickets.filter(t => normalizeStatus(t.status) === 'Chờ nghiệm thu');
+            const listClosed = tickets.filter(t => normalizeStatus(t.status) === 'Hoàn thành');
+            // Backlog với nội dung Trùng thì bỏ qua hiển thị trên kanban luôn
+            const listBacklog = tickets.filter(t => normalizeStatus(t.status) === 'Backlog' && !isDuplicateBacklog(t));
+
+            document.getElementById('countColNew').textContent = listNew.length;
+            document.getElementById('countColProgress').textContent = listProgress.length;
+            document.getElementById('countColReview').textContent = listReview.length;
+            document.getElementById('countColClosed').textContent = listClosed.length;
+            if (document.getElementById('countColBacklog')) {
+                document.getElementById('countColBacklog').textContent = listBacklog.length;
+            }
+
+            const makeCard = (t) => {
+                const isDraggable = isPinVerified ? 'true' : 'false';
+                const dragClass = isPinVerified ? 'cursor-grab active:cursor-grabbing hover:border-[#0070F4]' : 'cursor-pointer hover:border-[#0070F4]';
+
+                return `
+                    <div id="card_${t.id}" draggable="${isDraggable}" 
+                         ondragstart="handleDragStart(event, '${t.id}')" 
+                         onmouseenter="showTicketHover(event, '${t.id}')"
+                         onmouseleave="hideTicketHover()"
+                         onclick="openDetailModal('${t.id}')"
+                         class="ticket-card bg-white p-3.5 rounded-xl border border-slate-200 shadow-2xs flex flex-col gap-2 ${dragClass}">
+                        <div class="flex items-center justify-between text-[10.5px]">
+                            <span class="font-black text-[#0070F4]">${t.id}</span>
+                            <div class="flex items-center gap-1">
+                                ${t.location ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-blue-50 text-blue-700 border border-blue-100 max-w-[90px] truncate">${escapeHtml(t.location)}</span>` : ''}
+                                <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-slate-100 text-slate-700">${escapeHtml(t.module.split('-')[0])}</span>
+                            </div>
+                        </div>
+                        <div class="text-xs font-bold text-slate-900 line-clamp-1">${escapeHtml(t.lesson)}</div>
+                        <p class="text-[11px] text-slate-600 line-clamp-2">${escapeHtml(t.issue_desc)}</p>
+                        ${t.lnd_note ? `<p class="text-[10.5px] text-[#0070F4] font-medium bg-blue-50 p-1.5 rounded-lg line-clamp-2"><i class="fa-solid fa-comment-dots mr-1"></i>${escapeHtml(t.lnd_note)}</p>` : ''}
+                        
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[10px]">
+                            <span class="text-slate-500 font-bold truncate max-w-[110px]" title="${escapeHtml(t.requester)}">
+                                <i class="fa-solid fa-user-pen text-[9px] text-[#0070F4] mr-0.5"></i> ${escapeHtml(t.requester || 'DVKH')}
+                            </span>
+                            <div class="flex items-center gap-1">
+                                ${isPinVerified ? `<button onclick="event.stopPropagation(); openPlanningFormById('${t.id}')" class="p-1 text-slate-400 hover:text-[#0070F4]" title="Cài đặt L&D"><i class="fa-solid fa-gear"></i></button>` : ''}
+                                <button onclick="event.stopPropagation(); openCsatModal('${t.id}')" class="p-1 text-slate-400 hover:text-amber-500" title="Đánh giá"><i class="fa-solid fa-star"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            };
+
+            colNew.innerHTML = listNew.map(makeCard).join('') || '<div class="text-center text-slate-400 text-xs py-8 italic">Trống</div>';
+            colProgress.innerHTML = listProgress.map(makeCard).join('') || '<div class="text-center text-slate-400 text-xs py-8 italic">Trống</div>';
+            colReview.innerHTML = listReview.map(makeCard).join('') || '<div class="text-center text-slate-400 text-xs py-8 italic">Trống</div>';
+            colClosed.innerHTML = listClosed.map(makeCard).join('') || '<div class="text-center text-slate-400 text-xs py-8 italic">Trống</div>';
+            if (colBacklog) {
+                colBacklog.innerHTML = listBacklog.map(makeCard).join('') || '<div class="text-center text-slate-400 text-xs py-8 italic">Trống</div>';
+            }
+        }
+
+        // KÉO THẢ KANBAN (DRAG & DROP)
+        function handleDragStart(e, ticketId) {
+            hideTicketHover();
+            if (!isPinVerified) return;
+            draggedTicketId = ticketId;
+            e.dataTransfer.setData('text/plain', ticketId);
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function allowDrop(e) {
+            if (!isPinVerified) return;
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over');
+        }
+
+        function clearDrop(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+
+        function handleDropCard(e, targetStatus) {
+            if (!isPinVerified) return;
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+
+            const ticketId = draggedTicketId || e.dataTransfer.getData('text/plain');
+            if (!ticketId) return;
+
+            const t = allTickets.find(item => item.id === ticketId);
+            const normTarget = normalizeStatus(targetStatus);
+            if (t && normalizeStatus(t.status) !== normTarget) {
+                t.status = normTarget;
+                saveToLocalStorage();
+                updateMetrics();
+                applyFilters();
+                showToast(`Đã chuyển ${t.id} sang trạng thái "${targetStatus}"!`, 'success');
+
+                if (GAS_WEBHOOK_URL) {
+                    const dropPayload = {
+                        action: 'update_planning',
+                        pin: adminPin,
+                        ticket_id: t.id,
+                        status: targetStatus
+                    };
+                    fetch(GAS_WEBHOOK_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(dropPayload)
+                    }).catch(err => console.warn('Lỗi kéo thả Kanban Webhook:', err));
+                }
+            }
+        }
+
+        // 7. CHUYỂN ĐỔI CHẾ ĐỘ XEM
+        function switchView(view) {
+            currentView = view;
+            const btnTable = document.getElementById('btnViewTable');
+            const btnKanban = document.getElementById('btnViewKanban');
+            const secTable = document.getElementById('tableViewSection');
+            const secKanban = document.getElementById('kanbanViewSection');
+
+            if (view === 'table') {
+                secTable.classList.remove('hidden');
+                secKanban.classList.add('hidden');
+                btnTable.className = "px-2.5 py-1 rounded-lg text-xs font-bold transition-all bg-white text-[#0070F4] shadow-xs";
+                btnKanban.className = "px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900";
+            } else {
+                secTable.classList.add('hidden');
+                secKanban.classList.remove('hidden');
+                btnKanban.className = "px-2.5 py-1 rounded-lg text-xs font-bold transition-all bg-white text-[#0070F4] shadow-xs";
+                btnTable.className = "px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900";
+            }
+        }
+
+        // 8. MODAL UTILS
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function openCreateModal() { openModal('createModal'); }
+
+        // 9. THIẾT LẬP: XÁC THỰC MÃ PIN TRÊN NAVBAR
+        function toggleAdminAuth() {
+            if (isPinVerified) {
+                if (confirm('Bạn đang ở chế độ Thiết lập. Bạn có muốn khóa lại chế độ xem thường không?')) {
+                    isPinVerified = false;
+                    adminPin = '';
+                    try { sessionStorage.removeItem('lnd_admin_pin'); } catch (e) {}
+                    updateAdminNavButton();
+                    applyFilters();
+                    showToast('Đã khóa lại chế độ xem thường.', 'info');
+                }
+            } else {
+                document.getElementById('pinInput').value = '';
+                document.getElementById('pinError').classList.add('hidden');
+                openModal('pinModal');
+                document.getElementById('pinInput').focus();
+            }
+        }
+
+        // Gửi PIN lên máy chủ Apps Script để kiểm tra (PIN không nằm trong mã nguồn trang)
+        async function verifyPin() {
+            const pin = document.getElementById('pinInput').value.trim();
+            const errEl = document.getElementById('pinError');
+            if (!pin) return;
+            errEl.classList.add('hidden');
+
+            let ok = false;
+            let message = 'Mã PIN không chính xác! Vui lòng thử lại.';
+            try {
+                const res = await fetch(GAS_WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'verify_pin', pin: pin })
+                });
+                const data = await res.json();
+                ok = data.status === 'success';
+                if (!ok && data.message) message = data.message;
+            } catch (err) {
+                message = 'Không kết nối được máy chủ để kiểm tra mã PIN. Vui lòng thử lại.';
+            }
+
+            if (ok) {
+                adminPin = pin;
+                isPinVerified = true;
+                try { sessionStorage.setItem('lnd_admin_pin', pin); } catch (e) {}
+                closeModal('pinModal');
+                updateAdminNavButton();
+                applyFilters();
+                showToast('Đã mở khóa Thiết lập! Bạn có quyền Setting từng câu và kéo thả Kanban.', 'success');
+            } else {
+                errEl.textContent = message;
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function updateAdminNavButton() {
+            const btn = document.getElementById('btnAdminAuth');
+            const icon = document.getElementById('btnAdminIcon');
+            const text = document.getElementById('btnAdminText');
+            const textMobile = document.getElementById('btnAdminTextMobile');
+
+            if (isPinVerified) {
+                btn.className = "inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-[11px] sm:text-xs transition-all shadow-md";
+                icon.className = "fa-solid fa-lock-open text-slate-900 text-xs";
+                text.textContent = "Thiết lập: Bật";
+                textMobile.textContent = "Bật";
+            } else {
+                btn.className = "inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] sm:text-xs transition-all border border-white/20 shadow-xs";
+                icon.className = "fa-solid fa-lock text-amber-300 text-xs";
+                text.textContent = "Thiết lập";
+                textMobile.textContent = "Thiết lập";
+            }
+        }
+
+        function openPlanningFormById(ticketId) {
+            const t = allTickets.find(item => item.id === ticketId);
+            if (!t) return;
+
+            document.getElementById('planTicketIdBadge').textContent = t.id;
+            document.getElementById('planTicketId').value = t.id;
+            document.getElementById('planTicketLesson').textContent = t.lesson;
+            document.getElementById('planTicketModule').textContent = t.module;
+            document.getElementById('planTicketDesc').textContent = t.issue_desc;
+
+            // Xem và cập nhật tên người tạo ticket
+            document.getElementById('planRequester').value = t.requester || '';
+
+            const box = document.getElementById('planTicketScreenshotBox');
+            if (t.screenshot_url && t.screenshot_url.startsWith('http')) {
+                box.classList.remove('hidden');
+                document.getElementById('planTicketScreenshotLink').href = t.screenshot_url;
+            } else {
+                box.classList.add('hidden');
+            }
+
+            document.getElementById('planStatus').value = normalizeStatus(t.status) || 'Mới tạo';
+            document.getElementById('planFeasibility').value = t.feasibility || 'Khả thi - Làm ngay';
+            document.getElementById('planActionPlan').value = t.action_plan || '';
+            document.getElementById('planResolutionLink').value = t.resolution_link || '';
+            document.getElementById('planProofImageUrl').value = t.proof_image_url || getProofImageUrl(t) || '';
+            document.getElementById('planLndNote').value = t.lnd_note || '';
+
+            openModal('planningModal');
+        }
+
+        // 10. TẠO TICKET MỚI
+        function handleCreateTicket(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmitCreate');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang gửi...`;
+
+            let nextNum = allTickets.length + 1;
+            allTickets.forEach(t => {
+                const m = t.id.match(/TK-CM-(\d+)/i);
+                if (m) {
+                    const num = parseInt(m[1], 10);
+                    if (num >= nextNum) nextNum = num + 1;
+                }
+            });
+            const newId = `TK-CM-${String(nextNum).padStart(3, '0')}`;
+            const pad = (n) => (n < 10 ? '0' + n : n);
+            const now = new Date();
+            const timeStr = `${pad(now.getDate())}/${pad(now.getMonth()+1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+            const newTicket = {
+                id: newId,
+                timestamp: timeStr,
+                requester: document.getElementById('inputRequester').value,
+                lesson: document.getElementById('inputLesson').value,
+                module: document.getElementById('inputModule').value,
+                location: document.getElementById('inputLocation').value,
+                issue_desc: document.getElementById('inputDesc').value,
+                screenshot_url: document.getElementById('inputScreenshot').value,
+                status: 'Mới tạo',
+                feasibility: 'Chờ phân tích',
+                priority: 'P2 - Tiêu chuẩn',
+                action_plan: '',
+                resolution_link: '',
+                lnd_note: '',
+                csat_score: 'Chưa đánh giá',
+                reviewer_feedback: '',
+                proof_image_url: ''
+            };
+
+            allTickets.unshift(newTicket);
+            saveToLocalStorage();
+            updateMetrics();
+            applyFilters();
+
+            // Gửi tự động lên Webhook API
+            if (GAS_WEBHOOK_URL) {
+                const payload = {
+                    action: 'create',
+                    requester: newTicket.requester,
+                    lesson: newTicket.lesson,
+                    module: newTicket.module,
+                    location: newTicket.location,
+                    issue_desc: newTicket.issue_desc,
+                    screenshot_url: newTicket.screenshot_url
+                };
+                fetch(GAS_WEBHOOK_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                }).then(() => {
+                    setTimeout(loadTickets, 1500);
+                }).catch(err => console.warn('Lỗi gửi Webhook:', err));
+            }
+
+            closeModal('createModal');
+            document.getElementById('createTicketForm').reset();
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-paper-plane text-xs"></i> Gửi Ticket`;
+            showToast(`Đã tạo ticket ${newId} thành công!`, 'success');
+        }
+
+        // 11. LƯU CÀI ĐẶT L&D (CẬP NHẬT CẢ TÊN NGƯỜI TẠO TICKET)
+        function handleSavePlanning(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSavePlan');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu...`;
+
+            const ticketId = document.getElementById('planTicketId').value;
+            const t = allTickets.find(item => item.id === ticketId);
+
+            if (t) {
+                t.requester = document.getElementById('planRequester').value;
+                t.status = document.getElementById('planStatus').value;
+                t.feasibility = document.getElementById('planFeasibility').value;
+                t.action_plan = document.getElementById('planActionPlan').value;
+                t.resolution_link = document.getElementById('planResolutionLink').value;
+                t.proof_image_url = document.getElementById('planProofImageUrl').value.trim();
+                t.lnd_note = document.getElementById('planLndNote').value;
+
+                if (GAS_WEBHOOK_URL) {
+                    const planPayload = {
+                        action: 'update_planning',
+                        pin: adminPin,
+                        ticket_id: t.id,
+                        status: t.status,
+                        feasibility: t.feasibility,
+                        priority: t.priority,
+                        action_plan: t.action_plan,
+                        resolution_link: t.resolution_link,
+                        proof_image_url: t.proof_image_url,
+                        lnd_note: t.lnd_note
+                    };
+                    fetch(GAS_WEBHOOK_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(planPayload)
+                    }).then(() => {
+                        setTimeout(loadTickets, 1500);
+                    }).catch(err => console.warn('Lỗi cập nhật kế hoạch Webhook:', err));
+                }
+            }
+
+            saveToLocalStorage();
+            updateMetrics();
+            applyFilters();
+
+            closeModal('planningModal');
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-floppy-disk text-xs"></i> Lưu Cài Đặt`;
+            showToast(`Đã lưu cài đặt cho ${ticketId}!`, 'success');
+        }
+
+        // 12. NGHIỆM THU & ĐÁNH GIÁ (REVIEWER DVKH)
+        function openCsatModal(ticketId) {
+            const t = allTickets.find(item => item.id === ticketId);
+            if (!t) return;
+
+            document.getElementById('csatTicketIdInput').value = t.id;
+            document.getElementById('csatTicketId').textContent = t.id;
+            document.getElementById('csatTicketModule').textContent = t.module;
+            document.getElementById('csatTicketDesc').innerHTML = formatMultiSentenceHtml(t.issue_desc) || '<p>--</p>';
+
+            const proofUrl = getProofImageUrl(t);
+            const proofBtn = document.getElementById('csatProofBtn');
+            if (proofUrl) {
+                proofBtn.classList.remove('hidden');
+                proofBtn.onclick = () => {
+                    closeModal('csatModal');
+                    openDetailModal(t.id, true);
+                };
+            } else {
+                proofBtn.classList.add('hidden');
+            }
+
+            const resLinkEl = document.getElementById('csatResolutionLink');
+            const hasResLink = t.resolution_link && t.resolution_link.startsWith('http');
+            if (hasResLink) {
+                resLinkEl.href = t.resolution_link;
+                resLinkEl.classList.remove('hidden');
+            } else {
+                resLinkEl.href = '#';
+                resLinkEl.classList.add('hidden');
+            }
+
+            const csatResBox = document.getElementById('csatResolutionBox');
+            csatResBox.classList.toggle('hidden', !proofUrl && !hasResLink);
+
+            setCsatStar(5);
+            document.getElementById('csatFeedbackInput').value = t.reviewer_feedback || '';
+
+            openModal('csatModal');
+        }
+
+        function setCsatStar(val) {
+            document.getElementById('csatScoreVal').value = val;
+            const stars = document.querySelectorAll('.star-rating i');
+            const labels = {
+                1: '⭐ 1 sao - Chưa đạt (Cần sửa lại)',
+                2: '⭐⭐ 2 sao - Còn lỗi (Cần chỉnh thêm)',
+                3: '⭐⭐⭐ 3 sao - Tạm ổn (Chấp nhận được)',
+                4: '⭐⭐⭐⭐ 4 sao - Hài lòng (Đạt yêu cầu)',
+                5: '⭐⭐⭐⭐⭐ 5 sao - Rất hài lòng (Tuyệt vời)'
+            };
+
+            stars.forEach(s => {
+                const sVal = parseInt(s.getAttribute('data-val'));
+                if (sVal <= val) {
+                    s.className = "fa-solid fa-star text-amber-400";
+                } else {
+                    s.className = "fa-solid fa-star text-slate-300";
+                }
+            });
+
+            document.getElementById('csatStarText').textContent = labels[val] || '';
+        }
+
+        function handleSaveCsat(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmitCsat');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu...`;
+
+            const ticketId = document.getElementById('csatTicketIdInput').value;
+            const starVal = document.getElementById('csatScoreVal').value || 5;
+            const fullLabels = {
+                1: '⭐ 1 sao - Chưa đạt',
+                2: '⭐⭐ 2 sao - Còn lỗi',
+                3: '⭐⭐⭐ 3 sao - Tạm ổn',
+                4: '⭐⭐⭐⭐ 4 sao - Hài lòng',
+                5: '⭐⭐⭐⭐⭐ 5 sao - Rất hài lòng'
+            };
+
+            const t = allTickets.find(item => item.id === ticketId);
+            if (t) {
+                t.csat_score = fullLabels[starVal] || '⭐⭐⭐⭐⭐ 5 sao - Rất hài lòng';
+                t.reviewer_feedback = document.getElementById('csatFeedbackInput').value;
+
+                if (starVal >= 4) {
+                    t.status = 'Hoàn thành';
+                } else if (starVal <= 2) {
+                    t.status = 'Đang xử lý';
+                }
+
+                if (GAS_WEBHOOK_URL) {
+                    const csatPayload = {
+                        action: 'rate_csat',
+                        ticket_id: ticketId,
+                        csat_score: t.csat_score,
+                        reviewer_feedback: t.reviewer_feedback
+                    };
+                    fetch(GAS_WEBHOOK_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(csatPayload)
+                    }).then(() => {
+                        setTimeout(loadTickets, 1500);
+                    }).catch(err => console.warn('Lỗi đánh giá CSAT Webhook:', err));
+                }
+            }
+
+            saveToLocalStorage();
+            updateMetrics();
+            applyFilters();
+
+            closeModal('csatModal');
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-check-circle text-xs"></i> Xác Nhận Nghiệm Thu`;
+            showToast(`Cảm ơn bạn đã đánh giá nghiệm thu cho ${ticketId}!`, 'success');
+        }
+
+
+        // 13A. HOVER KANBAN POPOVER & CLICK DETAIL MODAL (HIỂN THỊ FULL NỘI DUNG TICKET)
+        function getStatusClassName(normStatus) {
+            if (normStatus === 'Đang xử lý') return 'status-progress';
+            if (normStatus === 'Chờ nghiệm thu') return 'status-review';
+            if (normStatus === 'Hoàn thành') return 'status-closed';
+            if (normStatus === 'Backlog') return 'status-backlog';
+            return 'status-new';
+        }
+
+        function showTicketHover(e, ticketId) {
+            // Chỉ kích hoạt hover trên thiết bị có chuột (tránh chạm nhầm trên mobile)
+            if (window.matchMedia && !window.matchMedia('(hover: hover)').matches) return;
+            const t = allTickets.find(item => item.id === ticketId);
+            const pop = document.getElementById('kanbanHoverPopover');
+            if (!t || !pop) return;
+
+            const normSt = normalizeStatus(t.status);
+            const statusEl = document.getElementById('hoverTicketStatus');
+            statusEl.textContent = normSt;
+            statusEl.className = `px-2 py-0.5 rounded-full text-[10px] font-black ${getStatusClassName(normSt)}`;
+
+            document.getElementById('hoverTicketId').textContent = t.id;
+            document.getElementById('hoverTicketModule').textContent = t.module || '--';
+            document.getElementById('hoverTicketLesson').textContent = t.lesson || '--';
+            const locEl = document.getElementById('hoverTicketLocation');
+            if (t.location) {
+                locEl.textContent = `Vị trí: ${t.location}`;
+                locEl.classList.remove('hidden');
+            } else {
+                locEl.classList.add('hidden');
+            }
+            document.getElementById('hoverTicketDesc').innerHTML = formatMultiSentenceHtml(t.issue_desc) || '<p>--</p>';
+
+            const lndBox = document.getElementById('hoverLndBox');
+            if (t.lnd_note) {
+                document.getElementById('hoverLndNote').innerHTML = formatMultiSentenceHtml(t.lnd_note);
+                lndBox.classList.remove('hidden');
+            } else {
+                lndBox.classList.add('hidden');
+            }
+
+            document.getElementById('hoverTicketRequester').innerHTML = `<i class="fa-solid fa-user-pen text-[#0070F4] mr-1"></i> ${escapeHtml(t.requester || 'DVKH')}`;
+
+            // Định vị thông minh cạnh thẻ card đang hover (trái hoặc phải tùy không gian màn hình)
+            pop.classList.remove('hidden');
+            const rect = e.currentTarget.getBoundingClientRect();
+            const popW = pop.offsetWidth || 380;
+            const popH = pop.offsetHeight || 260;
+
+            let left = rect.right + 12;
+            if (left + popW > window.innerWidth - 16) {
+                left = rect.left - popW - 12;
+            }
+            if (left < 12) {
+                left = Math.max(12, (window.innerWidth - popW) / 2);
+            }
+
+            let top = rect.top;
+            if (top + popH > window.innerHeight - 16) {
+                top = window.innerHeight - popH - 16;
+            }
+            if (top < 12) top = 12;
+
+            pop.style.left = `${left}px`;
+            pop.style.top = `${top}px`;
+        }
+
+        function hideTicketHover() {
+            const pop = document.getElementById('kanbanHoverPopover');
+            if (pop) pop.classList.add('hidden');
+        }
+
+        function openDetailModal(ticketId, focusProof = false) {
+            hideTicketHover();
+            const t = allTickets.find(item => item.id === ticketId);
+            if (!t) return;
+
+            const normSt = normalizeStatus(t.status);
+            document.getElementById('detailTicketId').textContent = t.id;
+            const statusBadge = document.getElementById('detailTicketStatus');
+            statusBadge.textContent = normSt;
+            statusBadge.className = `px-2.5 py-1 rounded-full text-[11px] font-black ${getStatusClassName(normSt)}`;
+
+            document.getElementById('detailTicketPriority').textContent = t.priority || 'P2 - Tiêu chuẩn';
+            document.getElementById('detailTicketLesson').textContent = t.lesson || '--';
+            document.getElementById('detailTicketRequester').textContent = t.requester || 'DVKH';
+            document.getElementById('detailTicketTimestamp').textContent = t.timestamp || '--';
+            document.getElementById('detailTicketModule').textContent = t.module || '--';
+            document.getElementById('detailTicketLocation').textContent = t.location || 'Toàn bài / Chung';
+            document.getElementById('detailTicketDesc').innerHTML = formatMultiSentenceHtml(t.issue_desc) || '<p>--</p>';
+
+            const imgBox = document.getElementById('detailScreenshotBox');
+            if (t.screenshot_url && t.screenshot_url.startsWith('http')) {
+                document.getElementById('detailScreenshotLink').href = t.screenshot_url;
+                imgBox.classList.remove('hidden');
+            } else {
+                imgBox.classList.add('hidden');
+            }
+
+            document.getElementById('detailFeasibility').textContent = t.feasibility || 'Chờ phân tích';
+            document.getElementById('detailActionPlanWrap').classList.toggle('hidden', !isPinVerified);
+            document.getElementById('detailActionPlan').textContent = t.action_plan || 'Chưa cập nhật kế hoạch chi tiết';
+            document.getElementById('detailLndNote').innerHTML = t.lnd_note ? formatMultiSentenceHtml(t.lnd_note) : '<p class="text-slate-400 italic">Chưa có phản hồi từ L&amp;D</p>';
+
+            const proofUrl = getProofImageUrl(t);
+            const detailProofWrap = document.getElementById('detailProofImageWrap');
+            if (proofUrl) {
+                const detailProofImg = document.getElementById('detailProofImg');
+                detailProofImg.src = proofUrl;
+                detailProofImg.alt = `Ảnh bằng chứng đã xử lý ${t.id}`;
+                document.getElementById('detailProofOriginalLink').href = proofUrl;
+                document.getElementById('detailProofImgLink').href = proofUrl;
+                detailProofWrap.classList.remove('hidden');
+            } else {
+                document.getElementById('detailProofImg').src = '';
+                detailProofWrap.classList.add('hidden');
+            }
+
+            const detailResLink = document.getElementById('detailResolutionLink');
+            const hasResLink = t.resolution_link && t.resolution_link.startsWith('http');
+            if (hasResLink) {
+                detailResLink.href = t.resolution_link;
+            } else {
+                detailResLink.href = '#';
+            }
+
+            const resBox = document.getElementById('detailResolutionBox');
+            resBox.classList.toggle('hidden', !hasResLink);
+
+            document.getElementById('detailCsatScore').textContent = t.csat_score || 'Chưa đánh giá';
+            const fbEl = document.getElementById('detailReviewerFeedback');
+            if (t.reviewer_feedback) {
+                fbEl.textContent = `"${t.reviewer_feedback}"`;
+                fbEl.classList.remove('hidden');
+            } else {
+                fbEl.classList.add('hidden');
+            }
+
+            const planBtn = document.getElementById('detailPlanBtn');
+            if (isPinVerified) {
+                planBtn.classList.remove('hidden');
+                planBtn.onclick = () => {
+                    closeModal('ticketDetailModal');
+                    openPlanningFormById(t.id);
+                };
+            } else {
+                planBtn.classList.add('hidden');
+            }
+
+            document.getElementById('detailCsatBtn').onclick = () => {
+                closeModal('ticketDetailModal');
+                openCsatModal(t.id);
+            };
+
+            openModal('ticketDetailModal');
+
+            if (focusProof && proofUrl) {
+                setTimeout(() => {
+                    const wrap = document.getElementById('detailProofImageWrap');
+                    if (wrap) {
+                        wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }, 120);
+            }
+        }
+
+        // 13. TOAST THÔNG BÁO
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const text = document.getElementById('toastMsg');
+
+            text.textContent = msg;
+            if (type === 'error') {
+                icon.className = 'fa-solid fa-circle-xmark text-rose-400 text-sm';
+            } else if (type === 'info') {
+                icon.className = 'fa-solid fa-circle-info text-blue-400 text-sm';
+            } else {
+                icon.className = 'fa-solid fa-circle-check text-emerald-400 text-sm';
+            }
+
+            toast.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Góp Ý Hoàn Thiện Nội Dung Khóa Học - SPCB KiotViet Retail</title>
+    <meta name="description" content="Hệ thống quản lý ticket góp ý, chỉnh sửa, phân tích tính khả thi và nghiệm thu đánh giá chuyên đề Đào tạo Sản phẩm Cơ bản KiotViet Retail.">
+    <link rel="icon" type="image/png" href="https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2023/10/31095822/64x64.png" sizes="64x64">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background-color: #eef2f6;
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.65;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        .ticket-card { transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease; }
+        .ticket-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08); border-color: #93c5fd; }
+        .star-rating i { cursor: pointer; transition: transform 0.15s ease, color 0.15s ease; }
+        .star-rating i:hover { transform: scale(1.2); }
+        .status-new { background-color: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+        .status-progress { background-color: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+        .status-review { background-color: #eff6ff; color: #0b3875; border: 1px solid #bfdbfe; }
+        .status-closed { background-color: #ecfdf3; color: #047a2e; border: 1px solid #bbf7d0; }
+        .status-backlog { background-color: #f3f4f6; color: #4b5563; border: 1px solid #d1d5db; }
+        .drag-over { border: 2px dashed #166def !important; background-color: #eff6ff !important; }
+        .touch-scroll { -webkit-overflow-scrolling: touch; }
+        .wrap-anywhere { overflow-wrap: anywhere; word-break: break-word; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. NAVBAR SÁNG DỊU MẮT - KHÔNG ĐẶT CHECKLIST -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 shrink-0">
+                <a href="ke-hoach-khoa-hoc.html" class="inline-flex items-center leading-none shrink-0" aria-label="KiotViet">
+                    <img src="https://cdn-kvweb-website.kiotviet.vn/images/v2/giai-phap/logos/kiotviet-logo-horizontal.svg?v=4dc78976" alt="KiotViet Logo" class="h-6 sm:h-7 object-contain block">
+                </a>
+                <span class="hidden md:inline-block h-5 w-px bg-slate-200"></span>
+                <div class="hidden md:block truncate">
+                    <span class="text-sm font-bold text-[#0b3875] block truncate">Portal Góp ý &amp; Nghiệm thu Học liệu</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap max-w-full justify-end">
+                <a href="ke-hoach-khoa-hoc.html" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-300 whitespace-nowrap transition-colors" title="Mở Trang Kế hoạch Khóa học">
+                    <i class="fa-solid fa-map text-[#166def]"></i>
+                    <span class="hidden sm:inline">Kế hoạch khóa học</span>
+                </a>
+
+                <a href="https://docs.google.com/spreadsheets/d/1NTW_pwOn-rXqxgrTxjQcZxHIJFREItI8HW9tDXcB30A/edit" target="_blank" rel="noopener noreferrer"
+                   class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-300 whitespace-nowrap transition-colors" title="Mở Google Sheet lưu trữ Ticket">
+                    <i class="fa-solid fa-table text-[#047a2e]"></i>
+                    <span>Google Sheet</span>
+                </a>
+
+                <button id="btnAdminAuth" type="button" onclick="toggleAdminAuth()"
+                        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-300 cursor-pointer whitespace-nowrap transition-colors" title="Thiết lập / Cấu hình Webhook">
+                    <i id="btnAdminIcon" class="fa-solid fa-lock text-amber-600"></i>
+                    <span id="btnAdminText" class="hidden sm:inline">Thiết lập</span>
+                    <span id="btnAdminTextMobile" class="sm:hidden">Cài đặt</span>
+                </button>
+
+                <button type="button" onclick="openCreateModal()"
+                        class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#166def] hover:bg-[#1258c2] text-white font-semibold text-sm shadow-xs cursor-pointer whitespace-nowrap transition-colors">
+                    <i class="fa-solid fa-plus-circle"></i>
+                    <span>Tạo Ticket</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. MAIN CONTENT -->
+    <main class="max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-8 flex-1 flex flex-col gap-8">
+
+        <!-- HERO SÁNG THÂN THIỆN -->
+        <section class="rounded-3xl bg-white border border-slate-200 border-t-4 border-t-[#166def] p-6 sm:p-7 shadow-xs flex flex-col gap-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-[#0b3875] border border-blue-200 text-sm font-semibold mb-2">
+                        <span class="w-2 h-2 rounded-full bg-[#166def]"></span>
+                        Hệ Thống Rà Soát &amp; Nghiệm Thu Học Liệu
+                    </span>
+                    <h1 class="text-xl sm:text-2xl font-bold text-[#0b3875] flex flex-wrap items-center gap-2.5 m-0">
+                        <span>Khóa học SPCB KiotViet Retail</span>
+                        <span class="px-3 py-0.5 rounded-full bg-emerald-50 text-[#047a2e] border border-emerald-200 text-sm font-semibold whitespace-nowrap">Bản 1 Cột LMS · Inter</span>
+                    </h1>
+                    <p class="text-[15px] text-slate-600 mt-1.5 mb-0">Ghi nhận góp ý đồng nghiệp L&amp;D/Sales kèm nhiều ảnh chụp màn hình và nghiệm thu chấm sao trực tiếp trên Google Sheets.</p>
+                </div>
+            </div>
+
+            <!-- METRIC CARDS THOÁNG RỘNG -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-slate-50 border border-slate-200 p-4 rounded-2xl">
+                    <span class="text-sm font-medium text-slate-600 block mb-1"><i class="fa-solid fa-list-ol text-[#166def] mr-1.5"></i>Tổng Ticket</span>
+                    <span id="metricTotal" class="text-2xl font-bold text-[#0b3875] block">0</span>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 p-4 rounded-2xl">
+                    <span class="text-sm font-medium text-slate-600 block mb-1"><i class="fa-solid fa-inbox text-slate-500 mr-1.5"></i>Mới Tạo</span>
+                    <span id="metricNew" class="text-2xl font-bold text-slate-800 block">0</span>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 p-4 rounded-2xl">
+                    <span class="text-sm font-medium text-slate-600 block mb-1"><i class="fa-solid fa-clipboard-check text-[#166def] mr-1.5"></i>Chờ Nghiệm Thu</span>
+                    <span id="metricReview" class="text-2xl font-bold text-[#166def] block">0</span>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 p-4 rounded-2xl">
+                    <span class="text-sm font-medium text-slate-600 block mb-1"><i class="fa-solid fa-star text-amber-500 mr-1.5"></i>Đánh Giá Hài Lòng</span>
+                    <span id="metricRating" class="text-2xl font-bold text-[#047a2e] block">Chưa có</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- BANNER TRẠNG THÁI KẾT NỐI WEBHOOK APPS SCRIPT -->
+        <section id="webhookBanner" class="hidden rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+            <div class="flex items-start sm:items-center gap-2.5 text-[#92400e]">
+                <i class="fa-solid fa-circle-info text-amber-600 text-base shrink-0 mt-0.5 sm:mt-0"></i>
+                <div>
+                    <b class="font-bold">Đang đọc dữ liệu trực tiếp từ Google Sheet (chỉ đọc).</b>
+                    Để gửi Ticket mới hoặc lưu Đánh giá thẳng lên Sheet, bấm <b>Thiết lập</b> để gắn URL Apps Script (tạo từ file <code class="bg-amber-100 px-1.5 rounded">gas_ticket_webhook_spcb_retail.js</code>).
+                </div>
+            </div>
+            <button type="button" onclick="openWebhookGuide()" class="px-4 py-2 rounded-full bg-[#166def] hover:bg-[#1258c2] text-white font-semibold text-sm whitespace-nowrap cursor-pointer shrink-0 self-start sm:self-auto">
+                <i class="fa-solid fa-plug mr-1"></i> Gắn Webhook URL
+            </button>
+        </section>
+
+        <!-- THANH CÔNG CỤ TÌM KIẾM, BỘ LỌC & CHUYỂN VIEW -->
+        <section class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+            <div class="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-wrap">
+                <div class="relative flex-1 min-w-[200px]">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input id="searchInput" type="text" oninput="applyFilters()" placeholder="Tìm mã, bài học, nội dung, người gửi..."
+                           class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-[#166def] focus:bg-white transition-all">
+                </div>
+
+                <select id="filterLesson" onchange="applyFilters()" class="w-full sm:w-auto py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 font-medium focus:outline-none focus:border-[#166def]">
+                    <option value="ALL">-- Tất cả bài học --</option>
+                    <option value="Cẩm nang">Toàn khóa: Bộ 3 Cẩm nang PDF</option>
+                    <option value="Showroom">Toàn khóa: Bộ 3 Trang Showroom</option>
+                    <option value="Bài 1.1">Bài 1.1: Tổng quan giải pháp &amp; 3 gói</option>
+                    <option value="Bài 1.2">Bài 1.2: Thêm hàng &amp; Nhập hàng</option>
+                    <option value="Bài 1.3">Bài 1.3: Bán hàng &amp; Trả hàng</option>
+                    <option value="Bài 1.4">Bài 1.4: Công nợ NCC &amp; Báo cáo</option>
+                    <option value="Bài 1.5">Bài 1.5: Demo Mobile App KiotViet</option>
+                    <option value="Bài 1.6">Bài 1.6: Thực hành 6 bước &amp; Demo 15p</option>
+                    <option value="Bài 2.1">Bài 2.1: Bán nhanh F6, Offline &amp; Đổi trả</option>
+                    <option value="Bài 2.2">Bài 2.2: Hàng Dịch vụ &amp; Bảng giá Sỉ/Lẻ</option>
+                    <option value="Bài 2.3">Bài 2.3: Kiểm kho &amp; Nhập hàng tặng 0đ</option>
+                    <option value="Bài 2.4">Bài 2.4: Nhóm VIP, Sổ quỹ &amp; Ẩn Giá vốn</option>
+                    <option value="Bài 3.1">Bài 3.1–3.2: Import Excel &amp; Thuế HKD</option>
+                    <option value="Bài 3.2">Bài 3.3–3.7: Giới thiệu 5 nhóm Phần cứng</option>
+                    <option value="Bài 3.3">Bài 3.8: Quản lý Mẫu in (K80 / A4)</option>
+                    <option value="Toàn khóa">Toàn khóa học / Chung</option>
+                </select>
+
+                <select id="filterModule" onchange="applyFilters()" class="w-full sm:w-auto py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 font-medium focus:outline-none focus:border-[#166def]">
+                    <option value="ALL">-- Tất cả học liệu --</option>
+                    <option value="B - Web học liệu">B - Web học liệu tương tác</option>
+                    <option value="C - Quiz Đề mới">C - Hệ thống Đề Quiz mới</option>
+                    <option value="D - Phiếu Thực hành">D - Phiếu Thực hành (.docx)</option>
+                    <option value="E - Cẩm nang PDF">E - Cẩm nang Tra cứu PDF</option>
+                    <option value="F - Trang Kế hoạch">F - Trang Kế hoạch khóa học</option>
+                </select>
+
+                <select id="filterStatus" onchange="applyFilters()" class="w-full sm:w-auto py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 font-medium focus:outline-none focus:border-[#166def]">
+                    <option value="ALL">-- Đang hoạt động (Ẩn Backlog) --</option>
+                    <option value="Mới tạo">Mới tạo</option>
+                    <option value="Đang xử lý">Đang xử lý</option>
+                    <option value="Chờ nghiệm thu">Chờ nghiệm thu</option>
+                    <option value="Hoàn thành">Hoàn thành</option>
+                    <option value="Backlog">Backlog</option>
+                </select>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                <button type="button" onclick="loadTickets()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer" title="Tải lại từ Google Sheet">
+                    <i id="reloadIcon" class="fa-solid fa-arrows-rotate text-sm"></i>
+                </button>
+                <div class="bg-slate-100 p-1 rounded-xl flex items-center border border-slate-200">
+                    <button id="btnViewTable" type="button" onclick="switchView('table')" class="px-3 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-[#166def] shadow-xs cursor-pointer">
+                        <i class="fa-solid fa-table-list mr-1"></i> Bảng
+                    </button>
+                    <button id="btnViewKanban" type="button" onclick="switchView('kanban')" class="px-3 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-700 hover:text-slate-900 cursor-pointer">
+                        <i class="fa-solid fa-table-columns mr-1"></i> Kanban
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 1: BẢNG 5 CỘT (GIỮ CHẶT TABLE-FIXED & WRAP-ANYWHERE, CỠ CHỮ 14-15PX) -->
+        <section id="tableViewSection" class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="lg:hidden px-4 py-2.5 bg-blue-50 border-b border-blue-100 text-sm font-semibold text-[#0b3875] flex items-center justify-between">
+                <span><i class="fa-solid fa-arrows-left-right text-[#166def] mr-1.5"></i>Bảng 5 cột đầy đủ</span>
+                <span class="text-sm text-slate-600">Vuốt ngang &gt;&gt;</span>
+            </div>
+
+            <div class="overflow-x-auto touch-scroll min-h-[300px]">
+                <table class="w-full min-w-[980px] lg:min-w-0 table-fixed text-left border-collapse text-sm">
+                    <colgroup>
+                        <col class="w-[22%]">
+                        <col class="w-[27%]">
+                        <col class="w-[26%]">
+                        <col class="w-[12%]">
+                        <col class="w-[13%]">
+                    </colgroup>
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-[#0b3875] font-bold text-sm">
+                            <th class="py-3.5 px-5">Thông tin Ticket</th>
+                            <th class="py-3.5 px-5">Nội dung góp ý</th>
+                            <th class="py-3.5 px-5">Phản hồi của L&amp;D</th>
+                            <th class="py-3.5 px-3 text-center">Trạng thái</th>
+                            <th class="py-3.5 px-3 text-center">Nghiệm thu</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ticketsTableBody" class="divide-y divide-slate-200 text-slate-700">
+                        <tr>
+                            <td colspan="5" class="py-12 text-center text-slate-500 text-base">
+                                <i class="fa-solid fa-circle-notch fa-spin text-xl text-[#166def] mb-2 block"></i>
+                                Đang tải danh sách ticket...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- VIEW 2: KANBAN 5 CỘT -->
+        <section id="kanbanViewSection" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 items-start">
+            <div ondragover="allowDrop(event)" ondragleave="clearDrop(event)" ondrop="handleDropCard(event, 'Mới tạo')"
+                 class="bg-slate-100 rounded-2xl p-3.5 border border-slate-200 flex flex-col gap-3 min-h-[360px] transition-colors">
+                <div class="flex items-center justify-between px-1">
+                    <span class="font-bold text-sm text-slate-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span> Mới Tạo</span>
+                    <span id="countColNew" class="px-2.5 py-0.5 rounded-full bg-white text-slate-700 font-bold text-sm">0</span>
+                </div>
+                <div id="colNew" class="flex flex-col gap-3 flex-1"></div>
+            </div>
+
+            <div ondragover="allowDrop(event)" ondragleave="clearDrop(event)" ondrop="handleDropCard(event, 'Đang xử lý')"
+                 class="bg-amber-50/70 rounded-2xl p-3.5 border border-amber-200 flex flex-col gap-3 min-h-[360px] transition-colors">
+                <div class="flex items-center justify-between px-1">
+                    <span class="font-bold text-sm text-[#92400e] flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span> Đang Xử Lý</span>
+                    <span id="countColProgress" class="px-2.5 py-0.5 rounded-full bg-white text-[#92400e] font-bold text-sm">0</span>
+                </div>
+                <div id="colProgress" class="flex flex-col gap-3 flex-1"></div>
+            </div>
+
+            <div ondragover="allowDrop(event)" ondragleave="clearDrop(event)" ondrop="handleDropCard(event, 'Chờ nghiệm thu')"
+                 class="bg-blue-50/70 rounded-2xl p-3.5 border border-blue-200 flex flex-col gap-3 min-h-[360px] transition-colors">
+                <div class="flex items-center justify-between px-1">
+                    <span class="font-bold text-sm text-[#0b3875] flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#166def]"></span> Chờ Nghiệm Thu</span>
+                    <span id="countColReview" class="px-2.5 py-0.5 rounded-full bg-white text-[#0b3875] font-bold text-sm">0</span>
+                </div>
+                <div id="colReview" class="flex flex-col gap-3 flex-1"></div>
+            </div>
+
+            <div ondragover="allowDrop(event)" ondragleave="clearDrop(event)" ondrop="handleDropCard(event, 'Hoàn thành')"
+                 class="bg-emerald-50/70 rounded-2xl p-3.5 border border-emerald-200 flex flex-col gap-3 min-h-[360px] transition-colors">
+                <div class="flex items-center justify-between px-1">
+                    <span class="font-bold text-sm text-[#047a2e] flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#047a2e]"></span> Hoàn Thành</span>
+                    <span id="countColClosed" class="px-2.5 py-0.5 rounded-full bg-white text-[#047a2e] font-bold text-sm">0</span>
+                </div>
+                <div id="colClosed" class="flex flex-col gap-3 flex-1"></div>
+            </div>
+
+            <div ondragover="allowDrop(event)" ondragleave="clearDrop(event)" ondrop="handleDropCard(event, 'Backlog')"
+                 class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 flex flex-col gap-3 min-h-[360px] transition-colors">
+                <div class="flex items-center justify-between px-1">
+                    <span class="font-bold text-sm text-slate-600 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Backlog</span>
+                    <span id="countColBacklog" class="px-2.5 py-0.5 rounded-full bg-white text-slate-700 font-bold text-sm">0</span>
+                </div>
+                <div id="colBacklog" class="flex flex-col gap-3 flex-1"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-auto">
+        <div class="max-w-[1280px] mx-auto px-4 text-center text-sm text-slate-600">
+            KiotViet L&amp;D • Chuyên đề Đào tạo Sản phẩm Cơ bản KiotViet Retail • Portal góp ý hoàn thiện nội dung khóa học 2026.
+        </div>
+    </footer>
+
+    <!-- MODAL 1: TẠO TICKET MỚI (KHUNG CỐ ĐỊNH 3 TẦNG: HEADER GHIM - THÂN CUỘN - FOOTER GHIM) -->
+    <div id="createModal" onclick="if (event.target === this) closeModal('createModal')" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[100] flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[92vh] sm:max-h-[90dvh] flex flex-col overflow-hidden">
+            <div class="shrink-0 flex items-center justify-between px-5 sm:px-6 py-4 border-b border-slate-200 bg-white">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-2xl bg-blue-50 text-[#166def] flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-plus-circle text-lg"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-bold text-base text-[#0b3875] truncate m-0">Tạo Ticket Chỉnh Sửa Học Liệu</h3>
+                        <p class="text-sm text-slate-600 truncate m-0">Góp ý &amp; nhiều ảnh minh họa sẽ được gửi lên Google Drive / Sheet</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('createModal')" class="p-2 text-slate-500 hover:text-slate-700 rounded-full hover:bg-slate-100 cursor-pointer shrink-0" title="Đóng (ESC)">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="createTicketForm" onsubmit="handleCreateTicket(event)" class="flex flex-col flex-1 min-h-0 overflow-hidden text-sm">
+                <div class="flex-1 min-h-0 overflow-y-auto px-5 sm:px-6 py-4 flex flex-col gap-4">
+                    <div id="createModalError" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 leading-relaxed">
+                        <div class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-triangle-exclamation text-rose-600 mt-1 shrink-0"></i>
+                            <div id="createModalErrorText" class="flex-1 font-medium"></div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="font-bold text-slate-700 block mb-1.5">Người gửi / Bộ phận <span class="text-rose-600">*</span></label>
+                            <input id="inputRequester" type="text" required placeholder="VD: Nguyễn Lê Nhật Vi (L&D)..."
+                                   class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#166def] outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-700 block mb-1.5">Chọn Bài Học / Phạm Vi <span class="text-rose-600">*</span></label>
+                            <select id="inputLesson" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#166def] outline-none text-sm">
+                                <option value="Toàn khóa: Bộ 3 Cẩm nang Tra cứu PDF (1.1E, 2.0E, 3.0E)">Toàn khóa: Bộ 3 Cẩm nang PDF (1.1E, 2.0E, 3.0E)</option>
+                                <option value="Toàn khóa: Bộ 3 Trang Showroom 1 Trang & Cổng Kế hoạch">Toàn khóa: Bộ 3 Trang Showroom &amp; Cổng Học viên</option>
+                                <option value="Bài 1.1: Tổng quan giải pháp KiotViet Retail và 6 bước demo">Bài 1.1: Tổng quan giải pháp &amp; 3 gói Retail</option>
+                                <option value="Bài 1.2: Thêm mới hàng hóa và nhập hàng ghi nhận công nợ">Bài 1.2: Thêm mới hàng hóa &amp; Nhập hàng</option>
+                                <option value="Bài 1.3: Bán hàng thanh toán kết hợp và trả hàng cơ bản">Bài 1.3: Bán hàng kết hợp &amp; Trả hàng</option>
+                                <option value="Bài 1.4: Quản lý công nợ nhà cung cấp và theo dõi báo cáo">Bài 1.4: Công nợ NCC &amp; 4 Báo cáo</option>
+                                <option value="Bài 1.5: Demo cơ động trên Mobile App KiotViet">Bài 1.5: Demo Mobile App KiotViet</option>
+                                <option value="Bài 1.6: Thực hành 6 bước liên hoàn và Kịch bản Demo 15 phút">Bài 1.6: Thực hành 6 bước &amp; Demo 15p</option>
+                                <option value="Bài 2.1: Bán hàng tốc độ, bán hàng Offline và xử lý đổi trả">Bài 2.1: Bán nhanh F6, Offline &amp; Đổi trả</option>
+                                <option value="Bài 2.2: Hàng dịch vụ và Thiết lập bảng giá sỉ/lẻ">Bài 2.2: Hàng Dịch vụ &amp; Bảng giá Sỉ/Lẻ</option>
+                                <option value="Bài 2.3: Kiểm kho cân bằng và Nhập hàng tặng 0đ">Bài 2.3: Kiểm kho &amp; Nhập hàng tặng 0đ</option>
+                                <option value="Bài 2.4: Nhóm khách VIP tự động, Sổ quỹ và Phân quyền ẩn giá vốn">Bài 2.4: Nhóm VIP, Sổ quỹ &amp; Ẩn Giá vốn</option>
+                                <option value="Bài 3.1–3.2: Import Hàng hóa & Tổng quan Thuế HKD">Bài 3.1–3.2: Import Excel &amp; Thuế HKD</option>
+                                <option value="Bài 3.3–3.7: Giới thiệu Phần cứng KiotViet">Bài 3.3–3.7: Giới thiệu 5 nhóm Phần cứng</option>
+                                <option value="Bài 3.8: Quản lý Mẫu in chi tiết">Bài 3.8: Quản lý Mẫu in (K80 / A4)</option>
+                                <option value="Toàn khóa học">Toàn khóa học / Tài liệu chung</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="font-bold text-slate-700 block mb-1.5">Học liệu cần sửa <span class="text-rose-600">*</span></label>
+                            <select id="inputModule" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#166def] outline-none text-sm">
+                                <option value="E - Cẩm nang PDF">E - Cẩm nang Tra cứu PDF</option>
+                                <option value="B - Web học liệu">B - Web học liệu tương tác</option>
+                                <option value="C - Quiz Đề mới">C - Hệ thống Đề Quiz mới</option>
+                                <option value="D - Phiếu Thực hành">D - Phiếu Thực hành (.docx)</option>
+                                <option value="F - Trang Kế hoạch">F - Trang Kế hoạch khóa học</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-700 block mb-1.5">Vị trí / Chặng / Trang</label>
+                            <input id="inputLocation" type="text" placeholder="VD: Trang 1 Mục 2, Chặng 3, Câu 5..."
+                                   class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#166def] outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="font-bold text-slate-700 block mb-1.5">Nội dung góp ý / yêu cầu sửa <span class="text-rose-600">*</span></label>
+                        <textarea id="inputDesc" rows="3" required placeholder="Ghi rõ điểm chưa hợp lý hoặc nội dung cần chỉnh sửa..."
+                                  class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#166def] outline-none text-sm"></textarea>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <label class="font-bold text-slate-700">Ảnh minh họa (dán <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-sm font-bold">Ctrl + V</kbd> / chọn nhiều ảnh)</label>
+                            <span id="pasteCountBadge" class="text-sm font-semibold text-slate-600">0 / 10 ảnh</span>
+                        </div>
+                        <input id="inputImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple class="hidden" onchange="handleImageFileSelect(this.files)">
+                        <div id="pasteZone" tabindex="0"
+                             ondragover="event.preventDefault(); this.classList.add('border-[#166def]','bg-blue-50/70');"
+                             ondragleave="this.classList.remove('border-[#166def]','bg-blue-50/70');"
+                             ondrop="handleImageDrop(event)"
+                             class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 hover:border-[#166def] transition-colors p-4 outline-none focus:border-[#166def] focus:bg-blue-50/40"
+                             onclick="if(attachedImages.length === 0) document.getElementById('inputImageFile').click()">
+                            <div id="pasteEmptyState" class="flex flex-col items-center justify-center gap-1.5 py-2 text-center cursor-pointer">
+                                <div class="w-9 h-9 rounded-xl bg-blue-100 text-[#166def] flex items-center justify-center text-base">
+                                    <i class="fa-regular fa-images"></i>
+                                </div>
+                                <div class="text-sm font-bold text-slate-700">
+                                    Bấm <kbd class="px-2 py-0.5 rounded bg-white border border-slate-300 font-bold text-[#0b3875]">Ctrl + V</kbd> nhiều lần để dán nhiều ảnh chụp màn hình
+                                </div>
+                                <div class="text-sm text-slate-600">
+                                    Hoặc kéo thả nhiều ảnh vào đây · <span class="text-[#166def] font-semibold underline">Chọn nhiều ảnh từ máy</span> (tối đa 10 ảnh)
+                                </div>
+                            </div>
+                            <div id="pastePreviewState" class="hidden flex flex-col gap-3" onclick="event.stopPropagation()">
+                                <div id="pastePreviewGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-sm pt-2 border-t border-slate-200">
+                                    <span id="pasteImageMeta" class="font-semibold text-[#047a2e] inline-flex items-center gap-1.5">
+                                        <i class="fa-solid fa-circle-check"></i> Sẵn sàng lưu Drive
+                                    </span>
+                                    <div class="flex items-center gap-2">
+                                        <button type="button" onclick="document.getElementById('inputImageFile').click()" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-100 text-[#166def] border border-blue-200 font-semibold cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>Thêm ảnh</button>
+                                        <button type="button" onclick="clearAllAttachedImages()" class="px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold cursor-pointer"><i class="fa-solid fa-trash-can mr-1"></i>Xóa tất cả</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-2.5">
+                            <textarea id="inputScreenshot" rows="1" placeholder="Hoặc dán 1 hay nhiều link ảnh có sẵn (mỗi link 1 dòng)..."
+                                      class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#166def] outline-none text-sm resize-y"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="shrink-0 flex items-center justify-between sm:justify-end gap-3 px-5 sm:px-6 py-3.5 border-t border-slate-200 bg-slate-50">
+                    <span class="text-sm text-slate-600 hidden sm:inline mr-auto"><i class="fa-solid fa-cloud-arrow-up text-[#166def] mr-1.5"></i>Ảnh tự lưu Google Drive khi gửi</span>
+                    <button type="button" onclick="closeModal('createModal')" class="px-4 py-2 rounded-full text-slate-700 hover:bg-slate-200 font-semibold cursor-pointer">Hủy</button>
+                    <button type="submit" id="btnSubmitCreate" class="px-5 py-2.5 rounded-full bg-[#166def] hover:bg-[#1258c2] text-white font-semibold shadow-xs flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-paper-plane"></i> Gửi Ticket
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: XÁC THỰC PIN & CẤU HÌNH WEBHOOK APPS SCRIPT -->
+    <div id="pinModal" onclick="if (event.target === this) closeModal('pinModal')" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[110] flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full max-h-[92vh] sm:max-h-[90dvh] overflow-y-auto p-6 text-center flex flex-col gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-[#166def] flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <h3 class="font-bold text-[#0b3875] text-lg m-0">Thiết Lập &amp; Kết Nối Apps Script</h3>
+            <p class="text-sm text-slate-600 leading-relaxed m-0">
+                Nhập mã PIN để bật quyền cài đặt L&amp;D và kéo thả Kanban. Cần gắn URL Ứng dụng web (Apps Script) để ghi thay đổi về Google Sheet.
+            </p>
+
+            <div class="text-left bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+                <label class="text-sm font-bold text-slate-700 block mb-1.5">URL Apps Script Webhook (<code class="text-sm">.../exec</code>)</label>
+                <div class="flex gap-2">
+                    <input id="webhookUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+                           class="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-[#166def]">
+                    <button type="button" onclick="saveWebhookUrlFromInput()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold cursor-pointer">Lưu URL</button>
+                </div>
+                <p class="text-sm text-slate-600 mt-2 mb-0">File code sẵn: <code class="bg-slate-200/70 px-1.5 rounded">gas_ticket_webhook_spcb_retail.js</code></p>
+            </div>
+
+            <input id="pinInput" type="password" maxlength="12" placeholder="Nhập mã PIN thiết lập"
+                   class="w-full text-center tracking-widest text-base font-bold py-2.5 bg-slate-50 border border-slate-300 rounded-xl outline-none focus:border-[#166def]">
+            <p id="pinError" class="text-rose-600 text-sm hidden font-semibold">Mã PIN không chính xác!</p>
+
+            <div class="flex items-center justify-center gap-2.5 pt-1">
+                <button type="button" onclick="closeModal('pinModal')" class="px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 rounded-full cursor-pointer">Đóng</button>
+                <button type="button" onclick="verifyPin()" class="px-5 py-2 text-sm font-semibold bg-[#166def] hover:bg-[#1258c2] text-white rounded-full cursor-pointer">Mở Khóa</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: CÀI ĐẶT L&D -->
+    <div id="planningModal" onclick="if (event.target === this) closeModal('planningModal')" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[105] flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-2xl w-full p-5 sm:p-6 flex flex-col gap-4 max-h-[92vh] sm:max-h-[90dvh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                <div class="flex items-center gap-2.5">
+                    <span id="planTicketIdBadge" class="px-3 py-1 rounded-full bg-blue-50 text-[#0b3875] border border-blue-200 font-bold text-sm">TK-RT-001</span>
+                    <h3 class="font-bold text-base text-[#0b3875] m-0">Cài Đặt &amp; Kế Hoạch Triển Khai (L&amp;D)</h3>
+                </div>
+                <button type="button" onclick="closeModal('planningModal')" class="p-2 text-slate-500 hover:text-slate-700 rounded-full hover:bg-slate-100 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-sm flex flex-col gap-2">
+                <div class="flex items-center justify-between text-slate-600 font-semibold">
+                    <span id="planTicketLesson">Bài học</span>
+                    <span id="planTicketModule" class="font-bold text-[#166def]">Học liệu</span>
+                </div>
+                <p id="planTicketDesc" class="font-medium text-slate-800 wrap-anywhere m-0">Nội dung yêu cầu</p>
+                <div id="planTicketScreenshotBox" class="pt-1 hidden flex flex-wrap gap-2"></div>
+            </div>
+
+            <form id="planningForm" onsubmit="handleSavePlanning(event)" class="flex flex-col gap-3.5 text-sm">
+                <input type="hidden" id="planTicketId">
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Người gửi</label>
+                    <input id="planRequester" type="text" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#166def] outline-none font-semibold text-slate-800 text-sm">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="font-bold text-slate-700 block mb-1">Trạng thái xử lý</label>
+                        <select id="planStatus" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#166def] outline-none font-semibold text-sm">
+                            <option value="Mới tạo">Mới tạo</option>
+                            <option value="Đang xử lý">Đang xử lý</option>
+                            <option value="Chờ nghiệm thu">Chờ nghiệm thu</option>
+                            <option value="Hoàn thành">Hoàn thành</option>
+                            <option value="Backlog">Backlog</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-700 block mb-1">Tính khả thi</label>
+                        <select id="planFeasibility" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#166def] outline-none text-sm">
+                            <option value="Khả thi - Làm ngay">Khả thi - Làm ngay</option>
+                            <option value="Cần đối chiếu giáo án">Cần đối chiếu giáo án</option>
+                            <option value="Lệch logic thực tế">Lệch logic thực tế</option>
+                            <option value="Chờ phản hồi thêm">Chờ phản hồi thêm</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Kế hoạch triển khai &amp; File xử lý</label>
+                    <input id="planActionPlan" type="text" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#166def] outline-none text-sm">
+                </div>
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Link nghiệm thu</label>
+                    <input id="planResolutionLink" type="url" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#166def] outline-none text-sm">
+                </div>
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Ảnh bằng chứng đã xử lý (URL)</label>
+                    <input id="planProofImageUrl" type="text" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#166def] outline-none text-sm">
+                </div>
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Phản hồi / Ghi chú của L&amp;D</label>
+                    <textarea id="planLndNote" rows="2" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#166def] outline-none font-medium text-sm"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200">
+                    <button type="button" onclick="closeModal('planningModal')" class="px-4 py-2 rounded-full text-slate-700 hover:bg-slate-100 font-semibold cursor-pointer">Đóng</button>
+                    <button type="submit" id="btnSavePlan" class="px-5 py-2.5 rounded-full bg-[#166def] hover:bg-[#1258c2] text-white font-semibold flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-floppy-disk"></i> Lưu Cài Đặt
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: NGHIỆM THU & ĐÁNH GIÁ -->
+    <div id="csatModal" onclick="if (event.target === this) closeModal('csatModal')" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[105] flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-lg w-full p-5 sm:p-6 flex flex-col gap-4 max-h-[92vh] sm:max-h-[90dvh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-star text-base"></i></div>
+                    <div>
+                        <h3 class="font-bold text-base text-[#0b3875] m-0">Đánh Giá &amp; Nghiệm Thu Học Liệu</h3>
+                        <p class="text-sm text-slate-600 m-0">Kiểm tra sản phẩm đã cập nhật và chấm sao hài lòng</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('csatModal')" class="p-2 text-slate-500 hover:text-slate-700 rounded-full hover:bg-slate-100 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-sm flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                    <span id="csatTicketId" class="font-bold text-[#166def]">TK-RT-001</span>
+                    <span id="csatTicketModule" class="font-semibold text-slate-600">E - Cẩm nang PDF</span>
+                </div>
+                <div id="csatTicketDesc" class="text-slate-700 leading-relaxed">--</div>
+                <div id="csatResolutionBox" class="pt-2.5 border-t border-slate-200 flex items-center justify-between gap-2 flex-wrap">
+                    <span class="text-sm font-semibold text-slate-600">Sản phẩm đã cập nhật:</span>
+                    <a id="csatResolutionLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#166def] text-white font-semibold text-sm hover:bg-[#1258c2]">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Xem nội dung
+                    </a>
+                </div>
+            </div>
+
+            <form id="csatForm" onsubmit="handleSaveCsat(event)" class="flex flex-col gap-3.5 text-sm">
+                <input type="hidden" id="csatTicketIdInput">
+                <div class="text-center py-3 bg-slate-50 rounded-2xl border border-slate-200">
+                    <span class="font-bold text-slate-700 block mb-2">Mức độ hài lòng của bạn</span>
+                    <div class="star-rating flex items-center justify-center gap-2.5 text-2xl text-slate-300">
+                        <i class="fa-solid fa-star" data-val="1" onclick="setCsatStar(1)"></i>
+                        <i class="fa-solid fa-star" data-val="2" onclick="setCsatStar(2)"></i>
+                        <i class="fa-solid fa-star" data-val="3" onclick="setCsatStar(3)"></i>
+                        <i class="fa-solid fa-star" data-val="4" onclick="setCsatStar(4)"></i>
+                        <i class="fa-solid fa-star" data-val="5" onclick="setCsatStar(5)"></i>
+                    </div>
+                    <span id="csatStarText" class="text-sm font-bold text-[#92400e] block mt-2">Chọn số sao để đánh giá</span>
+                    <input type="hidden" id="csatScoreVal" value="5">
+                </div>
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Nhận xét nghiệm thu (nếu có)</label>
+                    <textarea id="csatFeedbackInput" rows="2" placeholder="VD: Giao diện đã thoáng và dễ đọc hơn nhiều..."
+                              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#166def] outline-none text-sm"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200">
+                    <button type="button" onclick="closeModal('csatModal')" class="px-4 py-2 rounded-full text-slate-700 hover:bg-slate-100 font-semibold cursor-pointer">Hủy</button>
+                    <button type="submit" id="btnSubmitCsat" class="px-5 py-2.5 rounded-full bg-[#166def] hover:bg-[#1258c2] text-white font-semibold flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-check-circle"></i> Xác Nhận Nghiệm Thu
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 5: XEM CHI TIẾT TICKET -->
+    <div id="ticketDetailModal" onclick="if (event.target === this) closeModal('ticketDetailModal')"
+         class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[104] flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-2xl w-full p-5 sm:p-6 flex flex-col gap-4 max-h-[92vh] sm:max-h-[90dvh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-slate-200">
+                <div class="flex flex-col gap-2 min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="detailTicketId" class="px-3 py-1 rounded-full bg-[#166def] text-white font-bold text-sm">TK-RT-001</span>
+                        <span id="detailTicketStatus" class="px-3 py-1 rounded-full text-sm font-bold status-review">Chờ nghiệm thu</span>
+                        <span id="detailTicketPriority" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold text-sm border border-slate-200">P1 - Khẩn cấp</span>
+                    </div>
+                    <h3 id="detailTicketLesson" class="font-bold text-base sm:text-lg text-[#0b3875] leading-snug m-0 wrap-anywhere">--</h3>
+                </div>
+                <button type="button" onclick="closeModal('ticketDetailModal')" class="p-2 text-slate-500 hover:text-slate-700 rounded-full hover:bg-slate-100 shrink-0 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-sm">
+                <div class="flex items-center gap-2.5"><i class="fa-solid fa-user-pen text-[#166def] w-4 text-center"></i><div><span class="text-sm text-slate-500 block">Người gửi / Bộ phận</span><span id="detailTicketRequester" class="font-semibold text-slate-800">--</span></div></div>
+                <div class="flex items-center gap-2.5"><i class="fa-regular fa-clock text-[#166def] w-4 text-center"></i><div><span class="text-sm text-slate-500 block">Thời gian tạo</span><span id="detailTicketTimestamp" class="font-semibold text-slate-800">--</span></div></div>
+                <div class="flex items-center gap-2.5"><i class="fa-solid fa-layer-group text-[#166def] w-4 text-center"></i><div><span class="text-sm text-slate-500 block">Học liệu / Phân loại</span><span id="detailTicketModule" class="font-semibold text-slate-800">--</span></div></div>
+                <div class="flex items-center gap-2.5"><i class="fa-solid fa-location-dot text-[#166def] w-4 text-center"></i><div><span class="text-sm text-slate-500 block">Vị trí / Trang / Chặng</span><span id="detailTicketLocation" class="font-semibold text-slate-800">--</span></div></div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <span class="text-sm font-bold text-[#0b3875] flex items-center gap-1.5"><i class="fa-solid fa-file-lines text-[#166def]"></i> Nội dung góp ý chi tiết</span>
+                <div id="detailTicketDesc" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-[15px] text-slate-800 leading-relaxed">--</div>
+                <div id="detailScreenshotBox" class="hidden pt-1 flex flex-col gap-2">
+                    <div id="detailScreenshotGallery" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 border-l-4 border-l-[#166def] flex flex-col gap-2.5 text-sm">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <span class="font-bold text-[#0b3875] flex items-center gap-1.5"><i class="fa-solid fa-screwdriver-wrench text-[#166def]"></i> Phản hồi từ L&amp;D</span>
+                    <span id="detailFeasibility" class="px-3 py-0.5 rounded-full bg-white text-[#0b3875] font-semibold text-sm border border-blue-200">--</span>
+                </div>
+                <div id="detailActionPlanWrap" class="hidden">
+                    <span class="text-sm font-semibold text-slate-600 block mb-0.5">Kế hoạch triển khai &amp; File xử lý:</span>
+                    <p id="detailActionPlan" class="text-[#047a2e] font-semibold leading-relaxed whitespace-pre-line wrap-anywhere m-0">--</p>
+                </div>
+                <div>
+                    <span class="text-sm font-semibold text-slate-600 block mb-1">Kết quả xử lý:</span>
+                    <div id="detailLndNote" class="text-slate-800 leading-relaxed text-[15px]">--</div>
+                </div>
+                <div id="detailProofImageWrap" class="hidden pt-1 flex flex-col gap-1.5">
+                    <img id="detailProofImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Ảnh bằng chứng" class="w-full max-h-[340px] object-contain rounded-xl border border-slate-200 bg-white p-2">
+                </div>
+                <div id="detailResolutionBox" class="hidden pt-3 border-t border-slate-200 flex items-center justify-between gap-2 flex-wrap">
+                    <span class="text-sm font-semibold text-slate-600">Sản phẩm kiểm tra &amp; nghiệm thu:</span>
+                    <a id="detailResolutionLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#166def] text-white font-semibold text-sm hover:bg-[#1258c2]">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Mở xem kết quả
+                    </a>
+                </div>
+            </div>
+
+            <div class="bg-amber-50/70 p-4 rounded-2xl border border-amber-200 flex flex-col gap-1 text-sm">
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-[#92400e] flex items-center gap-1.5"><i class="fa-solid fa-star text-amber-500"></i> Nghiệm thu &amp; Đánh giá (CSAT)</span>
+                    <span id="detailCsatScore" class="font-bold text-[#92400e]">Chưa đánh giá</span>
+                </div>
+                <p id="detailReviewerFeedback" class="text-slate-700 italic hidden m-0"></p>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200 flex-wrap">
+                <button id="detailPlanBtn" type="button" class="hidden px-4 py-2 rounded-full bg-white hover:bg-slate-50 text-[#166def] font-semibold text-sm border border-blue-200 flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-gear"></i> Cài đặt L&amp;D
+                </button>
+                <button id="detailCsatBtn" type="button" class="px-4 py-2 rounded-full bg-[#166def] hover:bg-[#1258c2] text-white font-semibold text-sm flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-star"></i> Nghiệm thu &amp; Đánh giá
+                </button>
+                <button type="button" onclick="closeModal('ticketDetailModal')" class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm cursor-pointer">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed top-8 left-1/2 -translate-x-1/2 z-[200] bg-slate-900 text-white px-5 py-3 rounded-2xl text-sm font-semibold shadow-2xl border border-slate-700 flex items-center gap-2.5 opacity-0 -translate-y-4 pointer-events-none transition-all duration-300">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-base" id="toastIcon"></i>
+        <span id="toastMsg">Thành công!</span>
+    </div>
+
+    <script>
+        const SPREADSHEET_ID = '1NTW_pwOn-rXqxgrTxjQcZxHIJFREItI8HW9tDXcB30A';
+        const GVIZ_CSV_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=Review_Tickets`;
+        const LOCAL_STORAGE_KEY = 'kiotviet_spcb_retail_tickets_v2';
+        const WEBHOOK_STORAGE_KEY = 'kiotviet_spcb_retail_gas_url';
+        const HARDCODED_GAS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzjBAzbNvb8fVYGy_uw1zrYDF0gvYu0-rL8XRrDWHIhlUN5nO7gXtmgAHUPRHkZ2fim2A/exec';
+
+        const DEFAULT_INITIAL_TICKETS = [];
+
+        let adminPin = '';
+        let isPinVerified = false;
+        let allTickets = [];
+        let currentView = 'table';
+        let draggedTicketId = null;
+
+        function getWebhookUrl() {
+            if (HARDCODED_GAS_WEBHOOK_URL) return HARDCODED_GAS_WEBHOOK_URL.trim();
+            try { return (localStorage.getItem(WEBHOOK_STORAGE_KEY) || '').trim(); } catch (e) { return ''; }
+        }
+
+        function updateWebhookBanner() {
+            const banner = document.getElementById('webhookBanner');
+            if (!banner) return;
+            banner.classList.toggle('hidden', !!getWebhookUrl());
+        }
+
+        function saveWebhookUrlFromInput() {
+            const val = (document.getElementById('webhookUrlInput').value || '').trim();
+            if (val && !val.startsWith('https://script.google.com/macros/')) {
+                showToast('URL phải bắt đầu bằng https://script.google.com/macros/...', 'error');
+                return;
+            }
+            try {
+                if (val) localStorage.setItem(WEBHOOK_STORAGE_KEY, val);
+                else localStorage.removeItem(WEBHOOK_STORAGE_KEY);
+            } catch (e) {}
+            updateWebhookBanner();
+            showToast(val ? 'Đã lưu URL Webhook Apps Script!' : 'Đã xóa URL Webhook cục bộ.', 'success');
+        }
+
+        function openWebhookGuide() {
+            document.getElementById('webhookUrlInput').value = getWebhookUrl();
+            openModal('pinModal');
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function formatDisplayTimestamp(ts) {
+            if (!ts) return '';
+            const raw = String(ts).trim();
+            if (/^\d{4}-\d{2}-\d{2}T/.test(raw)) {
+                const d = new Date(raw);
+                if (!isNaN(d.getTime())) {
+                    const pad = n => (n < 10 ? '0' + n : n);
+                    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+                }
+            }
+            return raw;
+        }
+
+        function getDriveImagePreviewUrl(url) {
+            if (!url) return '';
+            const u = String(url).trim();
+            const m = u.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i) || u.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/i);
+            if (m) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200`;
+            if (/\.(png|jpe?g|webp|gif)(\?|#|$)/i.test(u)) return u;
+            return '';
+        }
+
+        function parseImageUrls(raw) {
+            if (!raw) return [];
+            const seen = {};
+            const out = [];
+            String(raw).trim().split(/[\r\n,\s]+/).forEach(part => {
+                const u = part.trim();
+                if (/^https?:\/\//i.test(u) && !seen[u]) {
+                    seen[u] = true;
+                    out.push(u);
+                }
+            });
+            return out;
+        }
+
+        function formatMultiSentenceHtml(text) {
+            if (!text) return '';
+            return String(text).replace(/\r\n/g, '\n').split(/\n+/).map(s => s.trim()).filter(Boolean)
+                .map(p => `<p class="mb-2 last:mb-0 leading-relaxed wrap-anywhere">${escapeHtml(p)}</p>`).join('');
+        }
+
+        function normalizeStatus(st) {
+            const s = String(st || '').trim();
+            if (!s || s === 'Mới tạo' || s === 'Mới tiếp nhận') return 'Mới tạo';
+            if (s === 'Đang xử lý' || s === 'Đang phân tích' || s === 'Đang sửa đổi') return 'Đang xử lý';
+            if (s === 'Chờ nghiệm thu' || s === 'Chờ review' || s === 'Đã sửa') return 'Chờ nghiệm thu';
+            if (s === 'Hoàn thành' || s.includes('Đã nghiệm thu') || s === 'Đã đóng') return 'Hoàn thành';
+            if (s === 'Backlog' || s.includes('Từ chối') || s.includes('Tạm hoãn')) return 'Backlog';
+            return s;
+        }
+
+        function getStatusClassName(normStatus) {
+            if (normStatus === 'Đang xử lý') return 'status-progress';
+            if (normStatus === 'Chờ nghiệm thu') return 'status-review';
+            if (normStatus === 'Hoàn thành') return 'status-closed';
+            if (normStatus === 'Backlog') return 'status-backlog';
+            return 'status-new';
+        }
+
+        function sortTicketsDescending(list) {
+            if (!Array.isArray(list)) return [];
+            return [...list].sort((a, b) => {
+                const numA = parseInt(String(a.id || '').replace(/\D/g, ''), 10) || 0;
+                const numB = parseInt(String(b.id || '').replace(/\D/g, ''), 10) || 0;
+                if (numB !== numA) return numB - numA;
+                return String(b.timestamp || '').localeCompare(String(a.timestamp || ''));
+            });
+        }
+
+        function saveToLocalStorage() {
+            try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(allTickets)); } catch (e) {}
+        }
+
+        function loadFromLocalStorage() {
+            try {
+                const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
+                const parsed = cached ? JSON.parse(cached) : null;
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    allTickets = sortTicketsDescending(parsed.map(t => ({ ...t, status: normalizeStatus(t.status) })));
+                } else {
+                    allTickets = sortTicketsDescending(DEFAULT_INITIAL_TICKETS.map(t => ({ ...t })));
+                }
+            } catch (e) {
+                allTickets = sortTicketsDescending(DEFAULT_INITIAL_TICKETS.map(t => ({ ...t })));
+            }
+            updateMetrics();
+            applyFilters();
+        }
+
+        async function loadTickets() {
+            const icon = document.getElementById('reloadIcon');
+            if (icon) icon.classList.add('fa-spin');
+            const applyFetched = (fetched) => {
+                if (icon) icon.classList.remove('fa-spin');
+                if (Array.isArray(fetched)) {
+                    allTickets = sortTicketsDescending(fetched.map(t => ({ ...t, status: normalizeStatus(t.status) })));
+                    saveToLocalStorage();
+                    updateMetrics();
+                    applyFilters();
+                }
+            };
+
+            const gasUrl = getWebhookUrl();
+            if (gasUrl) {
+                try {
+                    const res = await fetch(`${gasUrl}?_ts=${Date.now()}`);
+                    if (res.ok) {
+                        const json = await res.json();
+                        if (json && json.status === 'success' && Array.isArray(json.tickets)) {
+                            applyFetched(json.tickets);
+                            return;
+                        }
+                    }
+                } catch (e) {
+                    console.warn('Chuyển sang đọc qua Gviz CSV:', e);
+                }
+            }
+
+            Papa.parse(`${GVIZ_CSV_URL}&_ts=${Date.now()}`, {
+                download: true,
+                header: true,
+                skipEmptyLines: true,
+                complete: function (results) {
+                    if (icon) icon.classList.remove('fa-spin');
+                    if (Array.isArray(results.data)) {
+                        const fetched = results.data.map(item => ({
+                            id: item['Mã Ticket'] || '',
+                            timestamp: item['Thời gian tạo'] || '',
+                            requester: item['Người gửi / Bộ phận'] || '',
+                            lesson: item['Bài học'] || '',
+                            module: item['Học liệu / Phân loại'] || '',
+                            location: item['Vị trí / Chặng / Mục'] || '',
+                            issue_desc: item['Nội dung yêu cầu sửa'] || '',
+                            screenshot_url: item['Hình ảnh minh họa'] || '',
+                            status: normalizeStatus(item['Trạng thái xử lý'] || 'Mới tạo'),
+                            feasibility: item['Tính khả thi'] || 'Chờ phân tích',
+                            priority: item['Mức độ ưu tiên'] || 'P2 - Tiêu chuẩn',
+                            action_plan: item['Kế hoạch triển khai & File xử lý'] || '',
+                            resolution_link: item['Link nghiệm thu'] || '',
+                            lnd_note: item['Ghi chú phản hồi của L&D'] || '',
+                            csat_score: item['Đánh giá hài lòng (CSAT)'] || 'Chưa đánh giá',
+                            reviewer_feedback: item['Ý kiến khi nghiệm thu'] || '',
+                            proof_image_url: item['Ảnh bằng chứng đã xử lý'] || ''
+                        })).filter(t => t.id && t.id.startsWith('TK-'));
+                        applyFetched(fetched);
+                    }
+                },
+                error: function (err) {
+                    if (icon) icon.classList.remove('fa-spin');
+                    console.warn('Lỗi đọc Gviz CSV:', err);
+                }
+            });
+        }
+
+        function updateMetrics() {
+            const active = allTickets.filter(t => normalizeStatus(t.status) !== 'Backlog');
+            document.getElementById('metricTotal').textContent = active.length;
+            document.getElementById('metricNew').textContent = active.filter(t => normalizeStatus(t.status) === 'Mới tạo').length;
+            document.getElementById('metricReview').textContent = active.filter(t => normalizeStatus(t.status) === 'Chờ nghiệm thu').length;
+            let ratedCount = 0, starSum = 0;
+            active.forEach(t => {
+                const c = t.csat_score || '';
+                for (let s = 5; s >= 1; s--) {
+                    if (c.includes(`${s} sao`)) { ratedCount++; starSum += s; break; }
+                }
+            });
+            document.getElementById('metricRating').textContent = ratedCount > 0 ? `${(starSum / ratedCount).toFixed(1)} ⭐ (${ratedCount})` : 'Chưa có';
+        }
+
+        function applyFilters() {
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+            const lv = document.getElementById('filterLesson').value;
+            const mv = document.getElementById('filterModule').value;
+            const sv = document.getElementById('filterStatus').value;
+
+            const filteredKanban = sortTicketsDescending(allTickets).filter(t => {
+                const ns = normalizeStatus(t.status);
+                if (lv !== 'ALL' && !t.lesson.includes(lv)) return false;
+                if (mv !== 'ALL' && !t.module.includes(mv)) return false;
+                if (sv !== 'ALL' && ns !== sv) return false;
+                if (q) {
+                    const hay = `${t.id} ${t.lesson} ${t.issue_desc} ${t.requester} ${t.lnd_note || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            const filteredTable = filteredKanban.filter(t => sv === 'Backlog' || normalizeStatus(t.status) !== 'Backlog');
+            renderTable(filteredTable);
+            renderKanban(filteredKanban);
+        }
+
+        function renderTable(tickets) {
+            const tbody = document.getElementById('ticketsTableBody');
+            if (!tickets.length) {
+                const emptyText = allTickets.length === 0
+                    ? 'Chưa có ticket nào. Bấm nút <b>+ Tạo Ticket</b> ở góc trên phải để tạo ticket đầu tiên (TK-RT-001).'
+                    : 'Không tìm thấy ticket nào khớp bộ lọc.';
+                tbody.innerHTML = `<tr><td colspan="5" class="py-12 text-center text-slate-500 text-base">${emptyText}</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = tickets.map(t => {
+                const ns = normalizeStatus(t.status);
+                const statusClass = getStatusClassName(ns);
+                const imgUrls = parseImageUrls(t.screenshot_url);
+                let origImgHtml = '';
+                if (imgUrls.length === 1) {
+                    origImgHtml = `<div class="mt-2.5 flex flex-wrap gap-2">
+                        <a href="${escapeHtml(imgUrls[0])}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 hover:bg-[#166def] text-slate-700 hover:text-white font-semibold text-sm border border-slate-200"><i class="fa-regular fa-image"></i> Xem ảnh</a>
+                    </div>`;
+                } else if (imgUrls.length > 1) {
+                    origImgHtml = `<div class="mt-2.5 flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="openDetailModal('${t.id}')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 hover:bg-[#166def] text-[#0b3875] hover:text-white font-semibold text-sm border border-blue-200 cursor-pointer"><i class="fa-regular fa-images"></i> Xem ${imgUrls.length} ảnh</button>
+                        ${imgUrls.map((u, idx) => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm border border-slate-200">#${idx + 1}</a>`).join('')}
+                    </div>`;
+                }
+                const resBtn = (t.resolution_link && t.resolution_link.startsWith('http'))
+                    ? `<a href="${escapeHtml(t.resolution_link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#166def] hover:bg-[#1258c2] text-white font-semibold text-sm"><i class="fa-solid fa-arrow-up-right-from-square"></i> Mở kết quả</a>` : '';
+                const detailBtn = `<button type="button" onclick="openDetailModal('${t.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-slate-100 text-[#0b3875] border border-slate-300 font-semibold text-sm cursor-pointer"><i class="fa-solid fa-circle-info text-[#166def]"></i> Chi tiết</button>`;
+                const lndNoteHtml = t.lnd_note
+                    ? `<div class="text-slate-800 bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-sm wrap-anywhere">${formatMultiSentenceHtml(t.lnd_note)}<div class="mt-2.5 pt-2.5 border-t border-slate-200 flex items-center gap-2 flex-wrap">${resBtn}${detailBtn}</div></div>`
+                    : `<div class="text-sm"><span class="text-slate-500 italic block mb-2.5">Chưa có phản hồi</span>${detailBtn}</div>`;
+                const csatText = t.csat_score || 'Chưa đánh giá';
+                const ratingBadge = csatText.includes('sao')
+                    ? `<span class="font-bold text-[#92400e] block text-sm mb-1.5">${escapeHtml(csatText.split(' ')[0])}</span>`
+                    : '<span class="text-slate-500 text-sm block mb-1.5">Chưa đánh giá</span>';
+                const settingBtn = isPinVerified ? `<button type="button" onclick="openPlanningFormById('${t.id}')" class="px-2.5 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-[#166def] font-semibold text-sm border border-blue-200 cursor-pointer" title="Cài đặt L&amp;D"><i class="fa-solid fa-gear"></i></button>` : '';
+                return `
+                    <tr class="hover:bg-slate-50/70 transition-colors align-top">
+                        <td onclick="openDetailModal('${t.id}')" class="py-4 px-5 cursor-pointer group align-top wrap-anywhere">
+                            <div class="flex flex-col gap-2 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-bold text-[#166def] text-sm group-hover:underline">${t.id}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(t.module)}</span>
+                                </div>
+                                ${t.location ? `<div class="text-sm font-medium text-[#0b3875] wrap-anywhere">${escapeHtml(t.location)}</div>` : ''}
+                                <div class="font-bold text-[#0b3875] group-hover:text-[#166def] text-sm leading-snug wrap-anywhere">${escapeHtml(t.lesson)}</div>
+                                <div class="text-sm text-slate-600 flex items-center gap-2 flex-wrap">
+                                    <span class="font-semibold text-slate-700 wrap-anywhere"><i class="fa-solid fa-user-pen text-[#166def] mr-1"></i>${escapeHtml(t.requester)}</span>
+                                    <span class="text-slate-500 whitespace-nowrap"><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(formatDisplayTimestamp(t.timestamp))}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-4 px-5 align-top wrap-anywhere"><div class="text-slate-800 text-[15px] min-w-0 wrap-anywhere">${formatMultiSentenceHtml(t.issue_desc)}</div>${origImgHtml}</td>
+                        <td class="py-4 px-5 align-top wrap-anywhere">${lndNoteHtml}</td>
+                        <td class="py-4 px-3 align-top text-center"><span class="inline-block px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap ${statusClass}">${ns}</span></td>
+                        <td class="py-4 px-3 align-top text-center">
+                            <div class="flex flex-col items-center justify-center">
+                                ${ratingBadge}
+                                <div class="flex items-center gap-1.5 mt-0.5">
+                                    ${settingBtn}
+                                    <button type="button" onclick="openCsatModal('${t.id}')" class="px-3 py-1.5 rounded-full bg-white hover:bg-amber-50 text-[#92400e] font-semibold text-sm border border-amber-300 cursor-pointer"><i class="fa-solid fa-star text-amber-500 mr-1"></i>Đánh giá</button>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>`;
+            }).join('');
+        }
+
+        function renderKanban(tickets) {
+            const cols = {
+                'Mới tạo': { el: document.getElementById('colNew'), c: document.getElementById('countColNew') },
+                'Đang xử lý': { el: document.getElementById('colProgress'), c: document.getElementById('countColProgress') },
+                'Chờ nghiệm thu': { el: document.getElementById('colReview'), c: document.getElementById('countColReview') },
+                'Hoàn thành': { el: document.getElementById('colClosed'), c: document.getElementById('countColClosed') },
+                'Backlog': { el: document.getElementById('colBacklog'), c: document.getElementById('countColBacklog') }
+            };
+            Object.keys(cols).forEach(st => {
+                const list = tickets.filter(t => normalizeStatus(t.status) === st);
+                cols[st].c.textContent = list.length;
+                cols[st].el.innerHTML = list.map(t => {
+                    const imgCount = parseImageUrls(t.screenshot_url).length;
+                    return `
+                    <div draggable="${isPinVerified}" ondragstart="handleDragStart(event, '${t.id}')" onclick="openDetailModal('${t.id}')"
+                         class="ticket-card bg-white p-4 rounded-2xl border border-slate-200 flex flex-col gap-2 cursor-pointer">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="font-bold text-[#166def]">${t.id}</span>
+                            <div class="flex items-center gap-1.5">
+                                ${imgCount > 0 ? `<span class="px-2 py-0.5 rounded-full text-sm font-semibold bg-blue-50 text-[#166def]"><i class="fa-regular fa-images mr-1"></i>${imgCount}</span>` : ''}
+                                <span class="px-2 py-0.5 rounded-full text-sm font-semibold bg-slate-100 text-slate-700">${escapeHtml(t.module.split('-')[0])}</span>
+                            </div>
+                        </div>
+                        <div class="text-sm font-bold text-[#0b3875] line-clamp-1 wrap-anywhere">${escapeHtml(t.lesson)}</div>
+                        <p class="text-sm text-slate-600 line-clamp-2 wrap-anywhere m-0">${escapeHtml(t.issue_desc)}</p>
+                        ${t.lnd_note ? `<p class="text-sm text-[#0b3875] font-medium bg-blue-50/70 p-2 rounded-xl line-clamp-2 wrap-anywhere m-0"><i class="fa-solid fa-comment-dots text-[#166def] mr-1"></i>${escapeHtml(t.lnd_note)}</p>` : ''}
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-sm">
+                            <span class="text-slate-600 font-semibold truncate max-w-[150px]"><i class="fa-solid fa-user-pen text-[#166def] mr-1"></i>${escapeHtml(t.requester)}</span>
+                            <button type="button" onclick="event.stopPropagation(); openCsatModal('${t.id}')" class="p-1 text-slate-400 hover:text-amber-500 cursor-pointer"><i class="fa-solid fa-star"></i></button>
+                        </div>
+                    </div>`;
+                }).join('') || '<div class="text-center text-slate-500 text-sm py-8 italic">Trống</div>';
+            });
+        }
+
+        function handleDragStart(e, id) { if (!isPinVerified) return; draggedTicketId = id; e.dataTransfer.setData('text/plain', id); }
+        function allowDrop(e) { if (!isPinVerified) return; e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+        function clearDrop(e) { e.currentTarget.classList.remove('drag-over'); }
+        function handleDropCard(e, targetStatus) {
+            if (!isPinVerified) return;
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            const id = draggedTicketId || e.dataTransfer.getData('text/plain');
+            const t = allTickets.find(x => x.id === id);
+            if (!t) return;
+            t.status = normalizeStatus(targetStatus);
+            saveToLocalStorage();
+            updateMetrics();
+            applyFilters();
+            const gasUrl = getWebhookUrl();
+            if (gasUrl) {
+                fetch(gasUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'update_planning', pin: adminPin, ticket_id: t.id, status: targetStatus }) });
+            }
+            showToast(`Đã chuyển ${t.id} sang "${targetStatus}"!`, 'success');
+        }
+
+        function switchView(view) {
+            currentView = view;
+            const tSec = document.getElementById('tableViewSection');
+            const kSec = document.getElementById('kanbanViewSection');
+            const bT = document.getElementById('btnViewTable');
+            const bK = document.getElementById('btnViewKanban');
+            tSec.classList.toggle('hidden', view !== 'table');
+            kSec.classList.toggle('hidden', view !== 'kanban');
+            bT.className = view === 'table' ? 'px-3 py-1.5 rounded-lg text-sm font-semibold bg-white text-[#166def] shadow-xs cursor-pointer' : 'px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-700 cursor-pointer';
+            bK.className = view === 'kanban' ? 'px-3 py-1.5 rounded-lg text-sm font-semibold bg-white text-[#166def] shadow-xs cursor-pointer' : 'px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-700 cursor-pointer';
+        }
+
+        const MODAL_IDS = ['createModal', 'pinModal', 'planningModal', 'csatModal', 'ticketDetailModal'];
+        const MAX_IMAGES_PER_TICKET = 10;
+        let attachedImages = [];
+
+        function syncBodyScrollLock() {
+            const anyOpen = MODAL_IDS.some(id => {
+                const el = document.getElementById(id);
+                return el && !el.classList.contains('hidden');
+            });
+            document.body.style.overflow = anyOpen ? 'hidden' : '';
+        }
+
+        function openModal(id) {
+            document.getElementById(id)?.classList.remove('hidden');
+            syncBodyScrollLock();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id)?.classList.add('hidden');
+            syncBodyScrollLock();
+        }
+
+        function openCreateModal() {
+            const errBox = document.getElementById('createModalError');
+            const errText = document.getElementById('createModalErrorText');
+            if (errBox) errBox.classList.add('hidden');
+            if (errText) errText.textContent = '';
+            renderAttachedImages();
+            openModal('createModal');
+        }
+
+        function renderAttachedImages() {
+            const emptyEl = document.getElementById('pasteEmptyState');
+            const prevEl = document.getElementById('pastePreviewState');
+            const gridEl = document.getElementById('pastePreviewGrid');
+            const metaEl = document.getElementById('pasteImageMeta');
+            const badgeEl = document.getElementById('pasteCountBadge');
+
+            if (badgeEl) badgeEl.textContent = `${attachedImages.length} / ${MAX_IMAGES_PER_TICKET} ảnh`;
+            if (!emptyEl || !prevEl || !gridEl) return;
+
+            if (attachedImages.length === 0) {
+                gridEl.innerHTML = '';
+                prevEl.classList.add('hidden');
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            prevEl.classList.remove('hidden');
+            const totalKb = attachedImages.reduce((acc, it) => acc + (it.sizeKb || 0), 0);
+            if (metaEl) {
+                metaEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> Đã chọn <b>${attachedImages.length} ảnh</b> (~${totalKb} KB) — tự lưu Google Drive`;
+            }
+            gridEl.innerHTML = attachedImages.map((img, idx) => `
+                <div class="relative group rounded-xl border border-slate-200 bg-white overflow-hidden flex flex-col">
+                    <div class="h-24 bg-slate-100 flex items-center justify-center overflow-hidden">
+                        <img src="${img.previewUrl}" alt="Ảnh ${idx + 1}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="px-2.5 py-1.5 flex items-center justify-between text-sm bg-white border-t border-slate-100">
+                        <span class="font-bold text-[#0b3875]">Ảnh ${idx + 1}</span>
+                        <span class="text-slate-500">~${img.sizeKb} KB</span>
+                    </div>
+                    <button type="button" onclick="removeAttachedImage(${idx})" title="Xóa ảnh ${idx + 1}"
+                            class="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-slate-900/75 hover:bg-rose-600 text-white text-sm flex items-center justify-center shadow-sm cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function removeAttachedImage(idx) {
+            attachedImages.splice(idx, 1);
+            renderAttachedImages();
+        }
+
+        function clearAllAttachedImages() {
+            attachedImages = [];
+            const fileInput = document.getElementById('inputImageFile');
+            if (fileInput) fileInput.value = '';
+            renderAttachedImages();
+        }
+
+        function compressImageFileToState(file) {
+            return new Promise(resolve => {
+                if (!file || !file.type || !file.type.startsWith('image/')) {
+                    resolve(null);
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    const img = new Image();
+                    img.onload = function () {
+                        const maxW = 1600;
+                        const scale = img.width > maxW ? (maxW / img.width) : 1;
+                        const w = Math.max(1, Math.round(img.width * scale));
+                        const h = Math.max(1, Math.round(img.height * scale));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                        const b64 = dataUrl.split(',')[1] || '';
+                        const kb = Math.max(1, Math.round((b64.length * 3) / 4 / 1024));
+                        resolve({ base64: b64, mime: 'image/jpeg', previewUrl: dataUrl, sizeKb: kb, width: w, height: h });
+                    };
+                    img.onerror = () => resolve(null);
+                    img.src = ev.target.result;
+                };
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function addImagesFromFiles(fileList) {
+            const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith('image/'));
+            if (files.length === 0) {
+                showToast('Vui lòng chọn hoặc dán đúng định dạng ảnh (PNG, JPG, WEBP).', 'error');
+                return;
+            }
+            const remaining = MAX_IMAGES_PER_TICKET - attachedImages.length;
+            if (remaining <= 0) {
+                showToast(`Mỗi ticket hỗ trợ tối đa ${MAX_IMAGES_PER_TICKET} ảnh.`, 'info');
+                return;
+            }
+            const slice = files.slice(0, remaining);
+            const results = await Promise.all(slice.map(compressImageFileToState));
+            const valid = results.filter(Boolean);
+            if (valid.length > 0) {
+                attachedImages.push(...valid);
+                renderAttachedImages();
+                const msg = files.length > remaining
+                    ? `Đã thêm ${valid.length} ảnh (giới hạn tối đa ${MAX_IMAGES_PER_TICKET} ảnh/ticket).`
+                    : `Đã thêm ${valid.length} ảnh (hiện có ${attachedImages.length} ảnh)!`;
+                showToast(msg, 'success');
+            }
+            const fileInput = document.getElementById('inputImageFile');
+            if (fileInput) fileInput.value = '';
+        }
+
+        function handleImageFileSelect(fileList) {
+            if (fileList && fileList.length) addImagesFromFiles(fileList);
+        }
+
+        function handleImageDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('border-[#166def]', 'bg-blue-50/70');
+            if (e.dataTransfer?.files?.length) addImagesFromFiles(e.dataTransfer.files);
+        }
+
+        function toggleAdminAuth() {
+            if (isPinVerified) {
+                if (confirm('Khóa lại chế độ Thiết lập?')) {
+                    isPinVerified = false;
+                    adminPin = '';
+                    try { sessionStorage.removeItem('spcb_rt_admin_pin'); } catch (e) {}
+                    updateAdminNavButton();
+                    applyFilters();
+                }
+            } else {
+                document.getElementById('webhookUrlInput').value = getWebhookUrl();
+                document.getElementById('pinInput').value = '';
+                document.getElementById('pinError').classList.add('hidden');
+                openModal('pinModal');
+            }
+        }
+
+        async function verifyPin() {
+            const pin = document.getElementById('pinInput').value.trim();
+            const errEl = document.getElementById('pinError');
+            const gasUrl = getWebhookUrl();
+            if (!gasUrl) {
+                errEl.textContent = 'Chưa gắn URL Apps Script Webhook! Hãy lưu URL trước.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (!pin) return;
+            errEl.classList.add('hidden');
+            try {
+                const res = await fetch(gasUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'verify_pin', pin })
+                });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    adminPin = pin;
+                    isPinVerified = true;
+                    try { sessionStorage.setItem('spcb_rt_admin_pin', pin); } catch (e) {}
+                    closeModal('pinModal');
+                    updateAdminNavButton();
+                    applyFilters();
+                    showToast('Đã mở khóa Thiết lập L&D!', 'success');
+                } else {
+                    errEl.textContent = data.message || 'Mã PIN không chính xác!';
+                    errEl.classList.remove('hidden');
+                }
+            } catch (e) {
+                errEl.textContent = 'Không kết nối được Apps Script để kiểm tra PIN.';
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function updateAdminNavButton() {
+            const btn = document.getElementById('btnAdminAuth');
+            const icon = document.getElementById('btnAdminIcon');
+            const text = document.getElementById('btnAdminText');
+            const textM = document.getElementById('btnAdminTextMobile');
+            if (isPinVerified) {
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-amber-50 hover:bg-amber-100 text-[#92400e] font-semibold text-sm border border-amber-300 cursor-pointer whitespace-nowrap';
+                icon.className = 'fa-solid fa-lock-open text-amber-600';
+                text.textContent = 'Thiết lập: Bật';
+                textM.textContent = 'Bật';
+            } else {
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-300 cursor-pointer whitespace-nowrap';
+                icon.className = 'fa-solid fa-lock text-amber-600';
+                text.textContent = 'Thiết lập';
+                textM.textContent = 'Cài đặt';
+            }
+        }
+
+        function openPlanningFormById(ticketId) {
+            const t = allTickets.find(x => x.id === ticketId);
+            if (!t) return;
+            document.getElementById('planTicketIdBadge').textContent = t.id;
+            document.getElementById('planTicketId').value = t.id;
+            document.getElementById('planTicketLesson').textContent = t.lesson;
+            document.getElementById('planTicketModule').textContent = t.module;
+            document.getElementById('planTicketDesc').textContent = t.issue_desc;
+            document.getElementById('planRequester').value = t.requester || '';
+            const box = document.getElementById('planTicketScreenshotBox');
+            const imgUrls = parseImageUrls(t.screenshot_url);
+            if (imgUrls.length > 0) {
+                box.innerHTML = imgUrls.map((u, idx) => `
+                    <a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-sm font-semibold text-[#166def] hover:underline bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Ảnh ${idx + 1}
+                    </a>
+                `).join('');
+                box.classList.remove('hidden');
+            } else {
+                box.innerHTML = '';
+                box.classList.add('hidden');
+            }
+            document.getElementById('planStatus').value = normalizeStatus(t.status);
+            document.getElementById('planFeasibility').value = t.feasibility || 'Khả thi - Làm ngay';
+            document.getElementById('planActionPlan').value = t.action_plan || '';
+            document.getElementById('planResolutionLink').value = t.resolution_link || '';
+            document.getElementById('planProofImageUrl').value = t.proof_image_url || '';
+            document.getElementById('planLndNote').value = t.lnd_note || '';
+            openModal('planningModal');
+        }
+
+        async function handleCreateTicket(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmitCreate');
+            const origBtnHtml = btn.innerHTML;
+            const errBox = document.getElementById('createModalError');
+            const errText = document.getElementById('createModalErrorText');
+            if (errBox) errBox.classList.add('hidden');
+            if (errText) errText.textContent = '';
+
+            const showCreateError = (msg) => {
+                if (errBox && errText) {
+                    errText.textContent = msg;
+                    errBox.classList.remove('hidden');
+                    errBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+                btn.disabled = false;
+                btn.innerHTML = origBtnHtml;
+                showToast(msg, 'error');
+            };
+
+            const imgCount = attachedImages.length;
+            btn.disabled = true;
+            btn.innerHTML = imgCount > 0
+                ? `<i class="fa-solid fa-spinner fa-spin"></i> Đang tải ${imgCount} ảnh lên Drive &amp; gửi...`
+                : `<i class="fa-solid fa-spinner fa-spin"></i> Đang gửi...`;
+
+            let nextNum = allTickets.length + 1;
+            allTickets.forEach(t => {
+                const m = String(t.id || '').match(/TK-RT-(\d+)/i);
+                if (m) nextNum = Math.max(nextNum, parseInt(m[1], 10) + 1);
+            });
+            const tempId = `TK-RT-${String(nextNum).padStart(3, '0')}`;
+            const pad = n => (n < 10 ? '0' + n : n);
+            const now = new Date();
+            const manualLinks = parseImageUrls(document.getElementById('inputScreenshot').value);
+            const newTicket = {
+                id: tempId,
+                timestamp: `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`,
+                requester: document.getElementById('inputRequester').value,
+                lesson: document.getElementById('inputLesson').value,
+                module: document.getElementById('inputModule').value,
+                location: document.getElementById('inputLocation').value,
+                issue_desc: document.getElementById('inputDesc').value,
+                screenshot_url: manualLinks.join('\n'),
+                status: 'Mới tạo',
+                feasibility: 'Chờ phân tích',
+                priority: 'P2 - Tiêu chuẩn',
+                action_plan: '',
+                resolution_link: '',
+                lnd_note: '',
+                csat_score: 'Chưa đánh giá',
+                reviewer_feedback: '',
+                proof_image_url: ''
+            };
+
+            const gasUrl = getWebhookUrl();
+            let toastMsg = `Đã lưu ${tempId} trên trình duyệt (cần gắn Webhook để đồng bộ lên Sheet).`;
+            let toastType = 'info';
+
+            if (gasUrl) {
+                const payload = {
+                    action: 'create',
+                    requester: newTicket.requester,
+                    lesson: newTicket.lesson,
+                    module: newTicket.module,
+                    location: newTicket.location,
+                    issue_desc: newTicket.issue_desc,
+                    screenshot_url: newTicket.screenshot_url
+                };
+                if (imgCount > 0) {
+                    payload.screenshots = attachedImages.map(x => ({ base64: x.base64, mime: x.mime }));
+                    payload.screenshot_base64 = attachedImages[0].base64;
+                    payload.screenshot_mime = attachedImages[0].mime;
+                }
+                let json = null;
+                try {
+                    const res = await fetch(gasUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                    json = await res.json();
+                } catch (err) {
+                    console.warn('Lỗi kết nối POST Apps Script:', err);
+                    showCreateError('Không kết nối được tới Apps Script (' + (err.message || 'Lỗi mạng') + '). Nội dung và ảnh của bạn vẫn được giữ nguyên — hãy thử bấm Gửi Ticket lại hoặc kiểm tra kết nối.');
+                    return;
+                }
+
+                if (json && json.status === 'success') {
+                    if (json.ticket_id) newTicket.id = json.ticket_id;
+                    if (json.timestamp) newTicket.timestamp = json.timestamp;
+                    if (json.screenshot_url) newTicket.screenshot_url = json.screenshot_url;
+                    const savedCount = parseImageUrls(newTicket.screenshot_url).length;
+                    if (imgCount > 0 && savedCount === 0) {
+                        toastMsg = `Đã tạo ${newTicket.id}, nhưng ảnh chưa lên Drive do Apps Script chưa cập nhật v3!`;
+                        toastType = 'info';
+                    } else if (imgCount > 1 && savedCount < imgCount) {
+                        toastMsg = `Đã tạo ${newTicket.id}, nhưng mới lưu ${savedCount}/${imgCount} ảnh (cần cập nhật Apps Script lên v3 để lưu nhiều ảnh)!`;
+                        toastType = 'info';
+                    } else {
+                        toastMsg = imgCount > 0
+                            ? `Đã tạo ${newTicket.id} và lưu ${imgCount} ảnh lên Google Drive thành công!`
+                            : `Đã tạo ticket ${newTicket.id} và gửi lên Google Sheet!`;
+                        toastType = 'success';
+                    }
+                } else {
+                    const rawMsg = String((json && json.message) || 'Lỗi phản hồi từ Apps Script');
+                    if (/DriveApp|auth\/drive|permission/i.test(rawMsg)) {
+                        showCreateError('Apps Script chưa được cấp quyền lưu ảnh vào Google Drive! Hãy mở Apps Script → chọn hàm authorizeDriveOnce → bấm Chạy (Run) và bấm Cho phép quyền Drive, sau đó bấm Gửi Ticket lại (nội dung và ảnh của bạn vẫn được giữ nguyên).');
+                        return;
+                    }
+                    showCreateError('Chưa gửi được Ticket lên Google Sheet: ' + rawMsg + ' (nội dung và ảnh của bạn vẫn được giữ nguyên).');
+                    return;
+                }
+            }
+
+            allTickets.unshift(newTicket);
+            saveToLocalStorage();
+            updateMetrics();
+            applyFilters();
+            if (gasUrl) setTimeout(loadTickets, 1200);
+
+            clearAllAttachedImages();
+            closeModal('createModal');
+            document.getElementById('createTicketForm').reset();
+            btn.disabled = false;
+            btn.innerHTML = origBtnHtml;
+            showToast(toastMsg, toastType);
+        }
+
+        function handleSavePlanning(e) {
+            e.preventDefault();
+            const id = document.getElementById('planTicketId').value;
+            const t = allTickets.find(x => x.id === id);
+            if (t) {
+                t.requester = document.getElementById('planRequester').value;
+                t.status = document.getElementById('planStatus').value;
+                t.feasibility = document.getElementById('planFeasibility').value;
+                t.action_plan = document.getElementById('planActionPlan').value;
+                t.resolution_link = document.getElementById('planResolutionLink').value;
+                t.proof_image_url = document.getElementById('planProofImageUrl').value.trim();
+                t.lnd_note = document.getElementById('planLndNote').value;
+                const gasUrl = getWebhookUrl();
+                if (gasUrl) {
+                    fetch(gasUrl, {
+                        method: 'POST', mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'update_planning', pin: adminPin, ticket_id: t.id, ...t })
+                    }).then(() => setTimeout(loadTickets, 1500));
+                }
+            }
+            saveToLocalStorage();
+            updateMetrics();
+            applyFilters();
+            closeModal('planningModal');
+            showToast(`Đã lưu cài đặt cho ${id}!`, 'success');
+        }
+
+        function openCsatModal(ticketId) {
+            const t = allTickets.find(x => x.id === ticketId);
+            if (!t) return;
+            document.getElementById('csatTicketIdInput').value = t.id;
+            document.getElementById('csatTicketId').textContent = t.id;
+            document.getElementById('csatTicketModule').textContent = t.module;
+            document.getElementById('csatTicketDesc').innerHTML = formatMultiSentenceHtml(t.issue_desc) || '<p>--</p>';
+            const resEl = document.getElementById('csatResolutionLink');
+            const hasRes = t.resolution_link && t.resolution_link.startsWith('http');
+            resEl.href = hasRes ? t.resolution_link : '#';
+            document.getElementById('csatResolutionBox').classList.toggle('hidden', !hasRes);
+            setCsatStar(5);
+            document.getElementById('csatFeedbackInput').value = t.reviewer_feedback || '';
+            openModal('csatModal');
+        }
+
+        function setCsatStar(val) {
+            document.getElementById('csatScoreVal').value = val;
+            const labels = {
+                1: '⭐ 1 sao - Chưa đạt (Cần sửa lại)',
+                2: '⭐⭐ 2 sao - Còn lỗi (Cần chỉnh thêm)',
+                3: '⭐⭐⭐ 3 sao - Tạm ổn',
+                4: '⭐⭐⭐⭐ 4 sao - Hài lòng',
+                5: '⭐⭐⭐⭐⭐ 5 sao - Rất hài lòng'
+            };
+            document.querySelectorAll('.star-rating i').forEach(s => {
+                const sv = parseInt(s.getAttribute('data-val'), 10);
+                s.className = sv <= val ? 'fa-solid fa-star text-amber-400' : 'fa-solid fa-star text-slate-300';
+            });
+            document.getElementById('csatStarText').textContent = labels[val] || '';
+        }
+
+        function handleSaveCsat(e) {
+            e.preventDefault();
+            const id = document.getElementById('csatTicketIdInput').value;
+            const val = parseInt(document.getElementById('csatScoreVal').value || '5', 10);
+            const full = {
+                1: '⭐ 1 sao - Chưa đạt',
+                2: '⭐⭐ 2 sao - Còn lỗi',
+                3: '⭐⭐⭐ 3 sao - Tạm ổn',
+                4: '⭐⭐⭐⭐ 4 sao - Hài lòng',
+                5: '⭐⭐⭐⭐⭐ 5 sao - Rất hài lòng'
+            };
+            const t = allTickets.find(x => x.id === id);
+            if (t) {
+                t.csat_score = full[val] || full[5];
+                t.reviewer_feedback = document.getElementById('csatFeedbackInput').value;
+                if (val >= 4) t.status = 'Hoàn thành';
+                else if (val <= 2) t.status = 'Đang xử lý';
+                const gasUrl = getWebhookUrl();
+                if (gasUrl) {
+                    fetch(gasUrl, {
+                        method: 'POST', mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'rate_csat', ticket_id: id, csat_score: t.csat_score, reviewer_feedback: t.reviewer_feedback })
+                    }).then(() => setTimeout(loadTickets, 1500));
+                    showToast(`Đã ghi nhận đánh giá nghiệm thu ${id}!`, 'success');
+                } else {
+                    showToast(`Đã lưu đánh giá ${id} trên trình duyệt (cần Webhook để đồng bộ lên Sheet).`, 'info');
+                }
+            }
+            saveToLocalStorage();
+            updateMetrics();
+            applyFilters();
+            closeModal('csatModal');
+        }
+
+        function openDetailModal(ticketId) {
+            const t = allTickets.find(x => x.id === ticketId);
+            if (!t) return;
+            const ns = normalizeStatus(t.status);
+            document.getElementById('detailTicketId').textContent = t.id;
+            const sb = document.getElementById('detailTicketStatus');
+            sb.textContent = ns;
+            sb.className = `px-3 py-1 rounded-full text-sm font-bold ${getStatusClassName(ns)}`;
+            document.getElementById('detailTicketPriority').textContent = t.priority || 'P2 - Tiêu chuẩn';
+            document.getElementById('detailTicketLesson').textContent = t.lesson;
+            document.getElementById('detailTicketRequester').textContent = t.requester;
+            document.getElementById('detailTicketTimestamp').textContent = formatDisplayTimestamp(t.timestamp);
+            document.getElementById('detailTicketModule').textContent = t.module;
+            document.getElementById('detailTicketLocation').textContent = t.location || 'Toàn bài / Chung';
+            document.getElementById('detailTicketDesc').innerHTML = formatMultiSentenceHtml(t.issue_desc) || '<p>--</p>';
+
+            const imgBox = document.getElementById('detailScreenshotBox');
+            const gallery = document.getElementById('detailScreenshotGallery');
+            const imgUrls = parseImageUrls(t.screenshot_url);
+            if (imgUrls.length > 0 && gallery) {
+                gallery.className = imgUrls.length === 1 ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+                gallery.innerHTML = imgUrls.map((url, idx) => {
+                    const prev = getDriveImagePreviewUrl(url);
+                    const safeUrl = escapeHtml(url);
+                    return `
+                        <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col">
+                            ${prev ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="block bg-slate-50 p-2">
+                                <img src="${escapeHtml(prev)}" alt="Ảnh minh họa ${idx + 1}" onerror="this.parentElement.classList.add('hidden')"
+                                     class="w-full max-h-[260px] object-contain rounded-xl cursor-zoom-in">
+                            </a>` : ''}
+                            <div class="px-3.5 py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-sm">
+                                <span class="font-bold text-slate-700">Ảnh ${idx + 1} / ${imgUrls.length}</span>
+                                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#166def] hover:underline inline-flex items-center gap-1">
+                                    Mở ảnh gốc <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                imgBox.classList.remove('hidden');
+            } else {
+                if (gallery) gallery.innerHTML = '';
+                imgBox.classList.add('hidden');
+            }
+
+            document.getElementById('detailFeasibility').textContent = t.feasibility || 'Chờ phân tích';
+            document.getElementById('detailActionPlanWrap').classList.toggle('hidden', !t.action_plan);
+            document.getElementById('detailActionPlan').textContent = t.action_plan || '';
+            document.getElementById('detailLndNote').innerHTML = t.lnd_note ? formatMultiSentenceHtml(t.lnd_note) : '<p class="text-slate-500 italic">Chưa có phản hồi từ L&amp;D</p>';
+
+            const proofWrap = document.getElementById('detailProofImageWrap');
+            if (t.proof_image_url) {
+                document.getElementById('detailProofImg').src = t.proof_image_url;
+                proofWrap.classList.remove('hidden');
+            } else proofWrap.classList.add('hidden');
+
+            const hasRes = t.resolution_link && t.resolution_link.startsWith('http');
+            document.getElementById('detailResolutionLink').href = hasRes ? t.resolution_link : '#';
+            document.getElementById('detailResolutionBox').classList.toggle('hidden', !hasRes);
+
+            document.getElementById('detailCsatScore').textContent = t.csat_score || 'Chưa đánh giá';
+            const fbEl = document.getElementById('detailReviewerFeedback');
+            fbEl.textContent = t.reviewer_feedback ? `"${t.reviewer_feedback}"` : '';
+            fbEl.classList.toggle('hidden', !t.reviewer_feedback);
+
+            const planBtn = document.getElementById('detailPlanBtn');
+            planBtn.classList.toggle('hidden', !isPinVerified);
+            planBtn.onclick = () => { closeModal('ticketDetailModal'); openPlanningFormById(t.id); };
+            document.getElementById('detailCsatBtn').onclick = () => { closeModal('ticketDetailModal'); openCsatModal(t.id); };
+            openModal('ticketDetailModal');
+        }
+
+        let toastTimer = null;
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastMsg').textContent = msg;
+            icon.className = type === 'error' ? 'fa-solid fa-circle-xmark text-rose-400 text-base'
+                : type === 'info' ? 'fa-solid fa-circle-info text-blue-400 text-base'
+                : 'fa-solid fa-circle-check text-emerald-400 text-base';
+            toast.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none'), type === 'error' ? 6500 : 3500);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            try { localStorage.removeItem('kiotviet_spcb_retail_tickets_v1'); } catch (e) {}
+            try { adminPin = sessionStorage.getItem('spcb_rt_admin_pin') || ''; } catch (e) {}
+            if (adminPin && getWebhookUrl()) { isPinVerified = true; updateAdminNavButton(); }
+            updateWebhookBanner();
+            loadFromLocalStorage();
+            loadTickets();
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape') MODAL_IDS.forEach(closeModal);
+            });
+            document.addEventListener('paste', e => {
+                const modal = document.getElementById('createModal');
+                if (!modal || modal.classList.contains('hidden')) return;
+                const items = e.clipboardData?.items || [];
+                const imageFiles = [];
+                for (let i = 0; i < items.length; i++) {
+                    if (items[i].type && items[i].type.startsWith('image/')) {
+                        const file = items[i].getAsFile();
+                        if (file) imageFiles.push(file);
+                    }
+                }
+                if (imageFiles.length > 0) {
+                    e.preventDefault();
+                    addImagesFromFiles(imageFiles);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

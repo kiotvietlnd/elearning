@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài 1.2: Kiến trúc luồng dữ liệu và vai trò từng bên - KiotViet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/cm-lms.css">
+  <style>
+    /* Riêng bài 1.2: các thành phần chưa có trong cm-lms.css */
+    .node[data-tier]:hover { box-shadow: 0 0 0 3px rgba(22,109,239,.2); }
+    .node[data-tier].sel { box-shadow: 0 0 0 4px rgba(22,109,239,.4); }
+    .node[data-tier]:focus-visible { box-shadow: 0 0 0 4px rgba(22,109,239,.4); }
+    .node[data-tier]::after { content: "Bấm xem"; display: block; margin-top: 6px; font-size: 11px; font-weight: 800; opacity: .9; }
+    .node[data-tier].sel::after { content: "Đang xem"; }
+    .tier-panel { margin-top: 14px; }
+    .tier-panel h4 { font-size: 17px; font-weight: 800; color: var(--kv-navy); margin-bottom: 8px; }
+    .tier-panel .row { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+    .tier-panel .row h5 { margin: 0; font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-muted); }
+    .tier-panel .row.can { background: var(--kv-green-bg); border-radius: 10px; padding: 8px 12px; }
+    .tier-panel .row.can h5 { color: var(--kv-green); }
+    .tier-panel .row.cant { background: var(--warn-bg); border-radius: 10px; padding: 8px 12px; }
+    .tier-panel .row.cant h5 { color: var(--warn-ink); }
+    .n-ota .o.warn { background: var(--warn-bg); border-color: #F59E0B; color: var(--warn-ink); }
+    #flow .flow-row { grid-template-columns: minmax(0,1fr) 20px minmax(0,1fr) 20px minmax(0,1.7fr); }
+    #flow .n-ota .o { padding: 4px 6px; gap: 3px; }
+    #flow .cnt { min-width: 30px; }
+    .n-hub .cnt { margin-top: 6px; min-width: 34px; height: 28px; font-size: 16px; }
+    #flow.hl .flow-row > .track:nth-child(2) i { display: none; }
+    #flow.hl .flow-row > .track:nth-child(2)::before { opacity: .22; }
+    @media (max-width: 560px) { #flow .flow-row { grid-template-columns: minmax(0,1fr) 20px minmax(0,1fr) 20px minmax(0,1.7fr); } #flow .n-ota .o { padding: 4px 6px; gap: 3px; } #flow .cnt { min-width: 30px; } }
+  </style>
+</head>
+<body>
+<main class="lms-wrap">
+
+  <!-- ================= MỞ BÀI ================= -->
+  <section class="lms-card" id="intro" data-cp-view="intro">
+    <div class="kici-box" data-mood="hello">Chào bạn, mình là KiCi. Mình sẽ cùng bạn đi qua bài 1.2, mất khoảng 18 phút.</div>
+
+    <div class="lesson-top">
+      <span class="lesson-eyebrow"><i class="fa-solid fa-hotel"></i> Chương 1 · Bài 2 trên 18 của khóa Channel Manager</span>
+      <span class="lesson-meta"><i class="fa-regular fa-clock"></i> Khoảng 18 phút</span>
+    </div>
+    <h1 class="lesson-title">Thông tin đi qua những đâu, và ai lo phần nào?</h1>
+
+    <div class="intro-stack">
+      <div class="ib p">
+        <h4><i class="fa-solid fa-triangle-exclamation"></i> Vấn đề</h4>
+        <p>Sửa giá mà kênh OTA chưa đổi, hoặc đơn đặt trước không về. Chủ khách sạn dễ nghĩ hệ thống lỗi.</p>
+        <p>Anh Tuấn, chủ Khách sạn Biển Xanh, sửa giá trên Channel Manager. Một phút sau, {{OTA|kênh OTA}} Agoda vẫn hiện giá cũ. Anh gọi hỏi: hệ thống bị treo à?</p>
+      </div>
+      <div class="ib s">
+        <h4><i class="fa-solid fa-lightbulb"></i> Giải pháp</h4>
+        <p>Thông tin đi qua 3 tầng và 2 chiều nên có độ trễ. Biết lỗi ở chặng nào, bạn sẽ trả lời đúng.</p>
+      </div>
+      <div class="road-box">
+        <h4><i class="fa-solid fa-route"></i> Lộ trình 5 chặng · khoảng 18 phút</h4>
+        <p>Bài có 5 chặng, từ vai trò từng tầng đến cách trả lời khách. Bạn bấm vào chặng nào cũng được.</p>
+        <div class="road-list">
+          <button type="button" class="road-stop" data-go="s1" data-sec="1"><span class="n">1</span><span class="t">Ai làm gì</span><span class="m">3 phút</span></button>
+          <button type="button" class="road-stop" data-go="s2" data-sec="2"><span class="n">2</span><span class="t">Đẩy và kéo</span><span class="m">4 phút</span></button>
+          <button type="button" class="road-stop" data-go="s3" data-sec="3"><span class="n">3</span><span class="t">Từ hay gặp</span><span class="m">4 phút</span></button>
+          <button type="button" class="road-stop" data-go="s4" data-sec="4"><span class="n">4</span><span class="t">Luyện trả lời khách</span><span class="m">5 phút</span></button>
+          <button type="button" class="road-stop" data-go="s5" data-sec="5"><span class="n">5</span><span class="t">Tra cứu nhanh</span><span class="m">2 phút</span></button>
+        </div>
+      </div>
+      <div class="ib g">
+        <h4><i class="fa-solid fa-bullseye"></i> Học xong bạn làm được</h4>
+        <ul class="goal-list">
+          <li><i class="fa-solid fa-circle-check"></i><span>Kể vai trò của 3 tầng</span></li>
+          <li><i class="fa-solid fa-circle-check"></i><span>Giải thích chiều đẩy, chiều kéo, độ trễ</span></li>
+          <li><i class="fa-solid fa-circle-check"></i><span>Trả lời khách về đơn cũ, giá, thẻ Booking.com</span></li>
+        </ul>
+        <p style="margin-top:8px">Học xong, bạn nói được cho anh Tuấn biết lỗi nằm ở đâu và nên làm gì tiếp theo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CHẶNG 1 ================= -->
+  <section class="lms-card" id="s1" data-sec="1">
+    <div class="kici-lead" data-mood="explain">KiotViet, {{Hotel Link}} và các kênh OTA mỗi bên giữ một phần việc. Bấm vào từng tầng để xem.</div>
+
+    <div class="sec-head">
+      <span class="sec-tag"><i class="fa-solid fa-compass"></i> Chặng 1 / 5 · Ai làm gì</span>
+      <h2>Ba tầng giữa quầy lễ tân và khách đặt phòng</h2>
+    </div>
+
+      <div class="flow" id="tiers">
+        <div class="flow-row">
+          <div class="node n-kv" data-tier="1" role="button" tabindex="0">Tầng 1<br>KiotViet Hotel<small>quầy lễ tân, nơi gốc</small></div>
+          <div class="track"><i style="--t:0s"></i><i style="--t:.25s"></i><i style="--t:.5s"></i></div>
+          <div class="node n-hub" data-tier="2" role="button" tabindex="0">Tầng 2<br>Hotel Link<small>nơi chuyển thông tin</small></div>
+          <div class="track"><i style="--t:.1s"></i><i style="--t:.35s"></i><i style="--t:.6s"></i></div>
+          <div class="node n-ota" data-tier="3" role="button" tabindex="0">
+            <span class="o">Tầng 3 · Kênh OTA</span>
+            <span class="o">Agoda</span>
+            <span class="o">Booking.com</span>
+          </div>
+        </div>
+
+        <div class="tab-stage" id="tier-stage">
+        <div id="tier-empty" class="chain-empty tab-pane active">Bấm vào một tầng để xem chi tiết.</div>
+
+        <div class="tier-panel card tab-pane" data-t="1">
+          <h4>Tầng 1 · KiotViet Hotel</h4>
+          <div class="row"><h5>Việc của tầng</h5><p>Phần mềm lễ tân dùng hằng ngày, giữ danh sách phòng và lịch đặt. Là nơi gốc của số phòng thật.</p></div>
+          <div class="row can"><h5>Bạn làm được</h5><p>Hỗ trợ, cài đặt và xử lý dữ liệu cho khách.</p></div>
+        </div>
+        <div class="tier-panel card tab-pane" data-t="2">
+          <h4>Tầng 2 · Hotel Link</h4>
+          <div class="row"><h5>Việc của tầng</h5><p>Nhận số phòng từ KiotViet, giữ bảng giá, rồi đẩy lên kênh OTA. Đưa đơn về KiotViet. Giữ bảng ghép nối phòng và nhật ký đồng bộ.</p></div>
+          <div class="row can"><h5>Bạn làm được</h5><p>Hỗ trợ ghép nối, xem nhật ký đồng bộ.</p></div>
+        </div>
+        <div class="tier-panel card tab-pane" data-t="3">
+          <h4>Tầng 3 · Kênh OTA đặt phòng</h4>
+          <div class="row"><h5>Việc của tầng</h5><p>Nơi du khách tìm phòng, đặt phòng và thanh toán. Giữ mã đặt phòng và mức giá thấp nhất, cao nhất.</p></div>
+          <div class="row cant"><h5>Bạn làm được</h5><p>Bạn không can thiệp được. Khách sạn tự vào {{Extranet}} của kênh OTA, hoặc liên hệ người phụ trách bên kênh OTA (Market Manager).</p></div>
+        </div>
+        </div>
+      </div>
+
+      <div class="shots">
+        <figure class="shot" data-sys="kv" data-id="KVH-CHM-KV-019">
+          <img src="https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161015/CMH_260726-31.png" alt="Đơn đã về tab Đã đồng bộ" loading="lazy" width="1920" height="945">
+          <figcaption>Tầng KiotViet: lễ tân xem đơn và phòng ở đây.</figcaption>
+        </figure>
+        <figure class="shot" data-sys="hl" data-id="KVH-CHM-HL-002">
+          <img src="https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26161607/CMH_260726-8.png" alt="Menu Công Cụ Đặt Phòng trên Hotel Link" loading="lazy" width="1920" height="1080">
+          <figcaption>Tầng Hotel Link: bảng phòng chung nối các kênh OTA.</figcaption>
+        </figure>
+        <figure class="shot" data-sys="ota" data-ota="Agoda" data-id="KVH-OTA-AGODA-004">
+          <img src="assets/img/KVH-OTA-AGODA-004.webp" alt="Tầng kênh OTA: trang quản lý của Agoda (YCS)." loading="lazy" width="1038" height="588">
+          <figcaption>Tầng kênh OTA: trang quản lý của Agoda (YCS).</figcaption>
+        </figure>
+      </div>
+
+      <div class="kici-lead" data-mood="explain">KiotViet không nối thẳng với kênh OTA mà đi qua Hotel Link. Khi có sự cố, hãy hỏi trước: lỗi ở chặng nào?</div>
+
+  </section>
+
+  <!-- ================= CHẶNG 2 ================= -->
+  <section class="lms-card" id="s2" data-sec="2">
+    <div class="kici-lead" data-mood="hint">Bấm lần lượt ba nút và đọc chú thích.</div>
+
+    <div class="sec-head">
+      <span class="sec-tag"><i class="fa-solid fa-diagram-project"></i> Chặng 2 / 5 · Đẩy và kéo</span>
+      <h2>Thông tin đi theo hai chiều, và cần một khoảng chờ</h2>
+    </div>
+
+      <div class="flow" id="flow">
+        <div class="flow-row">
+          <div class="node n-kv" id="n-kv">KiotViet Hotel<small id="kv-small">giá lần đầu</small><span class="cnt" data-cnt="kv">500k</span></div>
+          <div class="track"><i style="--t:0s"></i><i style="--t:.25s"></i><i style="--t:.5s"></i></div>
+          <div class="node n-hub">Hotel Link<small>nơi sửa giá</small><span class="cnt" data-cnt="hub">500k</span></div>
+          <div class="track"><i style="--t:.1s"></i><i style="--t:.35s"></i><i style="--t:.6s"></i></div>
+          <div class="node n-ota">
+            <span class="o">Agoda <span class="cnt" data-cnt="agoda">500k</span></span>
+            <span class="o" data-ota="booking">Booking.com <span class="cnt" data-cnt="booking">500k</span></span>
+            <span class="o">Airbnb <span class="cnt" data-cnt="airbnb">500k</span></span>
+          </div>
+        </div>
+        <p class="flow-cap" id="flow-cap" aria-live="polite">Cả 4 nơi đang hiện <b>500.000đ</b>. Booking.com chỉ nhận giá từ <b>400.000đ</b>. KiotViet chỉ gửi giá ở lần kết nối đầu.</p>
+        <p class="flow-hint"><i class="fa-solid fa-circle-info"></i> Hai nút sửa giá là thao tác trên Hotel Link.</p>
+        <div class="flow-btns c3">
+          <button type="button" class="btn btn-primary" id="btn-ok"><i class="fa-solid fa-tag"></i> Sửa giá 450.000đ</button>
+          <button type="button" class="btn btn-primary" id="btn-low"><i class="fa-solid fa-arrow-down"></i> Sửa giá 300.000đ</button>
+          <button type="button" class="btn btn-primary" id="btn-pull"><i class="fa-solid fa-globe"></i> Khách đặt Booking.com</button>
+        </div>
+        <div class="flow-reset"><button type="button" class="btn btn-sm" id="btn-reset"><i class="fa-solid fa-rotate-left"></i> Đặt lại</button></div>
+      </div>
+
+      <h3 class="sub-title">3 điều cần nhớ khi đẩy giá và đóng phòng</h3>
+      <div class="grid3" style="margin-top:12px">
+        <div class="card rule"><div class="num">1</div><h3>Giá nằm trong khoảng</h3><p class="small muted" style="margin-top:6px">Mỗi kênh OTA có {{Min Rate|giá thấp nhất}} và {{Max Rate|giá cao nhất}}. Giá ngoài khoảng bị từ chối.</p></div>
+        <div class="card rule"><div class="num">2</div><h3>Điền đủ giá mọi gói</h3><p class="small muted" style="margin-top:6px">Bỏ trống một {{Rate Plan|gói giá}} thì gói đó không bật, và phòng trống của ngày đó không lên kênh OTA.</p></div>
+        <div class="card rule"><div class="num">3</div><h3>Đóng hẳn thì làm hai việc</h3><p class="small muted" style="margin-top:6px">Đặt {{Allotment}} bằng 0 và bật {{Stop Sell}}. Có gói giá của Agoda, Expedia không nhận Stop Sell.</p></div>
+      </div>
+
+      <div class="kici-lead" data-mood="explain">Vì có độ trễ, ngày lễ còn 1 phòng vẫn có thể bị bán trùng. Cách phòng tránh: giữ 1 đến 2 phòng dự phòng, hoặc bật {{AUTO CLOSE}}.</div>
+
+  </section>
+
+  <!-- ================= CHẶNG 3 ================= -->
+  <section class="lms-card" id="s3" data-sec="3">
+    <div class="kici-lead" data-mood="hint">Màn hình và kênh OTA dùng tên tiếng Anh. Lật từng thẻ để xem nghĩa.</div>
+
+    <div class="sec-head">
+      <span class="sec-tag"><i class="fa-solid fa-language"></i> Chặng 3 / 5 · Từ hay gặp</span>
+      <h2>6 từ bạn sẽ gặp khi hỗ trợ khách</h2>
+    </div>
+
+      <div class="flip-wrap" data-cp="cards">
+        <p style="margin-bottom:12px"><span class="flip-count"><i class="fa-solid fa-layer-group"></i> <span>0 / 6 thẻ đã lật</span></span></p>
+        <div class="flip-grid">
+          <div class="flip"><div class="flip-inner">
+            <div class="face front"><span class="no">THẺ 1</span><span class="en">Push Flow</span><span class="vi">Chiều đẩy</span><span class="hint"><i class="fa-solid fa-hand-pointer"></i> Chạm để lật</span></div>
+            <div class="face back">
+              <div class="row"><h5>Ý nghĩa</h5><p>Thông tin đi từ Channel Manager lên kênh OTA: số phòng (lấy từ KiotViet), giá, lệnh đóng bán.</p></div>
+              <div class="row ex"><h5>Ví dụ</h5><p>Bán 1 phòng cho khách đến trực tiếp Lễ tân, các kênh OTA giảm từ 5 xuống 4.</p></div>
+            </div>
+          </div></div>
+          <div class="flip"><div class="flip-inner">
+            <div class="face front"><span class="no">THẺ 2</span><span class="en">Pull Flow</span><span class="vi">Chiều kéo</span><span class="hint"><i class="fa-solid fa-hand-pointer"></i> Chạm để lật</span></div>
+            <div class="face back">
+              <div class="row"><h5>Ý nghĩa</h5><p>Thông tin đi từ kênh OTA về KiotViet: đơn mới, sửa, hủy.</p></div>
+              <div class="row ex"><h5>Ví dụ</h5><p>Khách hủy đơn trên kênh OTA, KiotViet tự hủy và trả phòng về kho.</p></div>
+            </div>
+          </div></div>
+          <div class="flip"><div class="flip-inner">
+            <div class="face front"><span class="no">THẺ 3</span><span class="en">Min Rate / Max Rate</span><span class="vi">Giá thấp nhất, cao nhất</span><span class="hint"><i class="fa-solid fa-hand-pointer"></i> Chạm để lật</span></div>
+            <div class="face back">
+              <div class="row"><h5>Ý nghĩa</h5><p>Mức giá thấp nhất và cao nhất kênh OTA cho phép. Ngoài khoảng này, kênh OTA từ chối.</p></div>
+              <div class="row ex"><h5>Ví dụ</h5><p>Booking.com đặt mức thấp nhất 400.000đ. Nhập 300.000đ thì kênh OTA giữ giá cũ.</p></div>
+            </div>
+          </div></div>
+          <div class="flip"><div class="flip-inner">
+            <div class="face front"><span class="no">THẺ 4</span><span class="en">Sync Latency</span><span class="vi">Độ trễ đồng bộ</span><span class="hint"><i class="fa-solid fa-hand-pointer"></i> Chạm để lật</span></div>
+            <div class="face back">
+              <div class="row"><h5>Ý nghĩa</h5><p>Khoảng chờ từ lúc đổi ở một nơi đến lúc nơi kia nhận được: 15 giây đến 2 phút.</p></div>
+              <div class="row ex"><h5>Ví dụ</h5><p>Dịp lễ còn 1 phòng, hai khách ở hai kênh OTA đặt cách nhau vài chục giây. Cả hai kênh OTA đều nhận đơn.</p></div>
+            </div>
+          </div></div>
+          <div class="flip"><div class="flip-inner">
+            <div class="face front"><span class="no">THẺ 5</span><span class="en">Đơn cũ</span><span class="vi">Đặt trước ngày kết nối</span><span class="hint"><i class="fa-solid fa-hand-pointer"></i> Chạm để lật</span></div>
+            <div class="face back">
+              <div class="row"><h5>Ý nghĩa</h5><p>Agoda và Booking.com lấy đơn từ 00:00 ngày kết nối. Airbnb, Traveloka và kênh khác chỉ lấy đơn từ lúc kết nối.</p></div>
+              <div class="row ex"><h5>Ví dụ</h5><p>Traveloka có 3 đơn đặt từ tuần trước. Lễ tân tự tạo lại trong KiotViet để không bán trùng.</p></div>
+            </div>
+          </div></div>
+          <div class="flip"><div class="flip-inner">
+            <div class="face front"><span class="no">THẺ 6</span><span class="en">Rule 3/7</span><span class="vi">Quy tắc xem thẻ Booking.com</span><span class="hint"><i class="fa-solid fa-hand-pointer"></i> Chạm để lật</span></div>
+            <div class="face back">
+              <div class="row"><h5>Ý nghĩa</h5><p>Thẻ chỉ xem được trên Hotel Link. Thẻ bị xóa khi xem đủ 3 lần hoặc sau 7 ngày kể từ ngày trả phòng, cái nào đến trước. Chuẩn bảo mật PCI-DSS.</p></div>
+              <div class="row ex"><h5>Ví dụ</h5><p>Trả phòng 10/10, đến 17/10 thẻ bị xóa dù mới xem 1 lần.</p></div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+
+  </section>
+
+  <!-- ================= CHẶNG 4 ================= -->
+  <section class="lms-card" id="s4" data-sec="4">
+    <div class="kici-lead" data-mood="hint">Bạn đã đủ từ để nói chuyện với anh Tuấn. Chặng này mình luyện nhé. Chọn câu bạn sẽ nói.</div>
+
+    <div class="sec-head">
+      <span class="sec-tag orange"><i class="fa-solid fa-comments"></i> Chặng 4 / 5 · Luyện trả lời khách</span>
+      <h2>Trả lời anh Tuấn, chủ Khách sạn Biển Xanh</h2>
+    </div>
+
+      <div class="stack">
+        <div class="card">
+          <div class="case-head"><span class="case-tag">Tình huống 1</span><span class="status">Chưa trả lời</span></div>
+          <div class="choice" data-id="rp1" data-answer="B">
+            <div class="guest-say"><small>Anh Tuấn · chủ khách sạn</small>"Anh vừa sửa giá trên Channel Manager. Một phút sau Agoda vẫn hiện giá cũ. Hệ thống bị treo rồi à?"</div>
+            <div class="opts">
+              <button type="button" class="opt" data-k="A"><span class="k">A.</span><span>"Dạ đúng, hệ thống đang lỗi ạ. Em báo kỹ thuật ngay."</span></button>
+              <button type="button" class="opt" data-k="B"><span class="k">B.</span><span>"Dạ hệ thống chưa treo ạ. Giá từ Channel Manager đi sang kênh OTA nên nhận chậm 15 giây đến 2 phút. Anh chờ rồi xem lại giúp em."</span></button>
+              <button type="button" class="opt" data-k="C"><span class="k">C.</span><span>"Dạ anh vào thẳng Agoda sửa giá cho nhanh ạ."</span></button>
+            </div>
+            <div class="fb fb-out" hidden></div>
+            <div class="fb-store" hidden>
+              <div data-k="A">Chưa có dấu hiệu lỗi. Chờ vài chục giây là bình thường. Nói hệ thống lỗi sẽ làm anh Tuấn lo thêm.</div>
+              <div data-k="B">Bạn nói đúng nguyên nhân hay gặp và hướng dẫn việc cần làm. Nếu chờ 2 phút vẫn lệch, hãy kiểm tra email báo lỗi giá của Hotel Link.</div>
+              <div data-k="C">Sửa trên kênh OTA làm Channel Manager và kênh OTA lệch nhau. Giá nên sửa trong Channel Manager, vì đó là nơi gốc.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="case-head"><span class="case-tag">Tình huống 2</span><span class="status">Chưa trả lời</span></div>
+          <div class="choice" data-id="rp2" data-answer="A">
+            <div class="guest-say"><small>Anh Tuấn · chủ khách sạn</small>"Đơn Agoda về hết rồi. Nhưng 3 đơn Traveloka đặt từ tuần trước cho lễ 30/4 không thấy đâu. Kết nối Traveloka bị lỗi hả em?"</div>
+            <div class="opts">
+              <button type="button" class="opt" data-k="A"><span class="k">A.</span><span>"Dạ kết nối vẫn tốt ạ. Traveloka chỉ gửi đơn đặt sau lúc kết nối. Anh tạo 3 đơn đó trong KiotViet để giữ phòng giúp em."</span></button>
+              <button type="button" class="opt" data-k="B"><span class="k">B.</span><span>"Dạ kết nối bị lỗi ạ. Em báo kỹ thuật, vài tiếng nữa đơn sẽ về."</span></button>
+              <button type="button" class="opt" data-k="C"><span class="k">C.</span><span>"Dạ anh chờ vài tiếng, hệ thống sẽ tự quét đơn cũ về ạ."</span></button>
+            </div>
+            <div class="fb fb-out" hidden></div>
+            <div class="fb-store" hidden>
+              <div data-k="A">Bạn trấn an, nói rõ vì sao và hướng dẫn việc cần làm. Nhập bù đơn cũ để KiotViet không đẩy phòng đó lên Agoda hay Booking.com.</div>
+              <div data-k="B">Kết nối không lỗi. Traveloka thuộc nhóm chỉ gửi đơn mới. Báo kỹ thuật sẽ làm mất thời gian của anh Tuấn.</div>
+              <div data-k="C">Sẽ không có đơn cũ nào tự về. Nếu chờ, phòng vẫn hiện trống và có thể bị bán trùng.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="case-head"><span class="case-tag">Tình huống 3</span><span class="status">Chưa trả lời</span></div>
+          <div class="choice" data-id="rp3" data-answer="C">
+            <div class="guest-say"><small>Anh Tuấn · chủ khách sạn</small>"Đoàn khách Booking.com trả phòng 10 ngày rồi. Họ làm vỡ đèn chùm, anh vào xem thẻ để tính tiền đền thì không thấy. Sao bên em xóa thẻ?"</div>
+            <div class="opts">
+              <button type="button" class="opt" data-k="A"><span class="k">A.</span><span>"Dạ em xin lỗi anh. Em báo kỹ thuật khôi phục thẻ ngay ạ."</span></button>
+              <button type="button" class="opt" data-k="B"><span class="k">B.</span><span>"Dạ đó là lỗi của Booking.com, anh nhờ họ trả lại thẻ ạ."</span></button>
+              <button type="button" class="opt" data-k="C"><span class="k">C.</span><span>"Dạ thẻ tự xóa theo chuẩn bảo mật quốc tế, không phải lỗi KiotViet ạ. Anh liên hệ trưởng đoàn qua số điện thoại hoặc email trên đơn nhé."</span></button>
+            </div>
+            <div class="fb fb-out" hidden></div>
+            <div class="fb-store" hidden>
+              <div data-k="A">Dữ liệu thẻ bị xóa theo quy tắc bảo mật nên không khôi phục được. Hứa vậy sẽ làm anh Tuấn thất vọng thêm.</div>
+              <div data-k="B">Đây không phải lỗi của Booking.com hay KiotViet. Đây là quy tắc chung để bảo vệ thẻ của khách.</div>
+              <div data-k="C">Bạn giải thích đây là chuẩn bảo mật PCI-DSS, không phải lỗi phần mềm, rồi gợi ý cách xử lý. Anh Tuấn cũng có thể nhờ bộ phận hỗ trợ đối tác của Booking.com liên hệ giúp.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+  </section>
+
+  <!-- ================= CHẶNG 5 ================= -->
+  <section class="lms-card" id="s5" data-sec="5" data-cp-view="s5">
+    <div class="kici-lead" data-mood="hint">Chặng cuối là tra cứu, bạn chỉ cần biết mở lại.</div>
+
+    <div class="sec-head">
+      <span class="sec-tag"><i class="fa-solid fa-book-open"></i> Chặng 5 / 5 · Tra cứu nhanh</span>
+      <h2>Mở lại phần này khi đang làm việc</h2>
+    </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:10px">Đường vào Channel Manager</h3>
+        <div class="kbd-path"><span>Đăng nhập Quản lý</span><i class="fa-solid fa-chevron-right"></i><span>Kênh bán &amp; OTAs</span><i class="fa-solid fa-chevron-right"></i><span>Channel Manager</span><i class="fa-solid fa-chevron-right"></i><span>OTAs (Agoda, Airbnb,..)</span></div>
+        <div class="shots">
+          <figure class="shot" data-sys="kv" data-id="KVH-CHM-KV-003">
+            <img src="https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/26172903/CMH_260726-3.png" alt="Trang Tổng quan, menu Kênh bán &amp; OTAs đang mở" loading="lazy" width="1920" height="945">
+            <figcaption>Bấm Kênh bán &amp; OTAs, chọn OTAs (Agoda, Airbnb,..).</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <h3 style="margin-bottom:8px">3 mục cần kiểm tra</h3>
+        <ul class="clean small">
+          <li><b>Đặt phòng</b>: tab Đã đồng bộ (đơn đã về), tab Lỗi đồng bộ (đơn chờ xử lý).</li>
+          <li><b>Giá trên OTAs</b>: nơi khách sửa giá. KiotViet chỉ đồng bộ giá ở lần thiết lập đầu. Số phòng trống so với màn hình Phòng.</li>
+          <li><b>Sổ tay hỗ trợ OTA</b>: tài liệu và thông tin hỗ trợ khi có sự cố gấp.</li>
+        </ul>
+      </div>
+
+      <h3 class="sub-title">4 câu khách hay hỏi</h3>
+      <div class="faq-grid">
+        <div class="faq">
+          <div class="faq-q"><i class="fa-solid fa-comment"></i><p><small>Khách nói</small>"Anh đổi giá mà kênh OTA chưa đổi."</p></div>
+          <div class="faq-b">
+            <div class="why"><h5>Vì sao</h5><p>Đang trong độ trễ, giá ngoài khoảng của kênh OTA, hoặc có gói giá bỏ trống.</p></div>
+            <div><h5>Hướng dẫn khách</h5><ol class="steps"><li>Chờ 2 phút, xem <span class="ui">Giá trên OTAs</span> đã khớp chưa.</li><li>Nếu lệch, mở email báo lỗi.</li><li>Sửa giá trên Channel Manager về trong khoảng cho phép.</li></ol></div>
+          </div>
+        </div>
+        <div class="faq">
+          <div class="faq-q"><i class="fa-solid fa-comment"></i><p><small>Khách nói</small>"Anh bấm Stop Sell mà kênh OTA vẫn nhận đặt."</p></div>
+          <div class="faq-b">
+            <div class="why"><h5>Vì sao</h5><p>Gói giá liên kết của Agoda, Expedia (Mobile Deal, Private Deal) không nhận Stop Sell.</p></div>
+            <div><h5>Hướng dẫn khách</h5><ol class="steps"><li>Đặt Allotment về 0 cho các ngày cần đóng.</li><li>Bật Stop Sell cho cùng hạng phòng, cùng ngày.</li></ol></div>
+          </div>
+        </div>
+        <div class="faq">
+          <div class="faq-q"><i class="fa-solid fa-comment"></i><p><small>Khách nói</small>"Kênh OTA báo có đơn mà KiotViet chưa thấy."</p></div>
+          <div class="faq-b">
+            <div class="why"><h5>Vì sao</h5><p>Đơn đang ở tab Lỗi đồng bộ: hạng phòng chưa {{ghép nối}}, phòng đã kín, hoặc giá lệch.</p></div>
+            <div><h5>Hướng dẫn khách</h5><ol class="steps"><li>Vào <span class="ui">Đặt phòng</span>, mở tab <span class="ui">Lỗi đồng bộ</span>.</li><li>Bấm <span class="ui">Xử lý đặt phòng</span>.</li><li>Chọn một phòng còn trống, xác nhận nhận đơn.</li></ol></div>
+          </div>
+        </div>
+        <div class="faq">
+          <div class="faq-q"><i class="fa-solid fa-comment"></i><p><small>Khách nói</small>"Anh sửa tên phòng trên kênh OTA, đơn không về nữa."</p></div>
+          <div class="faq-b">
+            <div class="why"><h5>Vì sao</h5><p>Phòng bị sửa trên kênh OTA mà chưa ghép nối lại. Hotel Link sẽ gửi email <span class="ui">ACTION REQUIRED</span>.</p></div>
+            <div><h5>Hướng dẫn khách</h5><ol class="steps"><li>Vào <span class="ui">Quản lý kênh bán</span>, chọn kênh bán vừa sửa phòng.</li><li>Bấm <span class="ui">Truy xuất phòng</span> để lấy danh sách phòng mới.</li><li>Ghép nối lại phòng cho đúng, rồi bấm <span class="ui">Lưu</span>.</li></ol></div>
+          </div>
+        </div>
+      </div>
+  </section>
+
+  <!-- ================= TỰ KIỂM CUỐI BÀI ================= -->
+  <section class="lms-card" id="selfcheck" data-role="selfcheck">
+    <div class="kici-lead" data-mood="done">Đây là 3 ý mình mong bạn nhớ. Bạn tích vào từng ý khi đã nắm chắc nhé.</div>
+
+    <div class="sec-head">
+      <span class="sec-tag"><i class="fa-solid fa-list-check"></i> Tự kiểm cuối bài</span>
+      <h2>Hoàn thành Bài 1.2</h2>
+    </div>
+
+    <div class="chk-list">
+      <label class="chk-row"><input type="checkbox"><span>Thông tin đi qua 3 tầng. Có sự cố thì hỏi lỗi ở chặng nào.</span></label>
+      <label class="chk-row"><input type="checkbox"><span>Chiều đẩy đưa phòng, giá lên kênh OTA. Chiều kéo đưa đơn về. Cả hai có độ trễ.</span></label>
+      <label class="chk-row"><input type="checkbox"><span>Đơn cũ của Airbnb, Traveloka, Trip.com phải nhập tay. Thẻ Booking.com bị xóa khi xem đủ 3 lần hoặc sau 7 ngày.</span></label>
+    </div>
+  </section>
+
+</main>
+
+<script src="assets/cm-lms.js"></script>
+<script>
+  window.KV_TERMS = {
+      'OTA': 'Viết tắt tiếng Anh của "đại lý du lịch trực tuyến". Đó là các trang web, ứng dụng bán phòng online như Agoda, Booking.com, Airbnb. Trong bài gọi ngắn là "kênh OTA".',
+      'Hotel Link': 'Hệ thống trung gian (Channel Manager). Hotel Link nhận số phòng từ KiotViet, giữ bảng giá để khách sạn sửa trực tiếp, rồi đẩy sang từng kênh OTA. Hotel Link cũng nhận đơn từ kênh OTA rồi chuyển về KiotViet.',
+      'Extranet': 'Trang quản trị của khách sạn trên từng kênh OTA, nơi khách sạn tự xem đơn, giá và cài đặt. Ví dụ Agoda YCS.',
+      'Min Rate': 'Mức giá thấp nhất mà kênh OTA cho phép với một loại phòng. Giá thấp hơn mức này sẽ bị từ chối.',
+      'Max Rate': 'Mức giá cao nhất mà kênh OTA cho phép với một loại phòng. Giá cao hơn mức này sẽ bị từ chối.',
+      'Rate Plan': 'Gói giá. Một hạng phòng có thể bán nhiều gói, ví dụ chỉ phòng 500.000đ, có ăn sáng 650.000đ.',
+      'Stop Sell': 'Lệnh dừng bán một hạng phòng trên kênh OTA trong những ngày bạn chọn, không cần xóa hay sửa phòng.',
+      'Allotment': 'Số phòng khách sạn mở bán online trên các kênh OTA.',
+      'AUTO CLOSE': 'Quy tắc trong tính năng Yield Management của Hotel Link. Khi số phòng giảm về mức an toàn, ví dụ còn 1 phòng, các kênh OTA phụ tự dừng bán. Chỉ giữ một kênh OTA chính để bán nốt phòng cuối.',
+      'ghép nối': 'Chỉ cho hệ thống biết hạng phòng trên kênh OTA ứng với hạng phòng nào trong KiotViet. Tiếng Anh gọi là map hoặc mapping.'
+    };
+
+  KVL.init({
+    code: '1.2',
+    title: 'Bài 1.2: Kiến trúc luồng dữ liệu và vai trò từng bên',
+    sections: [
+      { cp: 'intro' },
+      { cp: 's1' },
+      { cp: 's2' },
+      { cp: 'cards' },
+      { cp: ['rp1', 'rp2', 'rp3'] },
+      { cp: 's5' }
+    ],
+    checkpoints: { intro: 10, s1: 10, s2: 15, cards: 20, rp1: 10, rp2: 10, rp3: 10, s5: 15 },
+    onReady: function () {
+      /* Chặng 1: bấm từng tầng */
+            var tiers = document.getElementById('tiers'), seenTier = {};
+            var tierEmpty = document.getElementById('tier-empty');
+            function pickTier(n) {
+              tiers.querySelectorAll('.node[data-tier]').forEach(function (x) { x.classList.toggle('sel', x.getAttribute('data-tier') === n); });
+              tiers.querySelectorAll('.tier-panel').forEach(function (p) { p.classList.toggle('active', p.getAttribute('data-t') === n); });
+              tierEmpty.classList.remove('active');
+              seenTier[n] = true; KVL.sound('click');
+              if (seenTier['1'] && seenTier['2'] && seenTier['3']) KVL.done('s1');
+            }
+            tiers.querySelectorAll('.node[data-tier]').forEach(function (nd) {
+              nd.addEventListener('click', function () { pickTier(nd.getAttribute('data-tier')); });
+              nd.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickTier(nd.getAttribute('data-tier')); } });
+            });
+            /* Chặng 2: sơ đồ luồng có giá */
+            var flow = document.getElementById('flow'), cap = document.getElementById('flow-cap'), kvSmall = document.getElementById('kv-small');
+            var bOk = document.getElementById('btn-ok'), bLow = document.getElementById('btn-low'), bPull = document.getElementById('btn-pull');
+            var bookingBox = flow.querySelector('[data-ota="booking"]');
+            var price, busy = false, did = { ok: false, low: false, pull: false };
+            var CAP0 = 'Cả 4 nơi đang hiện <b>500.000đ</b>. Booking.com chỉ nhận giá từ <b>400.000đ</b>. KiotViet chỉ gửi giá ở lần kết nối đầu.';
+            function cnt(k) { return flow.querySelector('[data-cnt="' + k + '"]'); }
+            function paint(k) { cnt(k).textContent = price[k] + 'k'; }
+            function flash(keys) {
+              keys.forEach(function (k) {
+                var el = cnt(k); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+                setTimeout(function () { el.classList.remove('bump'); }, 400);
+              });
+            }
+            function setPrice(keys, v) { keys.forEach(function (k) { price[k] = v; paint(k); }); flash(keys); }
+            function run(dir) { flow.classList.remove('run', 'pull', 'hl'); void flow.offsetWidth; if (dir === 'pull') flow.classList.add('pull'); if (dir === 'hl') flow.classList.add('hl'); flow.classList.add('run'); KVL.sound('whoosh'); }
+            function lock(v) { busy = v; bOk.disabled = v; bLow.disabled = v; bPull.disabled = v; }
+            function reset() {
+              price = { kv: 500, hub: 500, agoda: 500, booking: 500, airbnb: 500 };
+              Object.keys(price).forEach(paint);
+              flow.classList.remove('hl');
+              bookingBox.classList.remove('warn'); kvSmall.textContent = 'giá lần đầu';
+              cap.innerHTML = CAP0;
+              lock(false);
+            }
+            function finish(kind) {
+              did[kind] = true; lock(false);
+              if (did.ok && did.low && did.pull) KVL.done('s2');
+            }
+            bOk.addEventListener('click', function () {
+              if (busy) return; reset(); lock(true);
+              setPrice(['hub'], 450);
+              cap.innerHTML = 'Bạn sửa giá <b>450.000đ</b> ngay trên Hotel Link. KiotViet không gửi gì thêm. <b>Chiều đẩy:</b> Hotel Link gửi giá mới sang các kênh OTA, sau khoảng 15 giây đến 2 phút.';
+              run('hl');
+              setTimeout(function () {
+                setPrice(['agoda', 'booking', 'airbnb'], 450);
+                cap.innerHTML = 'Cả 3 kênh OTA đã nhận <b>450.000đ</b>. Đó là độ trễ: giá không đổi ngay tức thì.';
+                finish('ok');
+              }, 1500);
+            });
+            bLow.addEventListener('click', function () {
+              if (busy) return; reset(); lock(true);
+              setPrice(['hub'], 300);
+              cap.innerHTML = 'Bạn sửa giá <b>300.000đ</b> ngay trên Hotel Link. <b>Chiều đẩy:</b> Hotel Link gửi giá này sang các kênh OTA.';
+              run('hl');
+              setTimeout(function () {
+                setPrice(['agoda', 'airbnb'], 300);
+                bookingBox.classList.add('warn'); KVL.sound('error');
+                cap.innerHTML = '<b>Booking.com từ chối</b> vì 300.000đ thấp hơn mức 400.000đ. Kênh OTA giữ giá cũ 500.000đ, và Hotel Link gửi email báo lỗi.';
+                finish('low');
+              }, 1500);
+            });
+            bPull.addEventListener('click', function () {
+              /* TK-CM-027: không đặt lại giá. Giá đã sửa trên Hotel Link giữ nguyên ở cả 3 kênh OTA khi có đơn mới. */
+              if (busy) return; lock(true);
+              flash(['booking']);
+              cap.innerHTML = '<b>Chiều kéo:</b> khách đặt phòng Deluxe trên Booking.com. Đơn chạy về Hotel Link, rồi về KiotViet.';
+              run('pull');
+              setTimeout(function () {
+                flash(['kv']); kvSmall.textContent = 'có 1 đơn mới';
+                cap.innerHTML = 'KiotViet nhận đơn và tự trừ phòng. Sau đó <b>chiều đẩy</b> báo cho Agoda và Airbnb: phòng này đã bán.';
+                run('push');
+              }, 1500);
+              setTimeout(function () { flash(['agoda', 'airbnb']); finish('pull'); }, 3000);
+            });
+            document.getElementById('btn-reset').addEventListener('click', function () { if (!busy) { reset(); KVL.sound('click'); } });
+            reset();
+    }
+  });
+</script>
+</body>
+</html>
