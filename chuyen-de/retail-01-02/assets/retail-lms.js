@@ -776,7 +776,7 @@
       buildGallery();
       mountKici();
       wireViewed();
-      buildHelpGuide();
+      /* UX #7: Đã tắt nút nổi ? (buildHelpGuide) để tránh che nội dung trên iframe LMS */
       render();
       if (cfg.onReady) cfg.onReady();
     }
