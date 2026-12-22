@@ -5,8 +5,8 @@ window.FNB_PLAN_DATA = {
     "all": 93,
     "chapters": 14,
     "f01": 39,
-    "f02": 26,
-    "ref": 28
+    "f02": 25,
+    "ref": 29
   },
   "chapters": [
     {
@@ -190,6 +190,15 @@ window.FNB_PLAN_DATA = {
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11050610/Quan_ly_ghi_chu_mon_de551fe8.png"
         },
         {
+          "title": "Import Món trong Thực đơn",
+          "oldCourse": "FNB 01",
+          "role": "Đưa cả thực đơn lên từ file Excel, phù hợp quán có nhiều món hoặc chuyển từ phần mềm khác.",
+          "github": "https://kiotvietlnd.github.io/elearning/fnb/import-mon-trong-thuc-don",
+          "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-thuc-don/import-mon-trong-thuc-don/",
+          "youtube": "https://www.youtube.com/watch?v=d_5fOTyeXjI",
+          "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11050531/Nhap_mon_trong_thuc_don_7b3c6461.png"
+        },
+        {
           "title": "Thiết lập giá",
           "oldCourse": "FNB 02",
           "role": "Tạo nhiều bảng giá theo chi nhánh, khung giờ hoặc nhóm khách, ví dụ bảng giá Giờ Vàng 14h–16h.",
@@ -200,15 +209,6 @@ window.FNB_PLAN_DATA = {
         }
       ],
       "f02": [
-        {
-          "title": "Món sản xuất",
-          "oldCourse": "FNB 01",
-          "role": "Thành phẩm làm trước theo mẻ như pate, nước đường, sốt chấm. Kho nguyên liệu trừ lúc lập phiếu sản xuất.",
-          "github": "https://kiotvietlnd.github.io/elearning/fnb/mon-san-xuat",
-          "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-thuc-don/mon-san-xuat/",
-          "youtube": "",
-          "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11045316/Chef_managing_production_batches_a267e9a6.png"
-        },
         {
           "title": "Combo tính giờ",
           "oldCourse": "FNB 01",
@@ -226,26 +226,17 @@ window.FNB_PLAN_DATA = {
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-thuc-don/buffet-goi-mon/",
           "youtube": "https://www.youtube.com/watch?v=ddmkLtthN4g",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11050452/Quan_ly_buffet_goi_mon_1d04837d.png"
-        },
-        {
-          "title": "Import Món trong Thực đơn",
-          "oldCourse": "FNB 01",
-          "role": "Đưa cả thực đơn lên từ file Excel, phù hợp quán có nhiều món hoặc chuyển từ phần mềm khác.",
-          "github": "https://kiotvietlnd.github.io/elearning/fnb/import-mon-trong-thuc-don",
-          "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-thuc-don/import-mon-trong-thuc-don/",
-          "youtube": "https://www.youtube.com/watch?v=d_5fOTyeXjI",
-          "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11050531/Nhap_mon_trong_thuc_don_7b3c6461.png"
         }
       ],
       "ref": [
         {
-          "title": "Thực đơn đa ngôn ngữ",
-          "oldCourse": "FNB 02",
-          "role": "Nhập bản dịch tên món, in tạm tính và hóa đơn song ngữ cho quán đông khách nước ngoài.",
-          "github": "https://kiotvietlnd.github.io/elearning/fnb/thuc-don-da-ngon-ngu",
-          "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-thiet-lap/thuc-don-da-ngon-ngu/",
+          "title": "Món sản xuất",
+          "oldCourse": "FNB 01",
+          "role": "Thành phẩm làm trước theo mẻ như pate, nước đường, sốt chấm. Kho nguyên liệu trừ lúc lập phiếu sản xuất. Ít quán ăn dùng, chỉ cần nhận biết.",
+          "github": "https://kiotvietlnd.github.io/elearning/fnb/mon-san-xuat",
+          "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-thuc-don/mon-san-xuat/",
           "youtube": "",
-          "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11060507/Thuc_don_da_ngon_ngu_e26537fe.png"
+          "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11045316/Chef_managing_production_batches_a267e9a6.png"
         }
       ]
     },
@@ -408,7 +399,9 @@ window.FNB_PLAN_DATA = {
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-thanh-toan/qr-cua-hang-qr-tinh/",
           "youtube": "https://www.youtube.com/watch?v=Wbg3g4IPASQ",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/22061012/QRF_221126-1.jpg"
-        },
+        }
+      ],
+      "f02": [
         {
           "title": "Kết ca",
           "oldCourse": "FNB 01",
@@ -417,9 +410,7 @@ window.FNB_PLAN_DATA = {
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-ket-ca/ket-ca/",
           "youtube": "",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11043329/Thu_ngan_thuc_hien_ket_0a65ca69.png"
-        }
-      ],
-      "f02": [
+        },
         {
           "title": "Thu khác",
           "oldCourse": "FNB 02",
@@ -950,6 +941,15 @@ window.FNB_PLAN_DATA = {
         }
       ],
       "ref": [
+        {
+          "title": "Thực đơn đa ngôn ngữ",
+          "oldCourse": "FNB 02",
+          "role": "Đi cùng Gọi món qua mã QR: khách nước ngoài quét mã là xem tên món bằng ngôn ngữ của mình; in được hóa đơn song ngữ.",
+          "github": "https://kiotvietlnd.github.io/elearning/fnb/thuc-don-da-ngon-ngu",
+          "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-thiet-lap/thuc-don-da-ngon-ngu/",
+          "youtube": "",
+          "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11060507/Thuc_don_da_ngon_ngu_e26537fe.png"
+        },
         {
           "title": "Thực đơn điện tử Zalo Mini App",
           "oldCourse": "FNB 02",
