@@ -11,7 +11,7 @@ window.SALON_PLAN_DATA = {
   "chapters": [
     {
       "index": 0,
-      "code": "Chương 0",
+      "icon": "fa-compass",
       "slug": "chuong-00",
       "title": "Tổng quan Khóa học",
       "solutionGroup": "Tổng quan Hệ sinh thái",
@@ -99,7 +99,7 @@ window.SALON_PLAN_DATA = {
     },
     {
       "index": 1,
-      "code": "Chương 1",
+      "icon": "fa-spa",
       "slug": "chuong-01",
       "title": "Dịch vụ, Liệu trình & Bảng giá",
       "solutionGroup": "Tối ưu Quản lý",
@@ -169,7 +169,7 @@ window.SALON_PLAN_DATA = {
     },
     {
       "index": 2,
-      "code": "Chương 2",
+      "icon": "fa-calendar-check",
       "slug": "chuong-02",
       "title": "Lịch hẹn & Phòng dịch vụ",
       "solutionGroup": "Tối ưu Vận hành",
@@ -221,7 +221,7 @@ window.SALON_PLAN_DATA = {
     },
     {
       "index": 3,
-      "code": "Chương 3",
+      "icon": "fa-cash-register",
       "slug": "chuong-03",
       "title": "Tư vấn bán hàng & Thanh toán",
       "solutionGroup": "Tối ưu Vận hành",
@@ -310,7 +310,7 @@ window.SALON_PLAN_DATA = {
     },
     {
       "index": 4,
-      "code": "Chương 4",
+      "icon": "fa-address-card",
       "slug": "chuong-04",
       "title": "Khách hàng & Gói, thẻ đã bán",
       "solutionGroup": "Tối ưu Quản lý",
@@ -363,7 +363,7 @@ window.SALON_PLAN_DATA = {
     },
     {
       "index": 5,
-      "code": "Chương 5",
+      "icon": "fa-user-clock",
       "slug": "chuong-05",
       "title": "Nhân viên, Hoa hồng & Lương",
       "solutionGroup": "Tối ưu Quản lý",
@@ -432,7 +432,7 @@ window.SALON_PLAN_DATA = {
     },
     {
       "index": 6,
-      "code": "Chương 6",
+      "icon": "fa-boxes-stacked",
       "slug": "chuong-06",
       "title": "Kho mỹ phẩm & Nhập hàng",
       "solutionGroup": "Tối ưu Quản lý",
@@ -520,7 +520,7 @@ window.SALON_PLAN_DATA = {
     },
     {
       "index": 7,
-      "code": "Chương 7",
+      "icon": "fa-chart-pie",
       "slug": "chuong-07",
       "title": "Dòng tiền & Báo cáo",
       "solutionGroup": "Tối ưu Quản lý",
@@ -572,7 +572,7 @@ window.SALON_PLAN_DATA = {
     },
     {
       "index": 8,
-      "code": "Chương 8",
+      "icon": "fa-gears",
       "slug": "chuong-08",
       "title": "Hệ thống & Thiết lập gian hàng",
       "solutionGroup": "Tối ưu Quản lý",
@@ -670,7 +670,7 @@ window.SALON_PLAN_DATA = {
     },
     {
       "index": 9,
-      "code": "Chương 9",
+      "icon": "fa-print",
       "slug": "chuong-09",
       "title": "Mẫu in & Thiết bị quầy",
       "solutionGroup": "Tối ưu Vận hành",
@@ -776,7 +776,7 @@ window.SALON_PLAN_DATA = {
     },
     {
       "index": 10,
-      "code": "Chương 10",
+      "icon": "fa-gift",
       "slug": "chuong-10",
       "title": "Khuyến mại & Chăm sóc khách",
       "solutionGroup": "Thúc đẩy Doanh thu",
@@ -838,7 +838,7 @@ window.SALON_PLAN_DATA = {
     },
     {
       "index": 11,
-      "code": "Chương 11",
+      "icon": "fa-globe",
       "slug": "chuong-11",
       "title": "Đặt lịch Online & Kênh kết nối khách",
       "solutionGroup": "Thúc đẩy Doanh thu",
@@ -891,7 +891,7 @@ window.SALON_PLAN_DATA = {
     },
     {
       "index": 12,
-      "code": "Chương 12",
+      "icon": "fa-stethoscope",
       "slug": "chuong-12",
       "title": "Chuyên ngành Phòng khám",
       "solutionGroup": "Tối ưu Vận hành",
@@ -915,7 +915,7 @@ window.SALON_PLAN_DATA = {
     },
     {
       "index": 13,
-      "code": "Chương 13",
+      "icon": "fa-file-invoice",
       "slug": "chuong-13",
       "title": "Nội dung khác: Hóa đơn điện tử & Thuế",
       "solutionGroup": "Thuế – Kế toán & HĐĐT",

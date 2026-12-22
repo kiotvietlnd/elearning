@@ -11,7 +11,7 @@ window.HOTEL_PLAN_DATA = {
   "chapters": [
     {
       "index": 0,
-      "code": "Chương 0",
+      "icon": "fa-compass",
       "slug": "chuong-00",
       "title": "Tổng quan Khóa học",
       "solutionGroup": "Tổng quan Hệ sinh thái",
@@ -99,7 +99,7 @@ window.HOTEL_PLAN_DATA = {
     },
     {
       "index": 1,
-      "code": "Chương 1",
+      "icon": "fa-bed",
       "slug": "chuong-01",
       "title": "Hạng phòng & Chính sách giá",
       "solutionGroup": "Tối ưu Quản lý",
@@ -132,7 +132,7 @@ window.HOTEL_PLAN_DATA = {
     },
     {
       "index": 2,
-      "code": "Chương 2",
+      "icon": "fa-calendar-check",
       "slug": "chuong-02",
       "title": "Đặt phòng & Nhận phòng",
       "solutionGroup": "Tối ưu Vận hành",
@@ -202,7 +202,7 @@ window.HOTEL_PLAN_DATA = {
     },
     {
       "index": 3,
-      "code": "Chương 3",
+      "icon": "fa-cash-register",
       "slug": "chuong-03",
       "title": "Trả phòng & Thanh toán",
       "solutionGroup": "Tối ưu Vận hành",
@@ -290,7 +290,7 @@ window.HOTEL_PLAN_DATA = {
     },
     {
       "index": 4,
-      "code": "Chương 4",
+      "icon": "fa-broom",
       "slug": "chuong-04",
       "title": "Buồng phòng",
       "solutionGroup": "Tối ưu Vận hành",
@@ -324,7 +324,7 @@ window.HOTEL_PLAN_DATA = {
     },
     {
       "index": 5,
-      "code": "Chương 5",
+      "icon": "fa-boxes-stacked",
       "slug": "chuong-05",
       "title": "Hàng hóa, Dịch vụ & Kho",
       "solutionGroup": "Tối ưu Quản lý",
@@ -422,7 +422,7 @@ window.HOTEL_PLAN_DATA = {
     },
     {
       "index": 6,
-      "code": "Chương 6",
+      "icon": "fa-address-card",
       "slug": "chuong-06",
       "title": "Khách hàng & Chăm sóc khách",
       "solutionGroup": "Thúc đẩy Doanh thu",
@@ -484,7 +484,7 @@ window.HOTEL_PLAN_DATA = {
     },
     {
       "index": 7,
-      "code": "Chương 7",
+      "icon": "fa-globe",
       "slug": "chuong-07",
       "title": "Kênh OTA & Channel Manager",
       "solutionGroup": "Thúc đẩy Doanh thu",
@@ -536,7 +536,7 @@ window.HOTEL_PLAN_DATA = {
     },
     {
       "index": 8,
-      "code": "Chương 8",
+      "icon": "fa-qrcode",
       "slug": "chuong-08",
       "title": "Đặt phòng Online & Website",
       "solutionGroup": "Thúc đẩy Doanh thu",
@@ -579,7 +579,7 @@ window.HOTEL_PLAN_DATA = {
     },
     {
       "index": 9,
-      "code": "Chương 9",
+      "icon": "fa-user-clock",
       "slug": "chuong-09",
       "title": "Nhân viên, Chấm công & Lương",
       "solutionGroup": "Tối ưu Quản lý",
@@ -639,7 +639,7 @@ window.HOTEL_PLAN_DATA = {
     },
     {
       "index": 10,
-      "code": "Chương 10",
+      "icon": "fa-chart-pie",
       "slug": "chuong-10",
       "title": "Dòng tiền & Báo cáo",
       "solutionGroup": "Tối ưu Quản lý",
@@ -681,7 +681,7 @@ window.HOTEL_PLAN_DATA = {
     },
     {
       "index": 11,
-      "code": "Chương 11",
+      "icon": "fa-gears",
       "slug": "chuong-11",
       "title": "Hệ thống & Thiết lập gian hàng",
       "solutionGroup": "Tối ưu Quản lý",
@@ -788,7 +788,7 @@ window.HOTEL_PLAN_DATA = {
     },
     {
       "index": 12,
-      "code": "Chương 12",
+      "icon": "fa-print",
       "slug": "chuong-12",
       "title": "Mẫu in & Thiết bị phần cứng",
       "solutionGroup": "Tối ưu Vận hành",
@@ -894,7 +894,7 @@ window.HOTEL_PLAN_DATA = {
     },
     {
       "index": 13,
-      "code": "Chương 13",
+      "icon": "fa-file-invoice",
       "slug": "chuong-13",
       "title": "Nội dung khác: Thuế",
       "solutionGroup": "Thuế – Kế toán & HĐĐT",

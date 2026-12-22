@@ -10,7 +10,7 @@ window.KETOAN_PLAN_DATA = {
   "chapters": [
     {
       "index": 0,
-      "code": "Chương 0",
+      "icon": "fa-compass",
       "slug": "chuong-00",
       "title": "Tổng quan Khóa học",
       "solutionGroup": "Tổng quan Hệ sinh thái",
@@ -23,7 +23,7 @@ window.KETOAN_PLAN_DATA = {
     },
     {
       "index": 1,
-      "code": "Chương 1",
+      "icon": "fa-folder-open",
       "slug": "chuong-01",
       "title": "Thiết lập Hồ sơ khai thuế",
       "solutionGroup": "Thuế – Kế toán",
@@ -46,7 +46,7 @@ window.KETOAN_PLAN_DATA = {
     },
     {
       "index": 2,
-      "code": "Chương 2",
+      "icon": "fa-book",
       "slug": "chuong-02",
       "title": "Sổ kế toán",
       "solutionGroup": "Thuế – Kế toán",
@@ -88,7 +88,7 @@ window.KETOAN_PLAN_DATA = {
     },
     {
       "index": 3,
-      "code": "Chương 3",
+      "icon": "fa-file-lines",
       "slug": "chuong-03",
       "title": "Tờ khai thuế",
       "solutionGroup": "Thuế – Kế toán",
@@ -138,7 +138,7 @@ window.KETOAN_PLAN_DATA = {
     },
     {
       "index": 4,
-      "code": "Chương 4",
+      "icon": "fa-signature",
       "slug": "chuong-04",
       "title": "Chữ ký số",
       "solutionGroup": "HĐĐT – Chữ ký số",
@@ -170,7 +170,7 @@ window.KETOAN_PLAN_DATA = {
     },
     {
       "index": 5,
-      "code": "Chương 5",
+      "icon": "fa-gears",
       "slug": "chuong-05",
       "title": "Thiết lập Hóa đơn điện tử",
       "solutionGroup": "HĐĐT – Chữ ký số",
@@ -275,7 +275,7 @@ window.KETOAN_PLAN_DATA = {
     },
     {
       "index": 6,
-      "code": "Chương 6",
+      "icon": "fa-cash-register",
       "slug": "chuong-06",
       "title": "Phát hành hóa đơn điện tử khi bán hàng",
       "solutionGroup": "HĐĐT – Chữ ký số",
@@ -316,7 +316,7 @@ window.KETOAN_PLAN_DATA = {
     },
     {
       "index": 7,
-      "code": "Chương 7",
+      "icon": "fa-file-invoice",
       "slug": "chuong-07",
       "title": "Phát hành hóa đơn điện tử trực tiếp",
       "solutionGroup": "HĐĐT – Chữ ký số",
@@ -393,7 +393,7 @@ window.KETOAN_PLAN_DATA = {
     },
     {
       "index": 8,
-      "code": "Chương 8",
+      "icon": "fa-file-circle-exclamation",
       "slug": "chuong-08",
       "title": "Xử lý hóa đơn sai sót",
       "solutionGroup": "HĐĐT – Chữ ký số",
@@ -479,7 +479,7 @@ window.KETOAN_PLAN_DATA = {
     },
     {
       "index": 9,
-      "code": "Chương 9",
+      "icon": "fa-file-import",
       "slug": "chuong-09",
       "title": "Hóa đơn đầu vào",
       "solutionGroup": "Thuế – Kế toán",
@@ -520,7 +520,7 @@ window.KETOAN_PLAN_DATA = {
     },
     {
       "index": 10,
-      "code": "Chương 10",
+      "icon": "fa-calculator",
       "slug": "chuong-10",
       "title": "Kế toán HKD nâng cao: Ghi nhận chi phí",
       "solutionGroup": "Thuế – Kế toán",
@@ -615,7 +615,7 @@ window.KETOAN_PLAN_DATA = {
     },
     {
       "index": 11,
-      "code": "Chương 11",
+      "icon": "fa-truck-ramp-box",
       "slug": "chuong-11",
       "title": "Chứng từ điện tử & Phiếu xuất kho",
       "solutionGroup": "HĐĐT – Chữ ký số",

@@ -12,11 +12,11 @@ window.RETAIL_PLAN_DATA = {
   "chapters": [
     {
       "index": 0,
-      "code": "Chương 0",
+      "icon": "fa-compass",
       "slug": "chuong-00",
       "title": "Giới thiệu Tổng quan & 5 Nhóm giải pháp",
       "solutionGroup": "Tổng quan Hệ sinh thái",
-      "introBrief": "Toàn cảnh lộ trình Retail 01–02 & 5 nhóm giải pháp KiotViet kèm tính năng minh chứng. Chỉ rõ 6 bước cơ bản là luồng rút gọn tham khảo (đã học tuần đầu). Dẫn dắt: làm bài test ghép 5 nhóm giải pháp → vào Chương 1.",
+      "introBrief": "Toàn cảnh lộ trình Retail 01–02 & 5 nhóm giải pháp KiotViet kèm tính năng minh chứng. Chỉ rõ 6 bước cơ bản là luồng rút gọn tham khảo (đã học tuần đầu). Dẫn dắt: làm bài test ghép 5 nhóm giải pháp → vào chủ đề Hàng hóa & Bảng giá.",
       "outroBrief": "Hội thoại mẫu: Chủ shop mới hỏi \"KiotViet làm được gì cho cửa hàng mình?\" + Test 5 nhóm giải pháp & Khảo sát đầu khóa.",
       "r01IntroUrl": "chuong-00/r01-intro.html",
       "r01OutroUrl": "chuong-00/r01-outro.html",
@@ -102,7 +102,7 @@ window.RETAIL_PLAN_DATA = {
     },
     {
       "index": 1,
-      "code": "Chương 1",
+      "icon": "fa-boxes-stacked",
       "slug": "chuong-01",
       "title": "Quản lý Danh mục Hàng hóa & Bảng giá",
       "solutionGroup": "Tối ưu Quản lý",
@@ -201,7 +201,7 @@ window.RETAIL_PLAN_DATA = {
     },
     {
       "index": 2,
-      "code": "Chương 2",
+      "icon": "fa-truck-ramp-box",
       "slug": "chuong-02",
       "title": "Quản lý Giao dịch Đầu vào",
       "solutionGroup": "Tối ưu Quản lý",
@@ -274,7 +274,7 @@ window.RETAIL_PLAN_DATA = {
     },
     {
       "index": 3,
-      "code": "Chương 3",
+      "icon": "fa-cash-register",
       "slug": "chuong-03",
       "title": "Quản lý Giao dịch Đầu ra (Quầy thu ngân & Khách hàng)",
       "solutionGroup": "Tối ưu Vận hành",
@@ -419,7 +419,7 @@ window.RETAIL_PLAN_DATA = {
     },
     {
       "index": 4,
-      "code": "Chương 4",
+      "icon": "fa-warehouse",
       "slug": "chuong-04",
       "title": "Quản lý Tồn kho Nội bộ",
       "solutionGroup": "Tối ưu Quản lý",
@@ -473,7 +473,7 @@ window.RETAIL_PLAN_DATA = {
     },
     {
       "index": 5,
-      "code": "Chương 5",
+      "icon": "fa-chart-line",
       "slug": "chuong-05",
       "title": "Quản lý Dữ liệu, Dòng tiền & Báo cáo",
       "solutionGroup": "Tối ưu Quản lý",
@@ -527,7 +527,7 @@ window.RETAIL_PLAN_DATA = {
     },
     {
       "index": 6,
-      "code": "Chương 6",
+      "icon": "fa-users",
       "slug": "chuong-06",
       "title": "Quản lý Nhân viên",
       "solutionGroup": "Tối ưu Quản lý",
@@ -599,7 +599,7 @@ window.RETAIL_PLAN_DATA = {
     },
     {
       "index": 7,
-      "code": "Chương 7",
+      "icon": "fa-shield-halved",
       "slug": "chuong-07",
       "title": "Quản lý Hệ thống & Thiết lập Gian hàng",
       "solutionGroup": "Tối ưu Quản lý",
@@ -735,7 +735,7 @@ window.RETAIL_PLAN_DATA = {
     },
     {
       "index": 8,
-      "code": "Chương 8",
+      "icon": "fa-cash-register",
       "slug": "chuong-08",
       "title": "Thiết bị Phần cứng Quầy Thu ngân",
       "solutionGroup": "Tối ưu Vận hành",
@@ -844,7 +844,7 @@ window.RETAIL_PLAN_DATA = {
     },
     {
       "index": 9,
-      "code": "Chương 9",
+      "icon": "fa-gift",
       "slug": "chuong-09",
       "title": "Thu hút Khách mới & Giữ chân Khách cũ",
       "solutionGroup": "Thúc đẩy Doanh thu",
@@ -917,7 +917,7 @@ window.RETAIL_PLAN_DATA = {
     },
     {
       "index": 10,
-      "code": "Chương 10",
+      "icon": "fa-globe",
       "slug": "chuong-10",
       "title": "Giải pháp Bán hàng Đa kênh (Online)",
       "solutionGroup": "Thúc đẩy Doanh thu",
@@ -1026,7 +1026,7 @@ window.RETAIL_PLAN_DATA = {
     },
     {
       "index": 11,
-      "code": "Chương 11",
+      "icon": "fa-layer-group",
       "slug": "chuong-11",
       "title": "Các chuyên đề khác",
       "solutionGroup": "Tối ưu Vận hành",
