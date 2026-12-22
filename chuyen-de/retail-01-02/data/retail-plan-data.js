@@ -1,6 +1,6 @@
 // Auto-generated from Retail 01 - 02 master data (98 articles -> 12 chapters)
 window.RETAIL_PLAN_DATA = {
-  "updatedAt": "21/12/2026",
+  "updatedAt": "22/12/2026",
   "reviewSheetUrl": "https://docs.google.com/spreadsheets/d/1Lb1FNnFubDnLett9CUQLgWVDynwGeZONhKHlGnrewUc/edit",
   "totals": {
     "all": 98,
@@ -20,8 +20,8 @@ window.RETAIL_PLAN_DATA = {
       "outroBrief": "Hội thoại mẫu: Chủ shop mới hỏi \"KiotViet làm được gì cho cửa hàng mình?\" + Test 5 nhóm giải pháp & Khảo sát đầu khóa.",
       "r01IntroUrl": "chuong-00/r01-intro.html",
       "r01OutroUrl": "chuong-00/r01-outro.html",
-      "r02IntroUrl": "",
-      "r02OutroUrl": "",
+      "r02IntroUrl": "chuong-00/r02-intro.html",
+      "r02OutroUrl": "chuong-00/r02-outro.html",
       "r01": [
         {
           "title": "Tổng quan các nhóm giải pháp KiotViet",
@@ -110,8 +110,8 @@ window.RETAIL_PLAN_DATA = {
       "outroBrief": "Hội thoại mẫu tư vấn chủ shop chọn đúng loại hàng hóa (HSD, combo, bảo hành) + Khảo sát cuối chương 30 giây.",
       "r01IntroUrl": "chuong-01/r01-intro.html",
       "r01OutroUrl": "chuong-01/r01-outro.html",
-      "r02IntroUrl": "",
-      "r02OutroUrl": "",
+      "r02IntroUrl": "chuong-01/r02-intro.html",
+      "r02OutroUrl": "chuong-01/r02-outro.html",
       "r01": [
         {
           "title": "Danh sách hàng hóa",
@@ -209,8 +209,8 @@ window.RETAIL_PLAN_DATA = {
       "outroBrief": "Hội thoại mẫu xử lý nhập hàng ghi nợ NCC, phí ship nhập hàng & trả hàng lỗi + Khảo sát cuối chương 30 giây.",
       "r01IntroUrl": "chuong-02/r01-intro.html",
       "r01OutroUrl": "chuong-02/r01-outro.html",
-      "r02IntroUrl": "",
-      "r02OutroUrl": "",
+      "r02IntroUrl": "chuong-02/r02-intro.html",
+      "r02OutroUrl": "chuong-02/r02-outro.html",
       "r01": [
         {
           "title": "Nhập hàng",
@@ -282,8 +282,8 @@ window.RETAIL_PLAN_DATA = {
       "outroBrief": "Hội thoại mẫu tại quầy: đổi trả hàng, thanh toán kết hợp QR tĩnh/động & phí thu khác + Khảo sát cuối chương 30 giây.",
       "r01IntroUrl": "chuong-03/r01-intro.html",
       "r01OutroUrl": "chuong-03/r01-outro.html",
-      "r02IntroUrl": "",
-      "r02OutroUrl": "",
+      "r02IntroUrl": "chuong-03/r02-intro.html",
+      "r02OutroUrl": "chuong-03/r02-outro.html",
       "r01": [
         {
           "title": "Bán hàng",
@@ -427,8 +427,8 @@ window.RETAIL_PLAN_DATA = {
       "outroBrief": "Hội thoại mẫu chủ shop hỏi kiểm kho không đóng cửa, xử lý hàng hỏng & chuyển kho chi nhánh + Khảo sát cuối chương 30 giây.",
       "r01IntroUrl": "chuong-04/r01-intro.html",
       "r01OutroUrl": "chuong-04/r01-outro.html",
-      "r02IntroUrl": "",
-      "r02OutroUrl": "",
+      "r02IntroUrl": "chuong-04/r02-intro.html",
+      "r02OutroUrl": "chuong-04/r02-outro.html",
       "r01": [
         {
           "title": "Kiểm kho",
@@ -481,8 +481,8 @@ window.RETAIL_PLAN_DATA = {
       "outroBrief": "Hội thoại mẫu giúp chủ shop phân biệt tiền thực thu sổ quỹ và lãi lỗ cuối tháng + Khảo sát cuối chương 30 giây.",
       "r01IntroUrl": "chuong-05/r01-intro.html",
       "r01OutroUrl": "chuong-05/r01-outro.html",
-      "r02IntroUrl": "",
-      "r02OutroUrl": "",
+      "r02IntroUrl": "chuong-05/r02-intro.html",
+      "r02OutroUrl": "chuong-05/r02-outro.html",
       "r01": [
         {
           "title": "Sổ quỹ",
@@ -535,8 +535,8 @@ window.RETAIL_PLAN_DATA = {
       "outroBrief": "Hội thoại mẫu tư vấn chủ shop có nhân viên theo ca về chấm công, tính lương & app nhân viên + Khảo sát cuối chương 30 giây.",
       "r01IntroUrl": "chuong-06/r01-intro.html",
       "r01OutroUrl": "chuong-06/r01-outro.html",
-      "r02IntroUrl": "",
-      "r02OutroUrl": "",
+      "r02IntroUrl": "chuong-06/r02-intro.html",
+      "r02OutroUrl": "chuong-06/r02-outro.html",
       "r01": [
         {
           "title": "Khởi tạo dữ liệu Quản lý Nhân viên",
@@ -607,8 +607,8 @@ window.RETAIL_PLAN_DATA = {
       "outroBrief": "Hội thoại mẫu tư vấn phân quyền ẩn giá vốn & quản lý nhiều chi nhánh/kho + Khảo sát cuối chương 30 giây.",
       "r01IntroUrl": "chuong-07/r01-intro.html",
       "r01OutroUrl": "chuong-07/r01-outro.html",
-      "r02IntroUrl": "",
-      "r02OutroUrl": "",
+      "r02IntroUrl": "chuong-07/r02-intro.html",
+      "r02OutroUrl": "chuong-07/r02-outro.html",
       "r01": [
         {
           "title": "Quản lý người dùng",
@@ -743,8 +743,8 @@ window.RETAIL_PLAN_DATA = {
       "outroBrief": "Hội thoại mẫu tư vấn combo phần cứng quầy thu ngân & tùy chỉnh mẫu in hóa đơn/tem mã + Khảo sát cuối chương 30 giây.",
       "r01IntroUrl": "chuong-08/r01-intro.html",
       "r01OutroUrl": "chuong-08/r01-outro.html",
-      "r02IntroUrl": "",
-      "r02OutroUrl": "",
+      "r02IntroUrl": "chuong-08/r02-intro.html",
+      "r02OutroUrl": "chuong-08/r02-outro.html",
       "r01": [
         {
           "title": "Quản lý mẫu in",
@@ -852,8 +852,8 @@ window.RETAIL_PLAN_DATA = {
       "outroBrief": "Hội thoại mẫu chọn chương trình kích cầu khai trương/lễ & giữ khách quen bằng tích điểm/ZNS + Khảo sát cuối chương 30 giây.",
       "r01IntroUrl": "chuong-09/r01-intro.html",
       "r01OutroUrl": "chuong-09/r01-outro.html",
-      "r02IntroUrl": "",
-      "r02OutroUrl": "",
+      "r02IntroUrl": "chuong-09/r02-intro.html",
+      "r02OutroUrl": "chuong-09/r02-outro.html",
       "r01": [
         {
           "title": "Khuyến mại",
@@ -925,8 +925,8 @@ window.RETAIL_PLAN_DATA = {
       "outroBrief": "Hội thoại mẫu chủ shop bán cả quầy & online sợ lệch tồn kho/sót tin nhắn + Khảo sát cuối chương 30 giây.",
       "r01IntroUrl": "chuong-10/r01-intro.html",
       "r01OutroUrl": "chuong-10/r01-outro.html",
-      "r02IntroUrl": "",
-      "r02OutroUrl": "",
+      "r02IntroUrl": "chuong-10/r02-intro.html",
+      "r02OutroUrl": "chuong-10/r02-outro.html",
       "r01": [
         {
           "title": "Cửa hàng Online trên Zalo",
@@ -1034,8 +1034,8 @@ window.RETAIL_PLAN_DATA = {
       "outroBrief": "Hội thoại mẫu với chủ nhà thuốc (Lô-HSD, quy đổi vỉ/viên, GPP) + tình huống chạm ngành Điện thoại/VLXD & Giao vận + Khảo sát 30 giây.",
       "r01IntroUrl": "chuong-11/r01-intro.html",
       "r01OutroUrl": "chuong-11/r01-outro.html",
-      "r02IntroUrl": "",
-      "r02OutroUrl": "",
+      "r02IntroUrl": "chuong-11/r02-intro.html",
+      "r02OutroUrl": "chuong-11/r02-outro.html",
       "r01": [
         {
           "title": "Ngành Nhà thuốc",
