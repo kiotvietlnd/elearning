@@ -38,7 +38,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Xem lại thứ tự 6 bước cơ bản khi khách sạn bắt đầu dùng KiotViet.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/quy-trinh-lam-quen",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-lam-quen-voi-kiotviet/tong-quan-cac-buoc-lam-quen-kiotviet/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=JwZgbKSSae4",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11105807/Lo_trinh_van_hanh_khach_869e0f75.png"
         },
         {

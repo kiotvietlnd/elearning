@@ -47,7 +47,7 @@ window.FNB_PLAN_DATA = {
           "role": "Xem lại thứ tự 6 bước cơ bản khi quán bắt đầu dùng KiotViet.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/quy-trinh-lam-quen",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-lam-quen-voi-kiotviet/tong-quan-cac-buoc-lam-quen-kiotviet",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=_oHxW3I4ggc",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11033844/Tong_quan_cac_buoc_lam_3d77a844.png"
         },
         {

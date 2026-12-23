@@ -38,7 +38,7 @@ window.SALON_PLAN_DATA = {
           "role": "Xem lại thứ tự 6 bước cơ bản khi tiệm bắt đầu dùng KiotViet.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/quy-trinh-lam-quen",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-lam-quen-voi-kiotviet/tong-quan-cac-buoc-lam-quen-kiotviet/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=9XnLr2VD8M8",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11063821/Tong_quan_cac_buoc_KiotViet_d0fe21d1.png"
         },
         {

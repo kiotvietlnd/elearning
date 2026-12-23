@@ -306,7 +306,7 @@ window.CO_BAN_PLAN_DATA = {
                   "title": "Tổng quan các bước làm quen KiotViet",
                   "github": "https://kiotvietlnd.github.io/elearning/fnb/quiz/quy-trinh-lam-quen",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-lam-quen-voi-kiotviet/tong-quan-cac-buoc-lam-quen-kiotviet",
-                  "youtube": "",
+                  "youtube": "https://www.youtube.com/watch?v=_oHxW3I4ggc",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/03025553/LAM-QUEN-BUOC-0.jpg"
                 },
                 {
@@ -535,7 +535,7 @@ window.CO_BAN_PLAN_DATA = {
                   "title": "Tổng quan các bước làm quen KiotViet",
                   "github": "https://kiotvietlnd.github.io/elearning/salon/quiz/quy-trinh-lam-quen",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-lam-quen-voi-kiotviet/tong-quan-cac-buoc-lam-quen-kiotviet/",
-                  "youtube": "",
+                  "youtube": "https://www.youtube.com/watch?v=9XnLr2VD8M8",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/09021847/salonTONGQUAN.png"
                 },
                 {
@@ -662,7 +662,7 @@ window.CO_BAN_PLAN_DATA = {
                   "title": "Tổng quan các bước làm quen KiotViet",
                   "github": "https://kiotvietlnd.github.io/elearning/hotel/quiz/quy-trinh-lam-quen",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-lam-quen-voi-kiotviet/tong-quan-cac-buoc-lam-quen-kiotviet/",
-                  "youtube": "",
+                  "youtube": "https://www.youtube.com/watch?v=JwZgbKSSae4",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/29072348/tongquaht_N_.png"
                 },
                 {
