@@ -16,12 +16,12 @@ window.CO_BAN_PLAN_DATA = {
           "reportLessons": 10,
           "chapters": [
             {
-              "title": "Đăng ký dùng thử",
+              "title": "Đăng ký dùng thử KiotViet Retail",
               "icon": "fa-user-plus",
               "lessons": [
                 {
-                  "title": "Đăng ký dùng thử",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/dang-ky-dung-thu",
+                  "title": "Đăng ký dùng thử KiotViet Retail",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-1/p1-1-dang-ky-dung-thu-3670.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-khoi-tao-gian-hang/dang-ky-tai-khoan/",
                   "youtube": "https://www.youtube.com/watch?v=oEY7_pAiLHQ",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/07093916/BAT-DAU-DANG-KY-TAI-KHOAN.jpg"
@@ -29,82 +29,82 @@ window.CO_BAN_PLAN_DATA = {
               ]
             },
             {
-              "title": "Tổng quan hệ thống giải pháp",
+              "title": "Tổng quan hệ thống giải pháp KiotViet Retail",
               "icon": "fa-compass",
               "lessons": [
                 {
-                  "title": "Tổng quan các nhóm giải pháp KiotViet",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/tong-quan-cac-nhom-giai-phap",
+                  "title": "Tổng quan các nhóm giải pháp KiotViet Retail",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-1/p2-1-tong-quan-giai-phap-va-3-goi.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-lam-quen-voi-kiotviet/tong-quan-cac-nhom-giai-phap-kiotviet/",
-                  "youtube": "https://www.YouTube.com/watch?v=K0tr1tLdNkg",
+                  "youtube": "https://www.youtube.com/watch?v=TyCBFfHzMJc",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/06/09092629/RETAIL-0.jpg"
                 }
               ]
             },
             {
-              "title": "Quy trình làm quen",
+              "title": "Quy trình làm quen KiotViet Retail",
               "icon": "fa-list-ol",
               "lessons": [
                 {
-                  "title": "Tổng quan các bước làm quen KiotViet",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/quy-trinh-lam-quen",
+                  "title": "Tổng quan các bước làm quen KiotViet Retail",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-1/p3-1-tong-quan-6-buoc-va-demo-15p.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-lam-quen-voi-kiotviet/tong-quan-cac-buoc-lam-quen-kiotviet/",
                   "youtube": "https://www.youtube.com/watch?v=00AutEZ0lOE",
-                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/25041819/QUY-TRINH-LAM-QUEN-KIOTVIET.jpg"
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08063435/Lo_trinh_lam_quen_van_059bb1b5.png"
                 },
                 {
                   "title": "Bước 1 - Thêm mới hàng hóa",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/b1-them-hang-hoa",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-1/p3-2-buoc-1-them-hang-hoa.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-lam-quen-voi-kiotviet/buoc-1-them-moi-hang-hoa/",
-                  "youtube": "https://www.YouTube.com/watch?v=ikFz8MHQRVk",
+                  "youtube": "https://www.youtube.com/watch?v=ikFz8MHQRVk",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/25041201/BUOC-1-THEM-MOI-HANG-HOA.jpg"
                 },
                 {
                   "title": "Bước 2 - Nhập hàng",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/b2-nhap-hang",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-1/p3-3-buoc-2-nhap-hang.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-lam-quen-voi-kiotviet/buoc-2-nhap-hang/",
-                  "youtube": "https://www.YouTube.com/watch?v=JMsa-XAkXGs",
+                  "youtube": "https://www.youtube.com/watch?v=JMsa-XAkXGs",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/25041251/BUOC-2-NHAP-HANG.jpg"
                 },
                 {
                   "title": "Bước 3 - Bán hàng",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/b3-ban-hang",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-1/p3-4-buoc-3-ban-hang.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-lam-quen-voi-kiotviet/buoc-3-ban-hang/",
-                  "youtube": "https://www.YouTube.com/watch?v=dHTkhW75BP4",
+                  "youtube": "https://www.youtube.com/watch?v=dHTkhW75BP4",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/25041335/BUOC-3-BAN-HANG.jpg"
                 },
                 {
                   "title": "Bước 4 - Trả hàng",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/b4-tra-hang",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-1/p3-5-buoc-4-tra-hang.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-lam-quen-voi-kiotviet/buoc-4-tra-hang/",
-                  "youtube": "https://www.YouTube.com/watch?v=FQlkx-sPoRQ",
+                  "youtube": "https://www.youtube.com/watch?v=FQlkx-sPoRQ",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/25041423/BUOC-4-TRA-HANG.jpg"
                 },
                 {
                   "title": "Bước 5 - Quản lý công nợ",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/b5-cong-no",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-1/p3-6-buoc-5-cong-no-ncc.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-lam-quen-voi-kiotviet/buoc-5-quan-ly-cong-no/",
-                  "youtube": "https://www.YouTube.com/watch?v=MZ7OQJP7ihc",
+                  "youtube": "https://www.youtube.com/watch?v=MZ7OQJP7ihc",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/25041533/BUOC-5-CONG-NO.jpg"
                 },
                 {
                   "title": "Bước 6 - Theo dõi báo cáo",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/b6-bao-cao",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-1/p3-7-buoc-6-theo-doi-bao-cao.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-lam-quen-voi-kiotviet/buoc-6-theo-doi-bao-cao/",
-                  "youtube": "https://www.YouTube.com/watch?v=AOABhWXRYbY",
+                  "youtube": "https://www.youtube.com/watch?v=AOABhWXRYbY",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/25041637/BUOC-6-BAO-CAO.jpg"
                 }
               ]
             },
             {
-              "title": "Ứng dụng mobile KiotViet",
+              "title": "Ứng dụng Mobile KiotViet",
               "icon": "fa-mobile-screen",
               "lessons": [
                 {
-                  "title": "Ứng dụng mobile KiotViet",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/app-kiotviet",
+                  "title": "Ứng dụng Mobile KiotViet",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-1/p4-1-ung-dung-mobile-kiotviet.html",
                   "hdsd": "",
-                  "youtube": "https://www.youtube.com/watch?v=ZtJhrZfDrik",
+                  "youtube": "https://www.youtube.com/watch?v=KpViPocT4gc",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/25074840/mua-h-ng-retail-google-t-i-li-u.jpg"
                 }
               ]
@@ -127,78 +127,64 @@ window.CO_BAN_PLAN_DATA = {
               "icon": "fa-comments",
               "lessons": [
                 {
-                  "title": "Tra cứu sản phẩm",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/tra-cuu-san-pham",
-                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-tra-cuu-san-pham/tra-cuu-san-pham/",
-                  "youtube": "https://www.youtube.com/watch?v=wKZ5Eq6X5Gg",
-                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/07103353/TRA-CUU-SAN-PHAM.jpg"
-                },
-                {
                   "title": "Bán hàng",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/ban-hang",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-2/p1-1-ban-hang-toc-do-va-offline.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-ban-hang/ban-hang/",
                   "youtube": "https://www.youtube.com/watch?v=rq3n1lINUXQ",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/07103353/BAN-HANG.jpg"
                 },
                 {
                   "title": "Trả hàng",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/tra-hang",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-2/p1-2-tra-hang-nhanh-va-doi-hang.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-tra-hang/tra-hang/",
                   "youtube": "https://www.youtube.com/watch?v=icuBxZ1m4rA",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/07103418/TRA-HANG.jpg"
                 },
                 {
-                  "title": "Quản lý danh sách hàng hóa",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/danh-sach-hang-hoa",
-                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-hang-hoa/danh-sach-hang-hoa/",
-                  "youtube": "https://www.youtube.com/watch?v=iRTec0tOhjE",
-                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/07123437/HANG-HOA-DANH-SACH-HANG-HOA.jpg"
-                },
-                {
                   "title": "Hàng dịch vụ",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/hang-dich-vu",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-2/p2-1-import-excel-va-hang-dich-vu.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-hang-hoa/hang-dich-vu/",
                   "youtube": "https://www.youtube.com/watch?v=XPqn9v_S7K4",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/07123448/HANG-HOA-HANG-DICH-VU-2.jpg"
                 },
                 {
                   "title": "Thiết lập giá",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/thiet-lap-gia",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-2/p2-2-thiet-lap-bang-gia-si-le.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-hang-hoa/thiet-lap-gia/",
-                  "youtube": "https://www.YouTube.com/watch?v=Zth8SO23Zsg",
-                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/07123554/HANG-HOA-THIET-LAP-GIA-1.jpg"
+                  "youtube": "https://www.youtube.com/watch?v=_sbKk9Jkltk",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08080454/Quan_ly_va_thiet_lap_b1840187.png"
                 },
                 {
                   "title": "Kiểm kho",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/kiem-kho",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-2/p3-1-kiem-kho-can-bang-ton.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-hang-hoa/kiem-kho/",
-                  "youtube": "https://www.youtube.com/watch?v=FAbgwXjI_0U&t=1s",
+                  "youtube": "https://www.youtube.com/watch?v=FAbgwXjI_0U",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/07123615/HANG-HOA-KIEM-KHO-2.jpg"
                 },
                 {
                   "title": "Nhập hàng",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/nhap-hang",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-2/p3-2-nhap-hang-tang-khuyen-mai-0d.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-giao-dich/nhap-hang/",
                   "youtube": "https://www.youtube.com/watch?v=UhQAY9AmgtY",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/07143812/GIAO-DICH-NHAP-HANG-1.jpg"
                 },
                 {
-                  "title": "Khách hàng",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/khach-hang",
-                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-khach-hang/khach-hang/",
-                  "youtube": "https://www.youtube.com/watch?v=Z9JiGWVkXxM&t=4s",
-                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/07144015/KHACH-HANG-1.jpg"
-                },
-                {
                   "title": "Sổ quỹ",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/so-quy",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-2/p4-1-quan-ly-so-quy.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-so-quy/so-quy",
                   "youtube": "https://www.youtube.com/watch?v=aQKR6TxfOig",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/07144135/SO-QUY-2.jpg"
                 },
                 {
+                  "title": "Khách hàng",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-2/p4-2-quan-ly-khach-hang-va-nhom-vip.html",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-khach-hang/khach-hang/",
+                  "youtube": "https://www.youtube.com/watch?v=CkM8sLGcu0E",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08082037/Quan_ly_thong_tin_khach_70f41460.png"
+                },
+                {
                   "title": "Quản lý người dùng",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/quan-ly-nguoi-dung",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-2/p4-3-phan-quyen-nguoi-dung-an-gia-von.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-lap/quan-ly-nguoi-dung/",
                   "youtube": "https://www.youtube.com/watch?v=nbZgHEnf-iY",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/07144828/THIET-LAP-QUAN-LY-NGUOI-DUNG-1.jpg"
@@ -219,63 +205,70 @@ window.CO_BAN_PLAN_DATA = {
           "reportLessons": 8,
           "chapters": [
             {
-              "title": "Tải Driver phần cứng cho Máy tính",
-              "icon": "fa-download",
+              "title": "Import Hàng hóa & Tổng quan Thuế HKD",
+              "icon": "fa-file-import",
               "lessons": [
                 {
-                  "title": "KiotViet Hardware Manager",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/kiotviet-hardware-manager",
-                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-bi-phan-cung/kiotviet-hardware-manager/",
-                  "youtube": "https://www.YouTube.com/watch?v=bgyRdmrOTDM",
-                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/19100713/KVHW_190526-1.jpg"
+                  "title": "Import Hàng hóa hàng loạt từ file Excel",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-3/p1-1-import-hang-hoa.html",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-hang-hoa/danh-sach-hang-hoa/",
+                  "youtube": "https://www.youtube.com/watch?v=iRTec0tOhjE",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/07123437/HANG-HOA-DANH-SACH-HANG-HOA.jpg"
+                },
+                {
+                  "title": "Tổng quan Thuế – Kế toán Hộ kinh doanh",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-3/p1-2-tong-quan-thue-ke-toan-hkd.html",
+                  "hdsd": "",
+                  "youtube": "https://www.youtube.com/watch?v=e8s07t1KX84",
+                  "infographic": ""
                 }
               ]
             },
             {
-              "title": "Cách lắp đặt và cài đặt thiết bị phần cứng",
+              "title": "Giới thiệu Phần cứng KiotViet & Quản lý Mẫu in chi tiết",
               "icon": "fa-print",
               "lessons": [
                 {
-                  "title": "Máy POS Android",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/may-pos-android",
+                  "title": "Tổng quan Thiết bị Phần cứng KiotViet",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-3/p2-1-tong-quan-phan-cung.html",
+                  "hdsd": "",
+                  "youtube": "https://www.youtube.com/watch?v=SftmDRWOE7s",
+                  "infographic": ""
+                },
+                {
+                  "title": "Máy bán hàng POS Android KiotViet",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-3/p2-2-may-pos-android.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-bi-phan-cung/may-pos-android-new/",
-                  "youtube": "https://www.YouTube.com/watch?v=CfzQulF-_e0",
+                  "youtube": "https://www.youtube.com/watch?v=CfzQulF-_e0",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/01/20071027/MPTR_200126.png"
                 },
                 {
-                  "title": "Máy in hóa đơn",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/may-in-hoa-don",
+                  "title": "Loa thông báo KV66",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-3/p2-3-loa-thong-bao-qr-kv66.html",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-bi-phan-cung/loa-thong-bao-thanh-toan-qr-dong-kv66/",
+                  "youtube": "https://www.youtube.com/watch?v=uwjPLgJQsD4",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08074923/058_loa-thong-bao-thanh-toan-qr-dong-kv66.png"
+                },
+                {
+                  "title": "Máy in hóa đơn nhiệt KiotViet",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-3/p2-4-may-in-hoa-don.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-bi-phan-cung/may-in-hoa-don/",
-                  "youtube": "https://www.YouTube.com/watch?v=nyl0TKnwrzQ",
+                  "youtube": "https://www.youtube.com/watch?v=nyl0TKnwrzQ",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/07113335/PHAN-CUNG-MAY-IN-HOA-DON.jpg"
                 },
                 {
-                  "title": "Máy in tem mã",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/may-in-tem-ma",
+                  "title": "Máy in tem mã KiotViet",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-3/p2-5-may-in-tem-ma.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-bi-phan-cung/may-in-tem-nhan/",
-                  "youtube": "https://www.YouTube.com/watch?v=_F_fNbzUZlQ",
+                  "youtube": "https://www.youtube.com/watch?v=_F_fNbzUZlQ",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/07113350/PHAN-CUNG-MAY-IN-TEM-MA.jpg"
                 },
                 {
-                  "title": "Máy quét mã vạch",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/may-quet-ma-vach",
-                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-bi-phan-cung/may-quet-ma-vach/",
-                  "youtube": "https://www.YouTube.com/watch?v=i7UKKcdFfMo",
-                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/07113408/PHAN-CUNG-MAY-QUET-MA-VACH.jpg"
-                },
-                {
-                  "title": "Màn hiển thị QR",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/man-hien-thi-qr",
-                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-bi-phan-cung/man-hien-thi-qr/",
-                  "youtube": "https://www.YouTube.com/watch?v=raFT-aKZudM",
-                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/07113416/PHAN-CUNG-MAN-HIEN-THI-QR.jpg"
-                },
-                {
-                  "title": "Ngăn kéo đựng tiền",
-                  "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/ngan-keo-dung-tien",
-                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-bi-phan-cung/ngan-keo-dung-tien/",
-                  "youtube": "https://www.YouTube.com/watch?v=tJlrFd8yj3Q",
-                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/07113430/PHAN-CUNG-NGAN-KEO-DUNG-TIEN.jpg"
+                  "title": "Quản lý Mẫu in hóa đơn (K80 & A4)",
+                  "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-3/p2-6-quan-ly-mau-in.html",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-lap/quan-ly-mau-in/",
+                  "youtube": "https://www.youtube.com/watch?v=YguOGi7d_RA",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08083255/115_quan-ly-mau-in.png"
                 }
               ]
             }
