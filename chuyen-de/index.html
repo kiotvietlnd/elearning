@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tất cả khóa học KiotViet - KiotViet L&amp;D</title>
-<meta name="description" content="Trang theo dõi chung 25 khóa học KiotViet: Cơ bản (Sales), Cơ bản (Tái ký) và Chuyên ngành (01–02).">
+<meta name="description" content="Trang theo dõi chung 26 khóa học KiotViet: Cơ bản (Sales), Cơ bản (Tái ký) và Chuyên ngành (01–02).">
 <link rel="icon" type="image/png" href="https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2023/10/31095822/64x64.png" sizes="64x64">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -88,6 +88,8 @@ dialog::backdrop{background:rgba(0,20,45,.6)}
  .bar{position:static}h1{font-size:22px}.st:empty{display:none}.grp h2{flex:1}.grp p{order:3;flex:1 0 100%}
  .m-bar{padding-left:12px}.m-bar span{display:none}
 }
+.topic .part{display:block;margin:-4px 0 8px;font-size:13px;color:#475569}
+.les .nv.rec{color:#1258c2}
 </style>
 </head>
 <body>
@@ -150,8 +152,9 @@ dialog::backdrop{background:rgba(0,20,45,.6)}
   });
   var spec={les:tot.les,n:IND.length*2}, nC=spec.n;
   BASIC.forEach(function(g){g.les=0;g.courses.forEach(function(o){
-    o.les=0;o.vid=0;o.chapters.forEach(function(c){o.les+=c.lessons.length;o.vid+=c.lessons.filter(function(x){return x.youtube}).length});
-    g.les+=o.les;nC++;tot.io+=2});tot.les+=g.les});
+    o.les=0;o.vid=0;o.chapters.forEach(function(c){o.les+=c.lessons.length;o.vid+=c.lessons.filter(function(x){return x.youtube||x.record}).length});
+    o.ioc=o.ioByChapter?o.chapters.filter(function(c){return c.introUrl}):null;
+    g.les+=o.les;nC++;if(!o.ioc)tot.io+=2});tot.les+=g.les});
   $('sum').textContent=nC+' khóa học, '+tot.les+' bài học, '+tot.io+' bài Intro và Outro.';
   function grp(name,n,les,btn){return '<div class="grp"><h2>'+esc(name)+'</h2><p>'+n+' khóa, '+les+' bài học</p>'+(btn||'')+'</div>'}
   function stat(v,l,cl){return '<span class="st'+(cl?' '+cl:'')+'"><b>'+v+'</b><small>'+l+'</small></span>'}
@@ -161,22 +164,27 @@ dialog::backdrop{background:rgba(0,20,45,.6)}
       if(cur!=='all'&&cur!==o.ind)return;
       var body=o.chapters.map(function(c){
         var m=!q||c.title.toLowerCase().indexOf(q)>-1, ls=m?c.lessons:c.lessons.filter(function(x){return x.title.toLowerCase().indexOf(q)>-1});
-        return ls.length?'<div class="topic"><div><h4><i class="fa-solid '+esc(c.icon)+'"></i> '+hit(c.title,q)+'</h4></div><ul class="les">'+ls.map(function(x){return lesson(x,q)}).join('')+'</ul></div>':'';
+        if(!ls.length&&!(m&&c.introUrl))return '';
+        var cb=function(t,cl){return '<a class="btn '+cl+'" data-title="'+t+': '+esc(c.title)+'" href="'+esc(c[t.toLowerCase()+'Url'])+'">'+t+'</a>'};
+        return '<div class="topic"><div><h4><i class="fa-solid '+esc(c.icon)+'"></i> '+hit(c.title,q)+'</h4>'+(c.part?'<small class="part">'+esc(c.part)+'</small>':'')+
+          (c.introUrl?'<div class="io">'+cb('Intro','pri')+cb('Outro','grn')+'</div>':'')+'</div>'+
+          (ls.length?'<ul class="les">'+ls.map(function(x){return lesson(x,q)}).join('')+'</ul>':'<p class="les none">Chỉ có Intro và Outro.</p>')+'</div>';
       }).join('');
       if(!body)return;
       var on=!!q||!!open[o.k], many=o.chapters.length>1,
-        rd=['INTRO','OUTRO'].filter(function(t){var p=st[o.k.toUpperCase()+'-'+t];return p&&p.pct>=100}).length,
+        rs=o.ioc?store(o.readStore):st, ks=o.ioc?o.ioc.map(function(c){return c.readKey}):[o.k.toUpperCase()], io=ks.length*2, rd=0,
         b=function(t,cl){return '<a class="btn '+cl+'" data-title="'+t+': '+esc(o.name)+'" href="'+esc(o[t.toLowerCase()+'Url'])+'">'+t+'</a>'};
-      body='<div class="topic"><div><h4><i class="fa-solid fa-flag"></i> Mở đầu và kết thúc khóa</h4></div><div class="io">'+b('Intro','pri')+b('Outro','grn')+'</div></div>'+body;
+      ks.forEach(function(k){['INTRO','OUTRO'].forEach(function(t){var p=rs[k+'-'+t];if(p&&p.pct>=100)rd++})});
+      if(!o.ioc)body='<div class="topic"><div><h4><i class="fa-solid fa-flag"></i> Mở đầu và kết thúc khóa</h4></div><div class="io">'+b('Intro','pri')+b('Outro','grn')+'</div></div>'+body;
       rows+='<div class="course"><button type="button" class="c-row" data-c="'+o.k+'" aria-expanded="'+on+'" title="'+esc(o.fullName)+'">'+
         '<span class="c-name"><b>'+esc(o.name)+'</b><small>'+esc(o.who)+'</small></span>'+
-        (many?stat(o.chapters.length,'chương'):'<span class="st"></span>')+stat(o.les,'bài học')+stat(2,'Intro, Outro')+stat(o.vid+'/'+o.les,'bài có video',o.vid<o.les?'warn':'')+
-        stat(rd+'/2','bạn đã đọc')+'<i class="fa-solid fa-chevron-'+(on?'up':'down')+'"></i></button>'+(on?'<div class="topics">'+body+'</div>':'')+'</div>';
+        (many?stat(o.chapters.length,'chương'):'<span class="st"></span>')+stat(o.les,'bài học')+stat(io,'Intro, Outro')+stat(o.vid+'/'+o.les,'bài có video',o.vid<o.les?'warn':'')+
+        stat(rd+'/'+io,'bạn đã đọc')+'<i class="fa-solid fa-chevron-'+(on?'up':'down')+'"></i></button>'+(on?'<div class="topics">'+body+'</div>':'')+'</div>';
     });
     return rows&&grp(g.name,g.courses.length,g.les,'<a class="btn" data-title="'+esc(g.name)+'" href="../'+esc(g.page)+'"><i class="fa-solid fa-graduation-cap"></i> Cổng khóa học</a>')+'<section class="ind">'+rows+'</section>';
   }
 
-  function lesson(x,q){return '<li><a href="'+esc(x.github)+'" target="_blank" rel="noopener">'+hit(x.title,q)+'</a>'+(x.youtube?'':' <span class="nv" title="Chưa có link YouTube">chưa có video</span>')+'</li>'}
+  function lesson(x,q){if(x.record)return '<li>'+hit(x.title,q)+' <span class="nv rec">xem trên LMS</span></li>';return '<li><a href="'+esc(x.github)+'" target="_blank" rel="noopener">'+hit(x.title,q)+'</a>'+(x.youtube?'':' <span class="nv" title="Chưa có link YouTube">chưa có video</span>')+'</li>'}
   function topic(n,k,c,q){
     var ref=k==='ref', all=(c[k]||[]), m=!q||c.title.toLowerCase().indexOf(q)>-1;
     var ls=m?all:all.filter(function(x){return x.title.toLowerCase().indexOf(q)>-1});

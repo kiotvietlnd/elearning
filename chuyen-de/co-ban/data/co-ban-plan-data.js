@@ -1240,6 +1240,222 @@ window.CO_BAN_PLAN_DATA = {
           ],
           "introUrl": "co-ban/tai-ky/tk2b-fnb-intro.html",
           "outroUrl": "co-ban/tai-ky/tk2b-fnb-outro.html"
+        },
+        {
+          "k": "tk3-ketoan",
+          "name": "Kế toán 01 - TK3",
+          "ind": "ketoan",
+          "fullName": "[Tái ký] Đào tạo Chuyên đề Kế toán 01 - TK3",
+          "who": "Nội dung theo Kế toán 01",
+          "page": "khoa-hoc-tai-ky/",
+          "reportLessons": 18,
+          "readStore": "kv_ke_toan_01_02_v1",
+          "ioByChapter": true,
+          "chapters": [
+            {
+              "title": "Record Bài giảng Khóa học Kế toán 01",
+              "icon": "fa-circle-play",
+              "part": "Không có Intro và Outro",
+              "lessons": [
+                {
+                  "title": "Record Bài Giảng Kế toán 01",
+                  "github": "",
+                  "hdsd": "",
+                  "youtube": "",
+                  "infographic": "",
+                  "record": true
+                }
+              ]
+            },
+            {
+              "title": "Tổng quan Khóa học",
+              "icon": "fa-compass",
+              "part": "",
+              "introUrl": "ke-toan-01-02/chuong-00/kt01-intro.html",
+              "outroUrl": "ke-toan-01-02/chuong-00/kt01-outro.html",
+              "readKey": "KT01-C0",
+              "lessons": []
+            },
+            {
+              "title": "Thiết lập Hồ sơ khai thuế",
+              "icon": "fa-folder-open",
+              "part": "Học liệu Phần 1: Thuế - Kế toán",
+              "introUrl": "ke-toan-01-02/chuong-01/kt01-intro.html",
+              "outroUrl": "ke-toan-01-02/chuong-01/kt01-outro.html",
+              "readKey": "KT01-C1",
+              "lessons": [
+                {
+                  "title": "Thiết lập hồ sơ kê khai thuế",
+                  "github": "https://kiotvietlnd.github.io/elearning/thuehkd/thiet-lap-ho-so-khai-thue",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-lap-ban-dau-thue-ke-toan/thiet-lap-ho-so-ke-khai-thue/",
+                  "youtube": "https://www.YouTube.com/watch?v=e8s07t1KX84",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08091634/141_thiet-lap-ho-so-ke-khai-thue.png"
+                }
+              ]
+            },
+            {
+              "title": "Sổ kế toán",
+              "icon": "fa-book",
+              "part": "Học liệu Phần 1: Thuế - Kế toán",
+              "introUrl": "ke-toan-01-02/chuong-02/kt01-intro.html",
+              "outroUrl": "ke-toan-01-02/chuong-02/kt01-outro.html",
+              "readKey": "KT01-C2",
+              "lessons": [
+                {
+                  "title": "Sổ kế toán",
+                  "github": "https://kiotvietlnd.github.io/elearning/thuehkd/so-ke-toan-tt152",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-ke-toan-hkd-so-ke-toan/so-ke-toan/",
+                  "youtube": "https://www.youtube.com/watch?v=6e-gL68DmG0",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/22173559/kat-12.jpg"
+                },
+                {
+                  "title": "Cập nhật dữ liệu điều chỉnh trên Sổ kế toán",
+                  "github": "https://kiotvietlnd.github.io/elearning/thuehkd/cap-nhat-du-lieu-dieu-chinh-tren-so-ke-toan",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-ke-toan-hkd-so-ke-toan/cap-nhat-du-lieu-dieu-chinh-tren-so-ke-toan/",
+                  "youtube": "https://www.youtube.com/watch?v=UGdfYhpJQW8",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08093037/Cap_nhat_du_lieu_so_f61a3438.png"
+                }
+              ]
+            },
+            {
+              "title": "Tờ khai thuế",
+              "icon": "fa-file-lines",
+              "part": "Học liệu Phần 1: Thuế - Kế toán",
+              "introUrl": "ke-toan-01-02/chuong-03/kt01-intro.html",
+              "outroUrl": "ke-toan-01-02/chuong-03/kt01-outro.html",
+              "readKey": "KT01-C3",
+              "lessons": [
+                {
+                  "title": "Tờ khai Thuế Mẫu 01/CNKD",
+                  "github": "https://kiotvietlnd.github.io/elearning/thuehkd/to-khai-thue-mau-01cnkd",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-to-khai-thue-hkd/to-khai-thue-mau-01-cnkd/",
+                  "youtube": "https://www.youtube.com/watch?v=PnS-z-5ZBYE",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/22170343/kat-10.jpg"
+                },
+                {
+                  "title": "Tờ khai thuế Mẫu 01/TKN-CNKD",
+                  "github": "https://kiotvietlnd.github.io/elearning/thuehkd/to-khai-thue-mau-01tkn-cnkd",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-to-khai-thue-hkd/to-khai-thue-mau-01-tkn-cnkd/",
+                  "youtube": "https://www.youtube.com/watch?v=Hpa7BOLklgQ",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/22173011/kat-11.jpg"
+                },
+                {
+                  "title": "Bảng kê Số Tài Khoản 01/BK-STK",
+                  "github": "https://kiotvietlnd.github.io/elearning/thuehkd/bang-ke-so-tai-khoan-01bkstk",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-to-khai-thue-hkd/bang-ke-01-bk-stk-thong-bao-so-tai-khoan/",
+                  "youtube": "https://www.youtube.com/watch?v=aAtv9MhXifs",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08092712/145_bang-ke-so-tai-khoan-01-bk-stk.png"
+                },
+                {
+                  "title": "Báo cáo Doanh thu Hàng hóa theo Ngành nghề trên Tờ khai thuế",
+                  "github": "https://kiotvietlnd.github.io/elearning/thuehkd/bao-cao-doanh-thu-hang-hoa-theo-nganh-nghe-tren-to-khai-thue",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-to-khai-thue-hkd/bao-cao-doanh-thu-hang-hoa-theo-nganh-nghe-tren-to-khai-thue/",
+                  "youtube": "https://www.youtube.com/watch?v=VcJtmFx0Iq8",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08092756/Bao_cao_doanh_thu_to_94f4e4f4.png"
+                }
+              ]
+            },
+            {
+              "title": "Chữ ký số",
+              "icon": "fa-signature",
+              "part": "Học liệu Phần 2: Đăng ký Chữ ký số",
+              "introUrl": "ke-toan-01-02/chuong-04/kt01-intro.html",
+              "outroUrl": "ke-toan-01-02/chuong-04/kt01-outro.html",
+              "readKey": "KT01-C4",
+              "lessons": [
+                {
+                  "title": "Đăng ký Chữ ký số KiotViet IntrustCA",
+                  "github": "https://kiotvietlnd.github.io/elearning/thuehkd/dang-ky-chu-ky-so",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-dang-ky-chu-ky-so/dang-ky-chu-ky-so-kiotviet-intrustca/",
+                  "youtube": "https://www.YouTube.com/watch?v=IqVICR7gXwU",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08093238/159_dang-ky-chu-ky-so-kiotviet-intrustca.png"
+                },
+                {
+                  "title": "Thông báo và khai báo gia hạn chứng thư số",
+                  "github": "https://kiotvietlnd.github.io/elearning/thuehkd/gia-han-chung-thu-so",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-dang-ky-chu-ky-so/thong-bao-va-khai-bao-gia-han-chung-thu-so/",
+                  "youtube": "https://www.YouTube.com/watch?v=bqf6M7-K2nU",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08093300/Khai_bao_gia_han_chung_a56f3d90.png"
+                }
+              ]
+            },
+            {
+              "title": "Thiết lập Hóa đơn điện tử",
+              "icon": "fa-gears",
+              "part": "Học liệu Phần 3: Thiết lập ban đầu HĐĐT",
+              "introUrl": "ke-toan-01-02/chuong-05/kt01-intro.html",
+              "outroUrl": "ke-toan-01-02/chuong-05/kt01-outro.html",
+              "readKey": "KT01-C5",
+              "lessons": [
+                {
+                  "title": "Thiết lập Thuế VAT",
+                  "github": "https://kiotvietlnd.github.io/elearning/thuehkd/thiet-lap-thue-vat",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-lap-ban-dau-hddt/thiet-lap-thue-vat/",
+                  "youtube": "https://www.youtube.com/watch?v=1mjPNWBr38I",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08093316/161_thiet-lap-thue-vat.png"
+                },
+                {
+                  "title": "Bắt đầu sử dụng Hóa đơn điện tử KiotViet eInvoice",
+                  "github": "https://kiotvietlnd.github.io/elearning/thuehkd/bat-dau-su-dung-kve",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-lap-ban-dau-hddt/bat-dau-su-dung-hoa-don-dien-tu-kiotviet/",
+                  "youtube": "https://www.youtube.com/watch?v=BPUy-V6yyzQ",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08093430/Kich_hoat_hoa_don_dien_d534b357.png"
+                },
+                {
+                  "title": "Lập Tờ khai đăng ký Hóa đơn điện tử trên KiotViet eInvoice",
+                  "github": "https://kiotvietlnd.github.io/elearning/thuehkd/lap-to-khai-dang-ky-thay-doi-thong-tin-su-dung-hoa-don-dien-tu",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-lap-ban-dau-hddt/lap-to-khai-dang-ky-hddt-tren-kiotviet-einvoice/",
+                  "youtube": "https://www.youtube.com/watch?v=29jee8IQ3gE",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08093459/Lap_to_khai_hoa_don_8a924211.png"
+                },
+                {
+                  "title": "Thiết lập mẫu hóa đơn điện tử",
+                  "github": "https://kiotvietlnd.github.io/elearning/thuehkd/thiet-lap-mau-hoa-don-dien-tu",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-lap-ban-dau-hddt/tao-mau-hoa-don-dien-tu-tren-kiotviet-einvoice/",
+                  "youtube": "https://www.youtube.com/watch?v=KTAHKO4qUoE",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08093536/168_thiet-lap-mau-hoa-don-dien-tu.png"
+                },
+                {
+                  "title": "Kết nối Phần mềm QLBH và Phần mềm HĐĐT KiotViet",
+                  "github": "https://kiotvietlnd.github.io/elearning/thuehkd/ket-noi-pmbh-hddt-kiotviet",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-lap-ban-dau-hddt/ket-noi-phan-mem-hoa-don-dien-tu/",
+                  "youtube": "https://www.youtube.com/watch?v=WcLPiV3qaeo",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08093546/Ket_noi_phan_mem_quan_7082e474.png"
+                }
+              ]
+            },
+            {
+              "title": "Phát hành hóa đơn điện tử khi bán hàng",
+              "icon": "fa-cash-register",
+              "part": "Học liệu Phần 4: Phát hành HĐĐT",
+              "introUrl": "ke-toan-01-02/chuong-06/kt01-intro.html",
+              "outroUrl": "ke-toan-01-02/chuong-06/kt01-outro.html",
+              "readKey": "KT01-C6",
+              "lessons": [
+                {
+                  "title": "Phát hành Hóa đơn điện tử (Từ PMBH KiotViet)",
+                  "github": "https://kiotvietlnd.github.io/elearning/thuehkd/phat-hanh-hddt",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-phat-hanh-hddt/phat-hanh-hoa-don-dien-tu-tren-kiotviet/",
+                  "youtube": "https://www.youtube.com/watch?v=lMxgmqvz1b4",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08100808/Phat_hanh_hoa_don_dien_4a40f251.png"
+                },
+                {
+                  "title": "Lấy thông tin xuất hóa đơn điện tử bằng mã QR",
+                  "github": "https://kiotvietlnd.github.io/elearning/thuehkd/lay-thong-tin-xuat-hoa-don-dien-tu-bang-ma-qr",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-lap-ban-dau-hddt/lay-thong-tin-xuat-hoa-don-dien-tu-bang-ma-qr/",
+                  "youtube": "https://www.youtube.com/watch?v=SKHxzg2k62c",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08093558/Lay_thong_tin_hoa_don_f3062706.png"
+                },
+                {
+                  "title": "Bảng kê tổng hợp HĐĐT",
+                  "github": "https://kiotvietlnd.github.io/elearning/thuehkd/bang-ke-tong-hop",
+                  "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-phat-hanh-hddt/bang-ke-tong-hop-hoa-don-dien-tu/",
+                  "youtube": "https://www.youtube.com/watch?v=BH5ofnDAs4U",
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08100847/Bang_ke_tong_hop_hoa_fcc77aa0.png"
+                }
+              ]
+            }
+          ]
         }
       ]
     }
