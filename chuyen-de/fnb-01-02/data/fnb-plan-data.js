@@ -26,7 +26,7 @@ window.FNB_PLAN_DATA = {
           "role": "Nắm chắc 5 nhóm giải pháp để trả lời gọn câu hỏi “KiotViet giúp được gì cho quán của mình?”.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/tong-quan-cac-nhom-giai-phap",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-lam-quen-voi-kiotviet/tong-quan-cac-nhom-giai-phap-kiotviet/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=3m_HvUQaJC0",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11034355/Tong_quan_cac_nhom_giai_fa8c7a63.png"
         },
         {

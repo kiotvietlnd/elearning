@@ -29,7 +29,7 @@ window.RETAIL_PLAN_DATA = {
           "role": "Học bắt buộc (Kiểm tra 5 nhóm giải pháp)",
           "github": "https://kiotvietlnd.github.io/elearning/retail/tong-quan-cac-nhom-giai-phap",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-lam-quen-voi-kiotviet/tong-quan-cac-nhom-giai-phap-kiotviet/",
-          "youtube": "https://www.YouTube.com/watch?v=K0tr1tLdNkg",
+          "youtube": "https://www.youtube.com/watch?v=TyCBFfHzMJc",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08064219/Tao_infographic_quan_ly_ban_2303a673.png"
         }
       ],
@@ -247,7 +247,7 @@ window.RETAIL_PLAN_DATA = {
           "role": "Nâng cao – DVKH nắm vững",
           "github": "https://kiotvietlnd.github.io/elearning/retail/dat-hang-nhap",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-giao-dich/dat-hang-nhap/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=_1cKK157F_4",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08080710/Quan_ly_dat_hang_nhap_7a97f1a5.png"
         },
         {
@@ -544,7 +544,7 @@ window.RETAIL_PLAN_DATA = {
           "role": "Ưu tiên – Sales nắm vững",
           "github": "https://kiotvietlnd.github.io/elearning/retail/khoi-tao-du-lieu-nhan-vien",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-nhan-vien/khoi-tao-du-lieu-quan-ly-nhan-vien/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=r7hnOwilUr0",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08082105/Nhan_vien_quan_ly_du_297f13f3.png"
         }
       ],
@@ -573,7 +573,7 @@ window.RETAIL_PLAN_DATA = {
           "role": "Nâng cao – DVKH nắm vững",
           "github": "https://kiotvietlnd.github.io/elearning/retail/quan-ly-hoa-hong",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-nhan-vien/quan-ly-hoa-hong/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=ZIDeexFPYlc",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08082853/099_quan-ly-hoa-hong_v2.png"
         },
         {
@@ -591,7 +591,7 @@ window.RETAIL_PLAN_DATA = {
           "role": "Nâng cao – DVKH nắm vững",
           "github": "https://kiotvietlnd.github.io/elearning/retail/zalo-mini-app-nhan-vien",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-nhan-vien/zalo-mini-app-kiotviet-nhan-vien/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=6kEuL5zAEK0",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/09064500/qu-n-l-nh-n-vi-n.jpg"
         }
       ],

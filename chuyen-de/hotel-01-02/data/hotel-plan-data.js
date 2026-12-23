@@ -26,7 +26,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Nắm chắc 5 nhóm giải pháp để trả lời gọn câu hỏi “KiotViet giúp được gì cho khách sạn của mình?”.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/tong-quan-cac-nhom-giai-phap",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-lam-quen-voi-kiotviet/tong-quan-cac-nhom-giai-phap-kiotviet/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=zZN9N5WhL0U",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11110251/Tong_quan_cac_nhom_giai_2e08796b.png"
         }
       ],
