@@ -1268,15 +1268,6 @@ window.CO_BAN_PLAN_DATA = {
               ]
             },
             {
-              "title": "Tổng quan Khóa học",
-              "icon": "fa-compass",
-              "part": "",
-              "introUrl": "ke-toan-01-02/chuong-00/kt01-intro.html",
-              "outroUrl": "ke-toan-01-02/chuong-00/kt01-outro.html",
-              "readKey": "KT01-C0",
-              "lessons": []
-            },
-            {
               "title": "Thiết lập Hồ sơ khai thuế",
               "icon": "fa-folder-open",
               "part": "Học liệu Phần 1: Thuế - Kế toán",
