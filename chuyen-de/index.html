@@ -53,7 +53,6 @@ h1{margin:0 0 4px;font-size:26px;line-height:1.25;color:var(--navy);font-weight:
 .st b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
 .st small{color:var(--sub);font-size:12px}
 .st.warn b{color:#b45309}
-.st.todo b{font-size:13px;color:#b45309}
 .c-row>i{color:#64748b;justify-self:end}
 .topics{background:#f8fafc;padding:4px 18px 14px}
 .topic{padding:12px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(200px,300px) 1fr;gap:8px 20px}
@@ -152,12 +151,12 @@ dialog::backdrop{background:rgba(0,20,45,.6)}
   var spec={les:tot.les,n:IND.length*2}, nC=spec.n;
   BASIC.forEach(function(g){g.les=0;g.courses.forEach(function(o){
     o.les=0;o.vid=0;o.chapters.forEach(function(c){o.les+=c.lessons.length;o.vid+=c.lessons.filter(function(x){return x.youtube}).length});
-    g.les+=o.les;nC++});tot.les+=g.les});
-  $('sum').textContent=nC+' khóa học, '+tot.les+' bài học. Đã có '+tot.io+' bài Intro và Outro.';
+    g.les+=o.les;nC++;tot.io+=2});tot.les+=g.les});
+  $('sum').textContent=nC+' khóa học, '+tot.les+' bài học, '+tot.io+' bài Intro và Outro.';
   function grp(name,n,les,btn){return '<div class="grp"><h2>'+esc(name)+'</h2><p>'+n+' khóa, '+les+' bài học</p>'+(btn||'')+'</div>'}
   function stat(v,l,cl){return '<span class="st'+(cl?' '+cl:'')+'"><b>'+v+'</b><small>'+l+'</small></span>'}
   function basic(g,q){
-    var rows='';
+    var rows='',st=store('kv_co_ban_v1');
     g.courses.forEach(function(o){
       if(cur!=='all'&&cur!==o.ind)return;
       var body=o.chapters.map(function(c){
@@ -165,11 +164,14 @@ dialog::backdrop{background:rgba(0,20,45,.6)}
         return ls.length?'<div class="topic"><div><h4><i class="fa-solid '+esc(c.icon)+'"></i> '+hit(c.title,q)+'</h4></div><ul class="les">'+ls.map(function(x){return lesson(x,q)}).join('')+'</ul></div>':'';
       }).join('');
       if(!body)return;
-      var on=!!q||!!open[o.k], many=o.chapters.length>1;
+      var on=!!q||!!open[o.k], many=o.chapters.length>1,
+        rd=['INTRO','OUTRO'].filter(function(t){var p=st[o.k.toUpperCase()+'-'+t];return p&&p.pct>=100}).length,
+        b=function(t,cl){return '<a class="btn '+cl+'" data-title="'+t+': '+esc(o.name)+'" href="'+esc(o[t.toLowerCase()+'Url'])+'">'+t+'</a>'};
+      body='<div class="topic"><div><h4><i class="fa-solid fa-flag"></i> Mở đầu và kết thúc khóa</h4></div><div class="io">'+b('Intro','pri')+b('Outro','grn')+'</div></div>'+body;
       rows+='<div class="course"><button type="button" class="c-row" data-c="'+o.k+'" aria-expanded="'+on+'" title="'+esc(o.fullName)+'">'+
         '<span class="c-name"><b>'+esc(o.name)+'</b><small>'+esc(o.who)+'</small></span>'+
-        (many?stat(o.chapters.length,'chương'):'<span class="st"></span>')+stat(o.les,'bài học')+stat('Chưa viết','Intro, Outro','todo')+stat(o.vid+'/'+o.les,'bài có video',o.vid<o.les?'warn':'')+
-        '<span class="st"></span><i class="fa-solid fa-chevron-'+(on?'up':'down')+'"></i></button>'+(on?'<div class="topics">'+body+'</div>':'')+'</div>';
+        (many?stat(o.chapters.length,'chương'):'<span class="st"></span>')+stat(o.les,'bài học')+stat(2,'Intro, Outro')+stat(o.vid+'/'+o.les,'bài có video',o.vid<o.les?'warn':'')+
+        stat(rd+'/2','bạn đã đọc')+'<i class="fa-solid fa-chevron-'+(on?'up':'down')+'"></i></button>'+(on?'<div class="topics">'+body+'</div>':'')+'</div>';
     });
     return rows&&grp(g.name,g.courses.length,g.les,'<a class="btn" data-title="'+esc(g.name)+'" href="../'+esc(g.page)+'"><i class="fa-solid fa-graduation-cap"></i> Cổng khóa học</a>')+'<section class="ind">'+rows+'</section>';
   }

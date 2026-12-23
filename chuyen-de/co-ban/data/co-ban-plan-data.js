@@ -109,7 +109,9 @@ window.CO_BAN_PLAN_DATA = {
                 }
               ]
             }
-          ]
+          ],
+          "introUrl": "co-ban/sales/cb1-retail-intro.html",
+          "outroUrl": "co-ban/sales/cb1-retail-outro.html"
         },
         {
           "k": "cb2-retail",
@@ -203,7 +205,9 @@ window.CO_BAN_PLAN_DATA = {
                 }
               ]
             }
-          ]
+          ],
+          "introUrl": "co-ban/sales/cb2-retail-intro.html",
+          "outroUrl": "co-ban/sales/cb2-retail-outro.html"
         },
         {
           "k": "cb3-retail",
@@ -275,7 +279,9 @@ window.CO_BAN_PLAN_DATA = {
                 }
               ]
             }
-          ]
+          ],
+          "introUrl": "co-ban/sales/cb3-retail-intro.html",
+          "outroUrl": "co-ban/sales/cb3-retail-outro.html"
         },
         {
           "k": "cb2-fnb",
@@ -394,7 +400,9 @@ window.CO_BAN_PLAN_DATA = {
                 }
               ]
             }
-          ]
+          ],
+          "introUrl": "co-ban/sales/cb2-fnb-intro.html",
+          "outroUrl": "co-ban/sales/cb2-fnb-outro.html"
         },
         {
           "k": "cb3-fnb",
@@ -500,7 +508,9 @@ window.CO_BAN_PLAN_DATA = {
                 }
               ]
             }
-          ]
+          ],
+          "introUrl": "co-ban/sales/cb3-fnb-intro.html",
+          "outroUrl": "co-ban/sales/cb3-fnb-outro.html"
         },
         {
           "k": "cb2-salon",
@@ -625,7 +635,9 @@ window.CO_BAN_PLAN_DATA = {
                 }
               ]
             }
-          ]
+          ],
+          "introUrl": "co-ban/sales/cb2-salon-intro.html",
+          "outroUrl": "co-ban/sales/cb2-salon-outro.html"
         },
         {
           "k": "cb3-hotel",
@@ -744,7 +756,9 @@ window.CO_BAN_PLAN_DATA = {
                 }
               ]
             }
-          ]
+          ],
+          "introUrl": "co-ban/sales/cb3-hotel-intro.html",
+          "outroUrl": "co-ban/sales/cb3-hotel-outro.html"
         }
       ]
     },
@@ -810,7 +824,9 @@ window.CO_BAN_PLAN_DATA = {
                 }
               ]
             }
-          ]
+          ],
+          "introUrl": "co-ban/tai-ky/tk1a-retail-intro.html",
+          "outroUrl": "co-ban/tai-ky/tk1a-retail-outro.html"
         },
         {
           "k": "tk1b-retail",
@@ -869,7 +885,9 @@ window.CO_BAN_PLAN_DATA = {
                 }
               ]
             }
-          ]
+          ],
+          "introUrl": "co-ban/tai-ky/tk1b-retail-intro.html",
+          "outroUrl": "co-ban/tai-ky/tk1b-retail-outro.html"
         },
         {
           "k": "tk2a-retail",
@@ -921,7 +939,9 @@ window.CO_BAN_PLAN_DATA = {
                 }
               ]
             }
-          ]
+          ],
+          "introUrl": "co-ban/tai-ky/tk2a-retail-intro.html",
+          "outroUrl": "co-ban/tai-ky/tk2a-retail-outro.html"
         },
         {
           "k": "tk2b-retail",
@@ -980,7 +1000,9 @@ window.CO_BAN_PLAN_DATA = {
                 }
               ]
             }
-          ]
+          ],
+          "introUrl": "co-ban/tai-ky/tk2b-retail-intro.html",
+          "outroUrl": "co-ban/tai-ky/tk2b-retail-outro.html"
         },
         {
           "k": "tk1a-fnb",
@@ -1039,7 +1061,9 @@ window.CO_BAN_PLAN_DATA = {
                 }
               ]
             }
-          ]
+          ],
+          "introUrl": "co-ban/tai-ky/tk1a-fnb-intro.html",
+          "outroUrl": "co-ban/tai-ky/tk1a-fnb-outro.html"
         },
         {
           "k": "tk1b-fnb",
@@ -1084,7 +1108,9 @@ window.CO_BAN_PLAN_DATA = {
                 }
               ]
             }
-          ]
+          ],
+          "introUrl": "co-ban/tai-ky/tk1b-fnb-intro.html",
+          "outroUrl": "co-ban/tai-ky/tk1b-fnb-outro.html"
         },
         {
           "k": "tk2a-fnb",
@@ -1150,7 +1176,9 @@ window.CO_BAN_PLAN_DATA = {
                 }
               ]
             }
-          ]
+          ],
+          "introUrl": "co-ban/tai-ky/tk2a-fnb-intro.html",
+          "outroUrl": "co-ban/tai-ky/tk2a-fnb-outro.html"
         },
         {
           "k": "tk2b-fnb",
@@ -1209,7 +1237,9 @@ window.CO_BAN_PLAN_DATA = {
                 }
               ]
             }
-          ]
+          ],
+          "introUrl": "co-ban/tai-ky/tk2b-fnb-intro.html",
+          "outroUrl": "co-ban/tai-ky/tk2b-fnb-outro.html"
         }
       ]
     }
