@@ -645,7 +645,7 @@ window.RETAIL_PLAN_DATA = {
           "role": "Nâng cao – DVKH nắm vững",
           "github": "https://kiotvietlnd.github.io/elearning/retail/phan-quyen-nguoi-dung-theo-nhom-hang",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-lap/phan-quyen-nguoi-dung-theo-nhom-hang/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=LuqHU3YXkik",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08083141/111_phan-quyen-nguoi-dung-theo-nhom-hang.png"
         },
         {
@@ -654,7 +654,7 @@ window.RETAIL_PLAN_DATA = {
           "role": "Nâng cao – DVKH nắm vững",
           "github": "https://kiotvietlnd.github.io/elearning/retail/quan-ly-chi-nhanh",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-lap/quan-ly-chi-nhanh/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=W2L_J0p8Xvc",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08083211/112_quan-ly-chi-nhanh.png"
         },
         {
@@ -692,7 +692,7 @@ window.RETAIL_PLAN_DATA = {
           "role": "Tự tham khảo trên Trang Hỗ trợ KV",
           "github": "https://kiotvietlnd.github.io/elearning/retail/thong-tin-gian-hang",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-lap/thong-tin-gian-hang/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=DcAPwjercOE",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/07074637/th-ng-tin-gian-h-ng.png"
         },
         {

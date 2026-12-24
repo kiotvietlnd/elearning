@@ -204,7 +204,7 @@ window.FNB_PLAN_DATA = {
           "role": "Tạo nhiều bảng giá theo chi nhánh, khung giờ hoặc nhóm khách, ví dụ bảng giá Giờ Vàng 14h–16h.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/thiet-lap-gia",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-hang-hoa/thiet-lap-gia/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=6KRolq5R-oA",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11051022/Thiet_lap_bang_gia_419f70bf.png"
         }
       ],
@@ -257,7 +257,7 @@ window.FNB_PLAN_DATA = {
           "role": "Tạo khu vực, thêm bàn và số ghế đúng thực tế để thu ngân nhìn sơ đồ là biết bàn trống.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/quan-ly-phong-ban",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-thiet-lap/phong-ban/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=3gFXIgZRqyg",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11060534/Quan_ly_phong_ban_infographic_a37f74b6.png"
         },
         {
@@ -266,7 +266,7 @@ window.FNB_PLAN_DATA = {
           "role": "Ghi lịch đặt trước, nhận cọc, chọn món trước và nhắc nhân viên khi khách sắp đến.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/nhan-dat-ban",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-nhan-dat-ban/nhan-dat-ban/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=2OVle0ZOvuU",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11034456/Quan_ly_lich_dat_ban_82220041.png"
         },
         {
@@ -336,7 +336,7 @@ window.FNB_PLAN_DATA = {
           "role": "Ứng dụng cài trên Windows hoặc macOS, bán hàng và in báo bếp ổn định qua mạng nội bộ.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/ung-dung-kiotviet-thu-ngan-tren-may-tinh",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-che-bien/ung-dung-kiotviet-thu-ngan-may-tinh/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=gNzu6fpD0gY",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11034910/Ung_dung_thu_ngan_may_fa95c570.png"
         }
       ],
@@ -356,7 +356,7 @@ window.FNB_PLAN_DATA = {
           "role": "Đăng nhập ứng dụng KiotViet Kết Nối bằng mã QR hoặc tài khoản để giữ luồng in tại bếp, bar.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/dang-nhap-ung-dung-kiotviet-ket-noi",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-thiet-bi-phan-cung/dang-nhap-ung-dung-kiotviet-ket-noi/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=PgsE-OiGUqA",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11043716/Dang_nhap_ung_dung_ket_8257b816.png"
         }
       ],
@@ -388,7 +388,7 @@ window.FNB_PLAN_DATA = {
           "role": "Tạo mã QR động đúng số tiền cho từng hóa đơn, khách quét không phải tự gõ số tiền.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/thanh-toan-qua-qr",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-thanh-toan/thanh-toan-qua-vietqr/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=-2w3mX6f8Hg",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11042613/Thanh_toan_qua_QR_e734a499.png"
         },
         {

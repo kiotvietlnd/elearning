@@ -1164,7 +1164,7 @@ window.CO_BAN_PLAN_DATA = {
                   "title": "Thanh toán qua QR",
                   "github": "https://kiotvietlnd.github.io/elearning/fnb/quiz/thanh-toan-qua-qr",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-thanh-toan/thanh-toan-qua-vietqr/",
-                  "youtube": "",
+                  "youtube": "https://www.youtube.com/watch?v=-2w3mX6f8Hg",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11042613/Thanh_toan_qua_QR_e734a499.png"
                 }
               ]
@@ -1225,7 +1225,7 @@ window.CO_BAN_PLAN_DATA = {
                   "title": "Đăng nhập ứng dụng KiotViet kết nối",
                   "github": "https://kiotvietlnd.github.io/elearning/fnb/quiz/dang-nhap-ung-dung-kiotviet-ket-noi",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-thiet-bi-phan-cung/dang-nhap-ung-dung-kiotviet-ket-noi/",
-                  "youtube": "",
+                  "youtube": "https://www.youtube.com/watch?v=PgsE-OiGUqA",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11043716/Dang_nhap_ung_dung_ket_8257b816.png"
                 }
               ]

@@ -250,7 +250,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Cài định dạng số, chữ ký số, email tự động và xem lịch sử truyền nhận.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/thiet-lap-he-thong-kiotviet-einvoice",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-lap-ban-dau-hddt/thiet-lap-he-thong-kiotviet-e-invoice/",
-          "youtube": "https://www.youtube.com/watch?v=xytfX6x-3z8",
+          "youtube": "https://www.youtube.com/watch?v=xk0kV0o7UUg",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08093414/168_thiet-lap-mau-hoa-don-dien-tu_v2.png"
         },
         {
