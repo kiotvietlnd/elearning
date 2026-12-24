@@ -150,7 +150,7 @@ window.SALON_PLAN_DATA = {
           "role": "Tạo nhiều bảng giá, ví dụ giờ vàng 13h–16h giảm 30% và tự áp dụng đúng khung giờ.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/thiet-lap-gia",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-hang-hoa/thiet-lap-gia/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=twf8JX084a8",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11100823/Thiet_lap_gia_infographic_doanh_20c2412f.png"
         }
       ],
@@ -184,7 +184,7 @@ window.SALON_PLAN_DATA = {
           "role": "Khai báo giường, ghế, phòng để lễ tân xếp lịch và biết chỗ nào còn trống.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/thiet-lap-vi-tri-phong",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-thiet-lap/quan-ly-vi-tri-phong/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=GFAh0WRivCs",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11104110/Quan_ly_phong_spa_7032b367.png"
         },
         {
@@ -245,7 +245,7 @@ window.SALON_PLAN_DATA = {
           "role": "Thu 1 hoặc nhiều hình thức trên cùng hóa đơn, gồm cả trừ thẻ tài khoản.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/thanh-toan",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-thanh-toan/thanh-toan-new/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=kNcZoFDyoo8",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11085815/Xu_ly_thanh_toan_da_41b05d5b.png"
         },
         {
@@ -254,7 +254,7 @@ window.SALON_PLAN_DATA = {
           "role": "Tạo mã QR đúng số tiền từng hóa đơn, khách quét không phải tự gõ.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/thanh-toan-qua-qr",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-thanh-toan/thanh-toan-qua-qr/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=l0EJYIhu3nA",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11090437/Thanh_toan_qua_QR_39770dfe.png"
         },
         {
@@ -263,7 +263,7 @@ window.SALON_PLAN_DATA = {
           "role": "Mỗi tài khoản ngân hàng ở từng chi nhánh có 1 mã cố định đặt tại quầy.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/qr-cua-hang-qr-tinh",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-thanh-toan/qr-cua-hang-qr-tinh/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=aRQpU0uk-Zk",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/22061002/QRS_221126-1.jpg"
         },
         {
@@ -272,7 +272,7 @@ window.SALON_PLAN_DATA = {
           "role": "Tìm hóa đơn cũ, sửa tên thợ đã làm để hoa hồng tính lại đúng, in hoặc xuất file.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/hoa-don",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-giao-dich/quan-ly-hoa-don/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=wTwd2ThFYO4",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11102120/Quan_ly_hoa_don_dich_87090957.png"
         }
       ],
@@ -535,7 +535,7 @@ window.SALON_PLAN_DATA = {
           "role": "Ghi thu chi ngoài bán hàng như tiền điện, mua đồ trang trí; biết két còn bao nhiêu.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/so-quy",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-so-quy/so-quy/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=KEsrM693E7o",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11103744/Quan_ly_so_quy_doanh_05bb386e.png"
         },
         {
@@ -553,7 +553,7 @@ window.SALON_PLAN_DATA = {
           "role": "Nhìn nhanh khách mới, khách cũ, giờ đông và top thợ trong ngày.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/tong-quan",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-bao-cao/tong-quan/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=7uF-wLeVSfA",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11103859/Spa_overview_and_business_metrics_60bc53bd.png"
         }
       ],
@@ -685,7 +685,7 @@ window.SALON_PLAN_DATA = {
           "role": "Chỉnh hóa đơn có logo, lời dặn sau khi làm đẹp; tạo tối đa 3 mẫu cho 1 loại phiếu.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/quan-ly-mau-in",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-thiet-lap/quan-ly-mau-in/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=sdZwFsliZRQ",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11104140/Quan_ly_mau_in_be496b33.png"
         }
       ],

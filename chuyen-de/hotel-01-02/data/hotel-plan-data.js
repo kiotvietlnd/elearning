@@ -226,7 +226,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Gom tiền phòng, minibar, dịch vụ vào 1 hóa đơn, tự trừ tiền khách đã cọc.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/thanh-toan",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-thanh-toan/thanh-toan/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=MYTgTj7BF1w",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11110934/Thanh_toan_dich_vu_khach_88dc7f3b.png"
         },
         {
@@ -235,7 +235,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Tạo mã QR đúng số tiền từng hóa đơn, khách quét không phải tự gõ.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/thanh-toan-qua-qr",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-thanh-toan/thanh-toan-qua-qr/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=VS8bOkfS40w",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11111044/Thanh_toan_QR_khach_san_de010705.png"
         },
         {
@@ -244,7 +244,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Mỗi tài khoản ngân hàng ở từng chi nhánh có 1 mã cố định đặt tại quầy lễ tân.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/qr-cua-hang-qr-tinh",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-thanh-toan/qr-cua-hang-qr-tinh/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=aNGe8B_uQ8A",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/22061234/QRH_221126-1.jpg"
         },
         {
@@ -253,7 +253,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Tìm lại hóa đơn cũ, xem từng lần thu tiền, in hoặc xuất file.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/hoa-don",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-giao-dich/hoa-don/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=zivSnO4YBlM",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/14073411/Quan_ly_hoa_don_khach_215b059f.png"
         },
         {
@@ -262,7 +262,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Bán nước, đồ lưu niệm cho khách không thuê phòng.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/tao-hoa-don-ban-le",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-tu-van-ban-hang/tao-hoa-don-ban-le/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=UlxzwbvL7Q8",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11110803/Tao_hoa_don_ban_le_8cbbc33a.png"
         },
         {
@@ -271,7 +271,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Lễ tân khai tiền đầu ca, đếm tiền cuối ca và in phiếu bàn giao.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/ket-ca",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-ket-ca/ket-ca/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=TWzGPh5Hkns",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11112157/Kiem_soat_ket_ca_khach_0046e8c6.png"
         }
       ],
@@ -348,7 +348,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Giặt là, thuê xe, spa: không có tồn kho, trừ được nguyên liệu đi kèm.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/hang-dich-vu",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-hang-hoa/hang-dich-vu/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=quVf7uAMSMc",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/14073235/Quan_ly_hang_dich_vu_bb2235f9.png"
         }
       ],
@@ -654,7 +654,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Ghi thu chi ngoài tiền phòng như tiền điện, sửa chữa; biết két còn bao nhiêu.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/so-quy",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-so-quy/so-quy/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=bPVysNuaaqU",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/14074130/Kiem_soat_dong_tien_khach_9797d86f.png"
         },
         {
@@ -672,7 +672,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Nhìn nhanh phòng đang có khách, phòng chờ dọn, doanh thu và việc cần xử lý.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/tong-quan",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-bao-cao/tong-quan/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=asXxEj41ERk",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/14074226/Tong_quan_quan_ly_khach_d2358760.png"
         }
       ],
@@ -696,7 +696,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Đặt giờ nhận, trả phòng, cách làm tròn giờ, khóa sổ và bật tắt các tính năng.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/thiet-lap-cua-hang",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-thiet-lap/thiet-lap-cua-hang/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=fcPvVDO-yw4",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/14074256/Thiet_lap_he_thong_quan_6b93a071.png"
         },
         {
@@ -803,7 +803,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Chỉnh hóa đơn, phiếu đặt phòng có logo, giờ nhận trả phòng và lời cảm ơn.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/quan-ly-mau-in",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-thiet-lap/quan-ly-mau-in/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=cOY-mMMYyxg",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/14074524/Quan_ly_mau_in_khach_21f7eb78.png"
         },
         {
