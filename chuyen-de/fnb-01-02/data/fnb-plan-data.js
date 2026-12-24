@@ -599,7 +599,7 @@ window.FNB_PLAN_DATA = {
           "role": "Đi lần lượt các bước đầu: thêm nhân viên, chọn cách chấm công, đặt mức lương và tạo bảng lương.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/khoi-tao-du-lieu-nhan-vien",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-nhan-vien/khoi-tao-du-lieu-quan-ly-nhan-vien/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=7ZXwS6UnG7Y",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11055842/Quan_ly_nhan_vien_thiet_f82b0029.png"
         }
       ],
@@ -610,7 +610,7 @@ window.FNB_PLAN_DATA = {
           "role": "Quản lý hồ sơ, phòng ban, chức danh và chi nhánh làm việc của từng người.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/quan-ly-nhan-vien",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-nhan-vien/quan-ly-nhan-vien/",
-          "youtube": "https://www.YouTube.com/watch?v=cQGBFgPdIe0",
+          "youtube": "https://www.youtube.com/watch?v=WCCAL9Lwc5o",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11055924/Quan_ly_nhan_vien_nha_8b96c68a.png"
         },
         {
@@ -619,7 +619,7 @@ window.FNB_PLAN_DATA = {
           "role": "Tạo ca, xếp lịch và ghi giờ vào ra; bổ sung thủ công khi nhân viên quên chấm.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/quan-ly-cham-cong",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-nhan-vien/quan-ly-cham-cong/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=aI2n4vgRZkE",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/09065004/qu-n-l-nh-n-vi-n-5.jpg"
         },
         {
@@ -628,7 +628,7 @@ window.FNB_PLAN_DATA = {
           "role": "Đặt mức thưởng theo % hoặc số tiền cho món cần đẩy bán, áp dụng theo bảng hoa hồng.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/quan-ly-hoa-hong",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-nhan-vien/quan-ly-hoa-hong/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=KsMVvpZWItQ",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11055956/Quan_ly_hoa_hong_nhan_2112bc4a.png"
         },
         {
@@ -637,7 +637,7 @@ window.FNB_PLAN_DATA = {
           "role": "Tổng hợp công, phụ cấp, hoa hồng, bảo hiểm và thuế thành bảng lương, theo dõi cả tạm ứng.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/quan-ly-tinh-luong",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-nhan-vien/quan-ly-tinh-luong/",
-          "youtube": "https://www.YouTube.com/watch?v=adf-0FG5vZQ",
+          "youtube": "https://www.youtube.com/watch?v=VxiDrn0rSFo",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/09064958/qu-n-l-nh-n-vi-n-4.jpg"
         },
         {
@@ -646,7 +646,7 @@ window.FNB_PLAN_DATA = {
           "role": "Nhân viên chấm công bằng GPS, xem phiếu lương và gửi đơn nghỉ phép ngay trên Zalo.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/zalo-mini-app-nhan-vien",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-nhan-vien/zalo-mini-app-kiotviet-nhan-vien/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=O-_gbY6x4eQ",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/09064932/qu-n-l-nh-n-vi-n-3.jpg"
         }
       ],
