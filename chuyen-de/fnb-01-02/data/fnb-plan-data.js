@@ -347,7 +347,7 @@ window.FNB_PLAN_DATA = {
           "role": "Bếp xem món chờ làm và món đã xong trên màn hình, thay cho việc dò từng phiếu giấy.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/man-hinh-bep",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-che-bien/man-hinh-bep/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=ii9Q5UP_JOw",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11034735/Nhan_vien_bep_dieu_phoi_b5e5c208.png"
         },
         {
@@ -408,7 +408,7 @@ window.FNB_PLAN_DATA = {
           "role": "Ghi tiền mặt đầu ca, đếm tiền cuối ca và in phiếu bàn giao cho ca sau.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/ket-ca",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-ket-ca/ket-ca/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=jS7KSj58-Sk",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11043329/Thu_ngan_thuc_hien_ket_0a65ca69.png"
         },
         {
@@ -459,7 +459,7 @@ window.FNB_PLAN_DATA = {
           "role": "Lưu thông tin nơi giao nguyên liệu, lịch sử nhập và số tiền còn nợ.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/nha-cung-cap",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-kho-hang/quan-ly-nha-cung-cap/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=mVY95omiWlo",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11055732/Quan_ly_nha_cung_cap_b59125f6.png"
         },
         {
@@ -468,7 +468,7 @@ window.FNB_PLAN_DATA = {
           "role": "Ghi số lượng, giá mua; tồn kho tự cộng và công nợ nhà cung cấp tự cập nhật.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/nhap-hang",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-kho-hang/nhap-hang/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=zYBVmWsJjko",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11055511/Quan_ly_nhap_hang_nguyen_eb861a9c.png"
         },
         {
@@ -477,7 +477,7 @@ window.FNB_PLAN_DATA = {
           "role": "Đếm thực tế rồi so với phần mềm để thấy chênh lệch; có thể lưu tạm và đếm tiếp hôm sau.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/kiem-kho",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-kho-hang/kiem-kho/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=YANPL_kG3aM",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11050721/Quan_ly_kiem_kho_nha_aa56b63d.png"
         }
       ],
@@ -488,7 +488,7 @@ window.FNB_PLAN_DATA = {
           "role": "Đưa phí vận chuyển, bốc xếp, lưu kho lạnh vào giá nhập để giá vốn món sát thực tế.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/chi-phi-nhap-hang",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-giao-dich/chi-phi-nhap-hang/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=Jv1dFTRvtMw",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11055622/Quan_ly_chi_phi_nhap_21956b68.png"
         },
         {
@@ -497,7 +497,7 @@ window.FNB_PLAN_DATA = {
           "role": "Trả nguyên liệu lỗi cho nhà cung cấp, trả nhanh hoặc theo đúng phiếu nhập gốc.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/tra-hang-nhap",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-kho-hang/tra-hang-nhap/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=T9yo3dRGg7A",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11055544/Quan_ly_tra_hang_nhap_0aea6510.png"
         },
         {
@@ -506,7 +506,7 @@ window.FNB_PLAN_DATA = {
           "role": "Ghi nhận nguyên liệu hỏng, hết hạn, đổ vỡ để trừ kho và biết chi phí hao hụt.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/xuat-huy",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-kho-hang/xuat-huy/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=CcaFMN4mpxg",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11050836/Quan_ly_xuat_huy_kho_43028ee9.png"
         },
         {
@@ -515,7 +515,7 @@ window.FNB_PLAN_DATA = {
           "role": "Ghi nhận hàng quán tự dùng, tiếp khách hoặc phục vụ sự kiện, tách khỏi hàng bán.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/xuat-dung-noi-bo",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-hang-hoa/xuat-dung-noi-bo/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=4GOSoaNOD0U",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11050759/Quan_ly_xuat_kho_noi_401d122e.png"
         },
         {
@@ -524,7 +524,7 @@ window.FNB_PLAN_DATA = {
           "role": "Chuyển nguyên liệu từ kho tổng sang chi nhánh, nơi nhận kiểm đếm và xác nhận.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/chuyen-hang",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-kho-hang/chuyen-hang/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=h-YtKJXdwmA",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11050930/Chuyen_hang_nguyen_vat_lieu_566a8b27.png"
         }
       ],
@@ -547,7 +547,7 @@ window.FNB_PLAN_DATA = {
           "role": "Theo dõi tiền mặt, ngân hàng, ví điện tử và lập phiếu thu, chi ngoài bán hàng.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/so-quy",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-so-quy/so-quy/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=zNeJft7ttsI",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11060026/Quan_ly_dong_tien_so_2c46fac4.png"
         },
         {
@@ -556,7 +556,7 @@ window.FNB_PLAN_DATA = {
           "role": "Xem doanh thu, món bán chạy, tồn kho, công nợ, kênh bán và kết quả kinh doanh.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/bao-cao",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-bao-cao/he-thong-bao-cao/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=lI2B1kRu-Mw",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11060907/Phan_tich_bao_cao_kinh_7079d2d5.png"
         },
         {
@@ -565,7 +565,7 @@ window.FNB_PLAN_DATA = {
           "role": "Nhìn nhanh doanh thu hôm nay, tỷ lệ phủ bàn, giờ đông khách và tình trạng hủy món.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/tong-quan",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-bao-cao/trang-tong-quan/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=OSpMwexH4W8",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11060841/Chu_quan_kiem_tra_bieu_7c0649aa.png"
         }
       ],
@@ -576,7 +576,7 @@ window.FNB_PLAN_DATA = {
           "role": "Xem xu hướng kinh doanh, hiệu quả tài chính và hiệu quả thực đơn để quyết định giữ hay bỏ món.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/phan-tich",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-phan-tich/phan-tich/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=SD1-UbNkalA",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11062855/Phan_tich_bao_cao_kinh_4edd845d.png"
         }
       ],
@@ -689,7 +689,7 @@ window.FNB_PLAN_DATA = {
           "role": "Nơi bật tắt các tính năng: in bếp theo khu vực, tính giờ, lý do hủy món, khóa sổ.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/thiet-lap-cua-hang",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-thiet-lap/thiet-lap-cua-hang/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=96NAixyORxQ",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11060106/Thiet_lap_cua_hang_nha_b8930ec4.png"
         },
         {
@@ -698,7 +698,7 @@ window.FNB_PLAN_DATA = {
           "role": "Thêm điểm bán mới, tạm ngừng hoặc mở lại chi nhánh trong cùng một gian hàng.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/quan-ly-chi-nhanh",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-thiet-lap/quan-ly-chi-nhanh/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=bHYyrsr7W48",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11060619/Quan_ly_chi_nhanh_4e0aa9a3.png"
         },
         {
@@ -776,7 +776,7 @@ window.FNB_PLAN_DATA = {
           "role": "Chỉnh mẫu hóa đơn, tạm tính, tem nhãn: thêm logo, lời cảm ơn, tên thu ngân.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/quan-ly-mau-in",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-thiet-lap/quan-ly-mau-in/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=CWoX95Nbey0",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11060744/Quan_ly_mau_in_ffd78166.png"
         }
       ],
@@ -864,7 +864,7 @@ window.FNB_PLAN_DATA = {
           "role": "Lưu thông tin, lịch sử món đã gọi và công nợ để chăm sóc đúng khách quen.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/khach-hang",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-khach-hang/thong-tin-khach-hang/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=6gPvGQfuqnk",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11055800/Quan_ly_ho_so_khach_6012abe1.png"
         },
         {
@@ -893,7 +893,7 @@ window.FNB_PLAN_DATA = {
           "role": "Phát mã giảm giá riêng cho từng khách, theo dõi mã nào đã dùng và dùng ở hóa đơn nào.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/voucher",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-voucher/voucher/#i-gioi-thieu-chung",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=QMEWxGGDruo",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11062824/Quan_ly_khuyen_mai_co_5daad16d.png"
         },
         {

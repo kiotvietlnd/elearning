@@ -906,7 +906,7 @@ window.SALON_PLAN_DATA = {
           "role": "Hồ sơ sức khỏe, phiếu khám, kê đơn Đông y và Tây y, in phiếu khám.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/phong-kham",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-chuyen-nganh-phong-kham/giai-phap-quan-ly-phong-kham/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=w9YoOOjE7Co",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11095847/Quan_ly_phong_kham_tham_72a0c6f5.png"
         }
       ],
