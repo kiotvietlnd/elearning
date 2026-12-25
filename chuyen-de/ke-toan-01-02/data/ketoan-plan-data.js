@@ -141,7 +141,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Đăng ký T-VAN, nộp tờ khai ngay trên KiotViet và theo dõi kết quả từ Cơ quan Thuế.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/ke-khai-va-nop-thue-qua-t-van",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-to-khai-thue-hkd/ke-khai-va-nop-thue-qua-t-van/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=NyqObLjXvDg",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/24103744/01_tvan-retail.jpg"
         }
       ]
