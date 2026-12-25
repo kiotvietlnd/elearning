@@ -293,7 +293,7 @@ window.CO_BAN_PLAN_DATA = {
                   "title": "Tổng quan các nhóm giải pháp KiotViet",
                   "github": "https://kiotvietlnd.github.io/elearning/fnb/quiz/tong-quan-cac-nhom-giai-phap",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-lam-quen-voi-kiotviet/tong-quan-cac-nhom-giai-phap-kiotviet/",
-                  "youtube": "https://www.youtube.com/watch?v=3m_HvUQaJC0",
+                  "youtube": "https://www.youtube.com/watch?v=povXAVKawkY",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/06/09092646/FNB-0.jpg"
                 }
               ]
@@ -522,7 +522,7 @@ window.CO_BAN_PLAN_DATA = {
                   "title": "Tổng quan các nhóm giải pháp KiotViet",
                   "github": "https://kiotvietlnd.github.io/elearning/salon/quiz/tong-quan-cac-nhom-giai-phap",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-lam-quen-voi-kiotviet/tong-quan-cac-nhom-giai-phap-kiotviet/",
-                  "youtube": "https://www.youtube.com/watch?v=fVS-gN8l59o",
+                  "youtube": "https://www.youtube.com/watch?v=u3TPE29Nzq0",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/06/12100714/TONG-QUAN-SALON.jpg"
                 }
               ]
@@ -649,7 +649,7 @@ window.CO_BAN_PLAN_DATA = {
                   "title": "Tổng quan các nhóm giải pháp KiotViet",
                   "github": "https://kiotvietlnd.github.io/elearning/hotel/quiz/tong-quan-cac-nhom-giai-phap",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-lam-quen-voi-kiotviet/tong-quan-cac-nhom-giai-phap-kiotviet/",
-                  "youtube": "https://www.youtube.com/watch?v=zZN9N5WhL0U",
+                  "youtube": "https://www.youtube.com/watch?v=0eDnIr_nhMY",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/06/15033517/TONG-QUAN-HOTEL.jpg"
                 }
               ]
@@ -777,7 +777,7 @@ window.CO_BAN_PLAN_DATA = {
                   "title": "Tổng quan các nhóm giải pháp KiotViet",
                   "github": "https://kiotvietlnd.github.io/elearning/retail/quiz/tong-quan-cac-nhom-giai-phap",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-lam-quen-voi-kiotviet/tong-quan-cac-nhom-giai-phap-kiotviet/",
-                  "youtube": "https://www.youtube.com/watch?v=TyCBFfHzMJc",
+                  "youtube": "https://www.youtube.com/watch?v=OmscXH0_JJw",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08064219/Tao_infographic_quan_ly_ban_2303a673.png"
                 },
                 {
@@ -1014,7 +1014,7 @@ window.CO_BAN_PLAN_DATA = {
                   "title": "Tổng quan các nhóm giải pháp KiotViet",
                   "github": "https://kiotvietlnd.github.io/elearning/fnb/quiz/tong-quan-cac-nhom-giai-phap",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-lam-quen-voi-kiotviet/tong-quan-cac-nhom-giai-phap-kiotviet/",
-                  "youtube": "https://www.youtube.com/watch?v=3m_HvUQaJC0",
+                  "youtube": "https://www.youtube.com/watch?v=povXAVKawkY",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11034355/Tong_quan_cac_nhom_giai_fa8c7a63.png"
                 },
                 {

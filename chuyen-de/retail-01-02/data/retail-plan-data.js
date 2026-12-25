@@ -29,7 +29,7 @@ window.RETAIL_PLAN_DATA = {
           "role": "Học bắt buộc (Kiểm tra 5 nhóm giải pháp)",
           "github": "https://kiotvietlnd.github.io/elearning/retail/tong-quan-cac-nhom-giai-phap",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-lam-quen-voi-kiotviet/tong-quan-cac-nhom-giai-phap-kiotviet/",
-          "youtube": "https://www.youtube.com/watch?v=TyCBFfHzMJc",
+          "youtube": "https://www.youtube.com/watch?v=OmscXH0_JJw",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08064219/Tao_infographic_quan_ly_ban_2303a673.png"
         }
       ],

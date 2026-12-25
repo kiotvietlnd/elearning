@@ -26,7 +26,7 @@ window.SALON_PLAN_DATA = {
           "role": "Nắm chắc 5 nhóm giải pháp để trả lời gọn câu hỏi “KiotViet giúp được gì cho tiệm của mình?”.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/tong-quan-cac-nhom-giai-phap",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-lam-quen-voi-kiotviet/tong-quan-cac-nhom-giai-phap-kiotviet/",
-          "youtube": "https://www.youtube.com/watch?v=fVS-gN8l59o",
+          "youtube": "https://www.youtube.com/watch?v=u3TPE29Nzq0",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11085420/Quan_ly_giai_phap_nganh_5f6176d9.png"
         }
       ],
