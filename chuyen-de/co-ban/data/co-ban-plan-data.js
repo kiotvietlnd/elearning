@@ -1439,7 +1439,8 @@ window.CO_BAN_PLAN_DATA = {
                 }
               ]
             }
-          ]
+          ],
+          "introUrl": "co-ban/tai-ky/tk3-ketoan-intro.html"
         }
       ]
     }
