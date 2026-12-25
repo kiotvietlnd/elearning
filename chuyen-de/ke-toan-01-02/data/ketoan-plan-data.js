@@ -1,11 +1,11 @@
 window.KETOAN_PLAN_DATA = {
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-25",
   "reviewSheetUrl": "https://docs.google.com/spreadsheets/d/1To8TIlaWaTnO2unzgwHIvH1WF9sQCF8RrJmFK32mUfA/edit",
   "totals": {
-    "all": 54,
+    "all": 55,
     "chapters": 12,
     "kt01": 17,
-    "kt02": 37
+    "kt02": 38
   },
   "chapters": [
     {
@@ -94,8 +94,8 @@ window.KETOAN_PLAN_DATA = {
       "solutionGroup": "Thuế – Kế toán",
       "kt01IntroUrl": "chuong-03/kt01-intro.html",
       "kt01OutroUrl": "chuong-03/kt01-outro.html",
-      "kt02IntroUrl": "",
-      "kt02OutroUrl": "",
+      "kt02IntroUrl": "chuong-03/kt02-intro.html",
+      "kt02OutroUrl": "chuong-03/kt02-outro.html",
       "kt01": [
         {
           "title": "Tờ khai Thuế Mẫu 01/CNKD",
@@ -134,7 +134,17 @@ window.KETOAN_PLAN_DATA = {
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08092756/Bao_cao_doanh_thu_to_94f4e4f4.png"
         }
       ],
-      "kt02": []
+      "kt02": [
+        {
+          "title": "Kê khai và nộp thuế qua T-VAN",
+          "oldCourse": "Kế toán 02",
+          "role": "Đăng ký T-VAN, nộp tờ khai ngay trên KiotViet và theo dõi kết quả từ Cơ quan Thuế.",
+          "github": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-to-khai-thue-hkd/ke-khai-va-nop-thue-qua-t-van/",
+          "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-to-khai-thue-hkd/ke-khai-va-nop-thue-qua-t-van/",
+          "youtube": "",
+          "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/24103744/01_tvan-retail.jpg"
+        }
+      ]
     },
     {
       "index": 4,
