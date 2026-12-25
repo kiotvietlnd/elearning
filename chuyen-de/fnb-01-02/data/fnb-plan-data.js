@@ -892,7 +892,7 @@ window.FNB_PLAN_DATA = {
           "oldCourse": "FNB 02",
           "role": "Phát mã giảm giá riêng cho từng khách, theo dõi mã nào đã dùng và dùng ở hóa đơn nào.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/voucher",
-          "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-voucher/voucher/#i-gioi-thieu-chung",
+          "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-khuyen-mai/quan-ly-khuyen-mai-co-ma/",
           "youtube": "https://www.youtube.com/watch?v=QMEWxGGDruo",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11062824/Quan_ly_khuyen_mai_co_5daad16d.png"
         },
