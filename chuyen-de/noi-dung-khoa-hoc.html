@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nội dung khóa học - KiotViet</title>
+  <link rel="icon" type="image/png" href="https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2023/10/31095822/64x64.png" sizes="64x64">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/lms.css">
+</head>
+<body>
+  <header class="dau">
+    <button type="button" class="nut-ml" id="nut-ml" aria-controls="ml" aria-expanded="true"><i class="fa-solid fa-bars" aria-hidden="true"></i><span>Nội dung khóa học</span></button>
+    <div class="vi-tri">
+      <small id="vt-cd"></small>
+      <h1 id="vt-ten">Nội dung khóa học</h1>
+    </div>
+    <div class="dieu-khien" id="dieu-khien">
+      <button type="button" class="nut-dk nut-xong" id="nut-xong" hidden><i class="fa-solid fa-check" aria-hidden="true"></i><span>Đánh dấu đã học</span></button>
+      <button type="button" class="nut-dk" id="nut-truoc" title="Bài trước" aria-label="Bài trước"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><span>Bài trước</span></button>
+      <button type="button" class="nut-dk nut-tiep" id="nut-tiep" title="Bài tiếp" aria-label="Bài tiếp"><span>Bài tiếp</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+    </div>
+  </header>
+  <div class="than">
+    <nav class="ml" id="ml" aria-label="Nội dung khóa học">
+      <div class="khoa">
+        <small id="kh-nhom"></small>
+        <strong id="kh-ten"></strong>
+        <div class="thanh" role="progressbar" aria-label="Tiến độ khóa học" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="thanh"><span></span></div>
+        <p id="tien-do" aria-live="polite"></p>
+      </div>
+      <div class="cuon-ml" id="cuon-ml"></div>
+    </nav>
+    <div class="man" id="man" hidden></div>
+    <main class="noi-dung">
+      <iframe id="khung" title="Nội dung bài học" allow="autoplay; fullscreen; clipboard-write" allowfullscreen></iframe>
+      <div class="khung-tb" id="khung-tb" hidden></div>
+    </main>
+  </div>
+
+  <script src="retail-01-02/data/retail-plan-data.js"></script>
+  <script src="fnb-01-02/data/fnb-plan-data.js"></script>
+  <script src="salon-01-02/data/salon-plan-data.js"></script>
+  <script src="hotel-01-02/data/hotel-plan-data.js"></script>
+  <script src="ke-toan-01-02/data/ketoan-plan-data.js"></script>
+  <script src="co-ban/data/co-ban-plan-data.js"></script>
+  <script src="../kivia/data/kivia-plan-data.js"></script>
+  <script>
+  (function () {
+    var W = window;
+    var $ = function (s) { return document.querySelector(s); };
+    var $$ = function (s, g) { return [].slice.call((g || document).querySelectorAll(s)); };
+    var PROG_STORE = 'kv_lms_progress_v1';
+    var QUIZ_BASE = 'https://kiotvietlnd.github.io/quiz/khoa-hoc/';
+    var QUIZ_MAP = {
+      'cb1-retail': 'cb1-retail', 'cb2-retail': 'cb2-retail', 'cb3-retail': 'cb3-retail',
+      'cb2-fnb': 'cb2-fnb', 'cb3-fnb': 'cb3-fnb',
+      'cb2-salon': 'cb2-salon', 'cb3-hotel': 'cb3-hotel',
+      'tk1a-retail': 'retail-tk1a', 'tk1b-retail': 'retail-tk1b',
+      'tk2a-retail': 'retail-tk2a', 'tk2b-retail': 'retail-tk2b',
+      'tk1a-fnb': 'fnb-tk1a', 'tk1b-fnb': 'fnb-tk1b',
+      'tk2a-fnb': 'fnb-tk2a', 'tk2b-fnb': 'fnb-tk2b',
+      'tk3-ketoan': 'ke-toan-01',
+      'r01': 'retail-01', 'r02': 'retail-02',
+      'f01': 'fnb-01', 'f02': 'fnb-02',
+      's01': 'salon-01', 's02': 'salon-02',
+      'h01': 'hotel-01', 'h02': 'hotel-02',
+      'kt01': 'ke-toan-01', 'kt02': 'ke-toan-02',
+      'kivia': 'kivia'
+    };
+
+    var IND = [
+      ['Retail', 'retail-01-02/', W.RETAIL_PLAN_DATA, 'r', 'kv_retail_01_02_v1'],
+      ['FNB', 'fnb-01-02/', W.FNB_PLAN_DATA, 'f', 'kv_fnb_01_02_v1'],
+      ['Salon', 'salon-01-02/', W.SALON_PLAN_DATA, 's', 'kv_salon_01_02_v1'],
+      ['Hotel', 'hotel-01-02/', W.HOTEL_PLAN_DATA, 'h', 'kv_hotel_01_02_v1'],
+      ['Kế toán', 'ke-toan-01-02/', W.KETOAN_PLAN_DATA, 'kt', 'kv_ke_toan_01_02_v1']
+    ];
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function doc(k) {
+      try { return localStorage.getItem(k); } catch (e) { return null; }
+    }
+    function ghi(k, v) {
+      try { localStorage.setItem(k, v); } catch (e) {}
+    }
+    function docJson(k) {
+      try { return JSON.parse(doc(k) || '{}') || {}; } catch (e) { return {}; }
+    }
+    function resolveUrl(u) {
+      if (!u) return '';
+      try { return new URL(u, document.baseURI).href; } catch (e) { return u; }
+    }
+    function pair(iu, ou, key, st) {
+      return iu || ou ? [['Intro', iu], ['Outro', ou]].filter(function (x) { return x[1]; }).map(function (x) {
+        return { t: x[0], u: x[1], key: key + '-' + x[0].toUpperCase(), st: st };
+      }) : [];
+    }
+
+    function basic(g) {
+      var groupName = (g.id === 'sales' || g.id === 'taiky') ? g.name.replace(/[()]/g, '') : g.name;
+      return {
+        id: g.id,
+        name: groupName,
+        courses: g.courses.map(function (o) {
+          return {
+            id: o.k,
+            name: o.name,
+            full: o.fullName || o.name,
+            who: o.who,
+            io: pair(o.introUrl, o.outroUrl, o.k.toUpperCase(), (!o.ioByChapter && o.readStore) || 'kv_co_ban_v1'),
+            ch: o.chapters.map(function (c) {
+              return {
+                title: c.title,
+                icon: c.icon || 'fa-book-open',
+                part: c.part || '',
+                les: c.lessons || [],
+                io: pair(c.introUrl, c.outroUrl, c.readKey, o.readStore || 'kv_co_ban_v1')
+              };
+            })
+          };
+        })
+      };
+    }
+
+    var G = (W.CO_BAN_PLAN_DATA && W.CO_BAN_PLAN_DATA.groups ? W.CO_BAN_PLAN_DATA.groups : []).map(basic);
+    G.push({
+      id: 'cn',
+      name: 'Chuyên ngành (01–02)',
+      courses: [].concat.apply([], IND.map(function (n) {
+        if (!n[2] || !n[2].chapters) return [];
+        return ['01', '02'].map(function (j) {
+          var k = n[3] + j, D = n[1];
+          return {
+            id: k,
+            name: n[0] + ' ' + j,
+            full: 'Khóa học KiotViet ' + n[0] + ' ' + j,
+            who: j === '01' ? 'Sales & DVKH' : 'DVKH',
+            plan: D + 'ke-hoach-khoa-hoc.html',
+            sheet: n[2].reviewSheetUrl,
+            io: [],
+            ch: n[2].chapters.filter(function (c) {
+              return (c[k] && c[k].length) || c[k + 'IntroUrl'] || c[k + 'OutroUrl'];
+            }).map(function (c) {
+              var u = function (t) { return c[k + t + 'Url'] ? D + c[k + t + 'Url'] : ''; };
+              return {
+                title: c.title,
+                icon: c.icon || 'fa-book-open',
+                part: '',
+                les: c[k] || [],
+                io: pair(u('Intro'), u('Outro'), k.toUpperCase() + '-C' + c.index, n[4])
+              };
+            })
+          };
+        });
+      }))
+    });
+    if (W.KIVIA_PLAN_DATA) G.push(basic(W.KIVIA_PLAN_DATA));
+
+    var ALL = {};
+    G.forEach(function (g) {
+      g.courses.forEach(function (o) {
+        o.g = g;
+        ALL[o.id] = o;
+      });
+    });
+
+    var khung = $('#khung');
+    var khungTb = $('#khung-tb');
+    var ml = $('#ml');
+    var nut = $('#nut-ml');
+    var man = $('#man');
+    var nutXong = $('#nut-xong');
+    var nutTruoc = $('#nut-truoc');
+    var nutTiep = $('#nut-tiep');
+    var dieuKhien = $('#dieu-khien');
+    var hep = window.matchMedia('(max-width: 900px)');
+
+    function showFallback(khoaParam) {
+      document.body.classList.add('dong-ml');
+      nut.hidden = true;
+      dieuKhien.hidden = true;
+      khung.hidden = true;
+      khungTb.hidden = false;
+      $('#vt-cd').textContent = 'Hệ thống Khóa học KiotViet';
+      $('#vt-ten').textContent = 'Không tìm thấy khóa học';
+      document.title = 'Không tìm thấy khóa học - KiotViet';
+      var msg = khoaParam
+        ? 'Mã khóa học <strong>' + esc(khoaParam) + '</strong> không tồn tại hoặc đã thay đổi đường dẫn.'
+        : 'Vui lòng chọn một khóa học từ trang tổng hợp để bắt đầu học.';
+      khungTb.innerHTML =
+        '<div class="the-tb">' +
+          '<div class="bieu-tuong"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></div>' +
+          '<h2>Không tìm thấy khóa học</h2>' +
+          '<p>' + msg + '</p>' +
+          '<div class="hanh-dong"><a class="nut-chinh" href="./"><i class="fa-solid fa-table-list" aria-hidden="true"></i>Tổng hợp khóa học</a></div>' +
+        '</div>';
+    }
+
+    var params = new URLSearchParams(location.search);
+    var rawKhoa = (params.get('khoa') || '').trim();
+    var course = ALL[rawKhoa] || ALL[rawKhoa.toLowerCase()];
+    if (!course) {
+      showFallback(rawKhoa);
+      return;
+    }
+
+    var COURSE_ID = course.id;
+    var LAST_KEY = 'kv_lms_last_' + COURSE_ID;
+
+    // Xây dựng danh sách mục lục phẳng (DS) và cấu trúc chương (SECS)
+    var DS = [];
+    var SECS = [];
+    var IO_STORES = {};
+
+    if (course.io && course.io.length) {
+      var ioTitle = course.io.length > 1 ? 'Mở đầu và kết thúc khóa' : 'Mở đầu khóa';
+      var ioSec = { id: 'cd-io', title: ioTitle, icon: 'fa-flag', items: [] };
+      course.io.forEach(function (x) {
+        var isIntro = x.t === 'Intro';
+        var item = {
+          id: isIntro ? 'khoa-intro' : 'khoa-outro',
+          ten: isIntro ? 'Giới thiệu khóa học' : 'Tổng kết khóa học',
+          phu: isIntro ? 'Mở đầu khóa' : 'Kết thúc khóa',
+          ic: isIntro ? 'fa-flag' : 'fa-flag-checkered',
+          cd: ioTitle,
+          secId: ioSec.id,
+          url: resolveUrl(x.u),
+          track: true,
+          ioStore: x.st,
+          ioKey: x.key
+        };
+        IO_STORES[x.st] = true;
+        ioSec.items.push(item);
+        DS.push(item);
+      });
+      SECS.push(ioSec);
+    }
+
+    var lessonSeq = 0;
+    course.ch.forEach(function (c, ci) {
+      var secId = 'cd-' + (ci + 1);
+      var sec = { id: secId, title: c.title, icon: c.icon || 'fa-book-open', items: [] };
+      var cIntro = (c.io || []).filter(function (x) { return x.t === 'Intro'; })[0];
+      var cOutro = (c.io || []).filter(function (x) { return x.t === 'Outro'; })[0];
+
+      if (cIntro) {
+        var itIntro = {
+          id: 'c' + (ci + 1) + '-intro',
+          ten: 'Giới thiệu',
+          phu: 'Mở đầu chương',
+          ic: 'fa-flag',
+          cd: c.title,
+          secId: secId,
+          url: resolveUrl(cIntro.u),
+          track: true,
+          ioStore: cIntro.st,
+          ioKey: cIntro.key
+        };
+        IO_STORES[cIntro.st] = true;
+        sec.items.push(itIntro);
+        DS.push(itIntro);
+      }
+
+      (c.les || []).forEach(function (l, li) {
+        lessonSeq++;
+        var itLes = {
+          id: 'c' + (ci + 1) + '-b' + (li + 1),
+          ten: l.title,
+          phu: l.record ? ('Bài ' + lessonSeq + ' · Video trên KiotViet LMS') : ('Bài ' + lessonSeq),
+          ic: l.record ? 'fa-video' : 'fa-circle-play',
+          cd: c.title,
+          secId: secId,
+          url: l.record ? '' : resolveUrl(l.github),
+          record: !!l.record,
+          track: true
+        };
+        sec.items.push(itLes);
+        DS.push(itLes);
+      });
+
+      if (cOutro) {
+        var itOutro = {
+          id: 'c' + (ci + 1) + '-outro',
+          ten: 'Tổng kết & Hội thoại mẫu',
+          phu: 'Kết thúc chương',
+          ic: 'fa-comments',
+          cd: c.title,
+          secId: secId,
+          url: resolveUrl(cOutro.u),
+          track: true,
+          ioStore: cOutro.st,
+          ioKey: cOutro.key
+        };
+        IO_STORES[cOutro.st] = true;
+        sec.items.push(itOutro);
+        DS.push(itOutro);
+      }
+
+      if (sec.items.length) SECS.push(sec);
+    });
+
+    // Nhóm Ôn tập và tài liệu
+    var EXTRAS = [];
+    var quizSlug = QUIZ_MAP[COURSE_ID];
+    if (quizSlug) {
+      var qItem = {
+        id: 'on-tap',
+        ten: 'Ôn tập trắc nghiệm cuối khóa',
+        phu: 'Kiểm tra kiến thức sau khi học',
+        ic: 'fa-list-check',
+        cd: 'Ôn tập và tài liệu',
+        url: QUIZ_BASE + quizSlug,
+        track: false
+      };
+      EXTRAS.push(qItem);
+      DS.push(qItem);
+    }
+    if (course.plan) {
+      var pItem = {
+        id: 'ke-hoach',
+        ten: 'Trang kế hoạch khóa học',
+        phu: 'Lộ trình và tài liệu tham khảo',
+        ic: 'fa-book-open',
+        cd: 'Ôn tập và tài liệu',
+        url: resolveUrl(course.plan),
+        track: false
+      };
+      EXTRAS.push(pItem);
+      DS.push(pItem);
+    }
+
+    // Đổ HTML Sidebar
+    $('#kh-nhom').textContent = course.g.name;
+    $('#kh-ten').textContent = course.full;
+
+    function renderItem(it) {
+      return '<li><a class="muc" href="#' + esc(it.id) + '" data-id="' + esc(it.id) + '">' +
+        '<i class="ic fa-solid ' + esc(it.ic) + '" aria-hidden="true"></i>' +
+        '<span class="chu"><b>' + esc(it.ten) + '</b><small>' + esc(it.phu) + '</small></span>' +
+        (it.track ? '<span class="xong" aria-hidden="true"><i class="fa-solid fa-check"></i></span>' : '') +
+        '</a></li>';
+    }
+
+    var navHtml = SECS.map(function (s) {
+      return '<section class="cd" data-cd="' + esc(s.id) + '">' +
+        '<h2><button type="button" aria-expanded="false" aria-controls="ol-' + esc(s.id) + '">' +
+          '<i class="fa-solid ' + esc(s.icon) + '" aria-hidden="true"></i>' +
+          '<span>' + esc(s.title) + '</span>' +
+          '<em></em>' +
+          '<i class="mui fa-solid fa-chevron-down" aria-hidden="true"></i>' +
+        '</button></h2>' +
+        '<ol id="ol-' + esc(s.id) + '" hidden>' + s.items.map(renderItem).join('') + '</ol>' +
+      '</section>';
+    }).join('');
+
+    if (EXTRAS.length) {
+      navHtml += '<section class="cd tl">' +
+        '<h2 class="tl-ten">Ôn tập và tài liệu</h2>' +
+        '<ol>' + EXTRAS.map(renderItem).join('') + '</ol>' +
+      '</section>';
+    }
+    $('#cuon-ml').innerHTML = navHtml;
+
+    // Quản lý tiến độ
+    function getManualAll() {
+      return docJson(PROG_STORE);
+    }
+    function isDone(item) {
+      if (!item || !item.track) return false;
+      var all = getManualAll();
+      var courseProg = all[COURSE_ID] || {};
+      if (courseProg[item.id] === true) return true;
+      if (item.ioStore && item.ioKey) {
+        var ioData = docJson(item.ioStore);
+        return !!(ioData[item.ioKey] && ioData[item.ioKey].pct >= 100);
+      }
+      return false;
+    }
+    function setDone(item, val) {
+      if (!item || !item.track) return;
+      var all = getManualAll();
+      if (!all[COURSE_ID] || typeof all[COURSE_ID] !== 'object') all[COURSE_ID] = {};
+      if (val) all[COURSE_ID][item.id] = true;
+      else delete all[COURSE_ID][item.id];
+      ghi(PROG_STORE, JSON.stringify(all));
+
+      if (item.ioStore && item.ioKey) {
+        var ioData = docJson(item.ioStore);
+        if (val) {
+          ioData[item.ioKey] = Object.assign({}, ioData[item.ioKey] || {}, { pct: 100 });
+        } else if (ioData[item.ioKey]) {
+          delete ioData[item.ioKey];
+        }
+        ghi(item.ioStore, JSON.stringify(ioData));
+      }
+      tienDo();
+    }
+
+    var dang = null;
+    function tim(id) {
+      for (var i = 0; i < DS.length; i++) {
+        if (DS[i].id === id) return DS[i];
+      }
+      return null;
+    }
+    function idxOf(id) {
+      for (var i = 0; i < DS.length; i++) {
+        if (DS[i].id === id) return i;
+      }
+      return -1;
+    }
+
+    function moCd(sec, mo) {
+      var b = sec.querySelector('h2 button');
+      if (!b) return;
+      b.setAttribute('aria-expanded', mo ? 'true' : 'false');
+      sec.querySelector('ol').hidden = !mo;
+    }
+    function moMl(mo) {
+      document.body.classList.toggle('dong-ml', !mo);
+      nut.setAttribute('aria-expanded', mo ? 'true' : 'false');
+      man.hidden = !(mo && hep.matches);
+    }
+
+    function capNhatNutXong(item) {
+      if (!item || !item.track) {
+        nutXong.hidden = true;
+        return;
+      }
+      nutXong.hidden = false;
+      var done = isDone(item);
+      nutXong.classList.toggle('da-hoc', done);
+      nutXong.setAttribute('aria-pressed', done ? 'true' : 'false');
+      nutXong.innerHTML = done
+        ? '<i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>Đã học</span>'
+        : '<i class="fa-solid fa-check" aria-hidden="true"></i><span>Đánh dấu đã học</span>';
+      nutXong.title = done ? 'Bỏ đánh dấu đã học' : 'Đánh dấu đã học';
+      var bXong = $('#tb-xong');
+      if (bXong) bXong.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>' + (done ? 'Đã học bài này' : 'Đánh dấu đã học');
+    }
+
+    function tienDo() {
+      var bai = DS.filter(function (d) { return d.track; });
+      var xong = 0;
+      bai.forEach(function (d) {
+        d.xong = isDone(d);
+        if (d.xong) xong++;
+        var a = $('.muc[data-id="' + d.id + '"]');
+        if (a) {
+          a.classList.toggle('da-xong', d.xong);
+          a.setAttribute('aria-label', d.ten + (d.xong ? ', đã học xong' : ''));
+        }
+      });
+      $$('.cd[data-cd]').forEach(function (s) {
+        s.querySelector('em').textContent = $$('.da-xong', s).length + '/' + $$('.muc', s).length;
+      });
+      var pt = bai.length ? Math.round(xong / bai.length * 100) : 0;
+      $('#thanh').setAttribute('aria-valuenow', pt);
+      $('#thanh span').style.width = pt + '%';
+      $('#tien-do').textContent = (bai.length && xong === bai.length)
+        ? 'Bạn đã học xong toàn bộ khóa'
+        : 'Đã xong ' + xong + ' trên ' + bai.length + ' nội dung';
+      capNhatNutXong(tim(dang));
+    }
+
+    function loadFrame(url) {
+      khungTb.hidden = true;
+      khung.hidden = false;
+      try {
+        khung.contentWindow.location.replace(url);
+      } catch (e) {
+        khung.src = url;
+      }
+    }
+
+    function showRecordCard(item) {
+      khung.hidden = true;
+      try { khung.contentWindow.location.replace('about:blank'); } catch (e) { khung.src = 'about:blank'; }
+      khungTb.hidden = false;
+      var nextIdx = idxOf(item.id) + 1;
+      var hasNext = nextIdx < DS.length;
+      khungTb.innerHTML =
+        '<div class="the-tb">' +
+          '<div class="bieu-tuong"><i class="fa-solid fa-video" aria-hidden="true"></i></div>' +
+          '<h2>' + esc(item.ten) + '</h2>' +
+          '<p>Đây là video bài giảng được lưu trực tiếp trên hệ thống <strong>KiotViet LMS</strong>. Bạn vui lòng xem video này trên trang khóa học KiotViet LMS, sau đó đánh dấu đã học để tiếp tục.</p>' +
+          '<div class="hanh-dong">' +
+            '<button type="button" class="nut-phu" id="tb-xong"><i class="fa-solid fa-check" aria-hidden="true"></i>' + (isDone(item) ? 'Đã học bài này' : 'Đánh dấu đã học') + '</button>' +
+            (hasNext ? '<button type="button" class="nut-chinh" id="tb-tiep">Chuyển sang bài tiếp theo<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>' : '') +
+          '</div>' +
+        '</div>';
+      var bXong = $('#tb-xong');
+      if (bXong) bXong.addEventListener('click', function () {
+        setDone(item, !isDone(item));
+        bXong.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>' + (isDone(item) ? 'Đã học bài này' : 'Đánh dấu đã học');
+      });
+      var bTiep = $('#tb-tiep');
+      if (bTiep) bTiep.addEventListener('click', function () {
+        setDone(item, true);
+        diDen(DS[nextIdx].id);
+      });
+    }
+
+    function diDen(id) {
+      if (location.hash.slice(1) === id) mo(id);
+      else location.hash = id;
+    }
+
+    function mo(id) {
+      var d = tim(id) || DS[0];
+      if (!d || d.id === dang) return;
+      dang = d.id;
+      ghi(LAST_KEY, dang);
+
+      if (d.record || !d.url) {
+        showRecordCard(d);
+      } else {
+        loadFrame(d.url);
+      }
+
+      $$('.muc').forEach(function (a) {
+        var on = a.getAttribute('data-id') === dang;
+        if (on) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+        if (on && a.closest('.cd[data-cd]')) moCd(a.closest('.cd'), true);
+      });
+
+      $('#vt-cd').textContent = d.cd;
+      $('#vt-ten').textContent = d.ten;
+      khung.title = 'Nội dung: ' + d.ten;
+      document.title = d.ten + ' - ' + course.full;
+
+      var idx = idxOf(dang);
+      nutTruoc.disabled = idx <= 0;
+      nutTiep.disabled = idx < 0 || idx >= DS.length - 1;
+
+      tienDo();
+
+      var activeLink = $('.muc[aria-current]');
+      var scrollBox = $('#cuon-ml');
+      if (activeLink && scrollBox) {
+        var ra = activeLink.getBoundingClientRect();
+        var rh = scrollBox.getBoundingClientRect();
+        if (ra.top < rh.top + 50 || ra.bottom > rh.bottom - 60) {
+          scrollBox.scrollTop += ra.top - rh.top - rh.height / 3;
+        }
+      }
+    }
+
+    // Sự kiện tương tác
+    $$('.cd h2 button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        moCd(b.closest('.cd'), b.getAttribute('aria-expanded') !== 'true');
+      });
+    });
+    $$('.muc').forEach(function (a) {
+      a.addEventListener('click', function () {
+        if (hep.matches) moMl(false);
+      });
+    });
+    nut.addEventListener('click', function () {
+      moMl(document.body.classList.contains('dong-ml'));
+    });
+    man.addEventListener('click', function () { moMl(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && hep.matches && !man.hidden) {
+        moMl(false);
+        nut.focus();
+      }
+    });
+    hep.addEventListener('change', function () { moMl(!hep.matches); });
+
+    nutXong.addEventListener('click', function () {
+      var cur = tim(dang);
+      if (cur && cur.track) setDone(cur, !isDone(cur));
+    });
+    nutTruoc.addEventListener('click', function () {
+      var idx = idxOf(dang);
+      if (idx > 0) diDen(DS[idx - 1].id);
+    });
+    nutTiep.addEventListener('click', function () {
+      var idx = idxOf(dang);
+      var cur = DS[idx];
+      if (cur && cur.track && !isDone(cur)) setDone(cur, true);
+      if (idx >= 0 && idx < DS.length - 1) diDen(DS[idx + 1].id);
+    });
+
+    window.addEventListener('hashchange', function () {
+      mo(decodeURIComponent(location.hash.slice(1)));
+    });
+    window.addEventListener('storage', function (e) {
+      if (!e.key || e.key === PROG_STORE || IO_STORES[e.key]) tienDo();
+    });
+    khung.addEventListener('load', tienDo);
+
+    // Khởi tạo
+    moMl(!hep.matches);
+    var initHash = decodeURIComponent(location.hash.slice(1));
+    var dau = tim(initHash) || tim(doc(LAST_KEY)) || DS[0];
+    if (dau) {
+      if (initHash !== dau.id) history.replaceState(null, '', '#' + dau.id);
+      mo(dau.id);
+    }
+  })();
+  </script>
+</body>
+</html>
