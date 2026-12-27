@@ -683,7 +683,7 @@ window.RETAIL_PLAN_DATA = {
           "role": "Tự tham khảo trên Trang Hỗ trợ KV",
           "github": "https://kiotvietlnd.github.io/elearning/retail/tro-ly-kici",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-lap/tro-ly-kici/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=sCIw4AJfjAQ",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08083359/118_tro-ly-kici.png"
         },
         {
