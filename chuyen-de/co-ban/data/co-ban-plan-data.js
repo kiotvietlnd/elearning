@@ -36,7 +36,7 @@ window.CO_BAN_PLAN_DATA = {
                   "title": "Tổng quan các nhóm giải pháp KiotViet Retail",
                   "github": "https://kiotvietlnd.github.io/elearning/chuyen-de/spcb-retail/buoi-1/p2-1-tong-quan-giai-phap-va-3-goi.html",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-lam-quen-voi-kiotviet/tong-quan-cac-nhom-giai-phap-kiotviet/",
-                  "youtube": "https://www.youtube.com/watch?v=TyCBFfHzMJc",
+                  "youtube": "https://www.youtube.com/watch?v=KUEBBwAtRRo",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/06/09092629/RETAIL-0.jpg"
                 }
               ]
