@@ -520,7 +520,7 @@ window.CO_BAN_PLAN_DATA = {
               "lessons": [
                 {
                   "title": "Tổng quan các nhóm giải pháp KiotViet",
-                  "github": "https://kiotvietlnd.github.io/elearning/salon/quiz/tong-quan-cac-nhom-giai-phap",
+                  "github": "https://kiotvietlnd.github.io/elearning/salon/tong-quan-cac-nhom-giai-phap",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-lam-quen-voi-kiotviet/tong-quan-cac-nhom-giai-phap-kiotviet/",
                   "youtube": "https://www.youtube.com/watch?v=u3TPE29Nzq0",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/06/12100714/TONG-QUAN-SALON.jpg"
@@ -533,49 +533,49 @@ window.CO_BAN_PLAN_DATA = {
               "lessons": [
                 {
                   "title": "Tổng quan các bước làm quen KiotViet",
-                  "github": "https://kiotvietlnd.github.io/elearning/salon/quiz/quy-trinh-lam-quen",
+                  "github": "https://kiotvietlnd.github.io/elearning/salon/quy-trinh-lam-quen",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-lam-quen-voi-kiotviet/tong-quan-cac-buoc-lam-quen-kiotviet/",
                   "youtube": "https://www.youtube.com/watch?v=9XnLr2VD8M8",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/09021847/salonTONGQUAN.png"
                 },
                 {
                   "title": "Bước 1 - Khởi tạo dữ liệu",
-                  "github": "https://kiotvietlnd.github.io/elearning/salon/quiz/b1-khoi-tao-du-lieu",
+                  "github": "https://kiotvietlnd.github.io/elearning/salon/b1-khoi-tao-du-lieu",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-lam-quen-voi-kiotviet/buoc-1-khoi-tao-du-lieu/",
                   "youtube": "https://www.YouTube.com/watch?v=dIKjQ2Plg0Y",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/09022746/salonBuoc1_N_-1.png"
                 },
                 {
                   "title": "Bước 2 - Quản lý nhân viên",
-                  "github": "https://kiotvietlnd.github.io/elearning/salon/quiz/b2-quan-ly-nhan-vien",
+                  "github": "https://kiotvietlnd.github.io/elearning/salon/b2-quan-ly-nhan-vien",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-lam-quen-voi-kiotviet/buoc-2-quan-ly-nhan-vien/",
                   "youtube": "https://www.YouTube.com/watch?v=1cDtqWm4z8s",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/09022937/salonBuoc2_N_-1.png"
                 },
                 {
                   "title": "Bước 3 - Thêm mới lịch hẹn",
-                  "github": "https://kiotvietlnd.github.io/elearning/salon/quiz/b3-them-moi-lich-hen",
+                  "github": "https://kiotvietlnd.github.io/elearning/salon/b3-them-moi-lich-hen",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-lam-quen-voi-kiotviet/buoc-3-them-moi-lich-hen-new/",
                   "youtube": "https://www.YouTube.com/watch?v=u_b5HFgwZKY",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/25044717/B3S_250526-1.png"
                 },
                 {
                   "title": "Bước 4 - Tư vấn bán hàng",
-                  "github": "https://kiotvietlnd.github.io/elearning/salon/quiz/b4-tu-van-ban-hang",
+                  "github": "https://kiotvietlnd.github.io/elearning/salon/b4-tu-van-ban-hang",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-lam-quen-voi-kiotviet/buoc-4-tu-van-ban-hang-new/",
                   "youtube": "https://www.YouTube.com/watch?v=er8uCQOUxag",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/25045249/TVBHS_250526-1.jpg"
                 },
                 {
                   "title": "Bước 5 - Quản lý tài chính",
-                  "github": "https://kiotvietlnd.github.io/elearning/salon/quiz/b5-quan-ly-tai-chinh",
+                  "github": "https://kiotvietlnd.github.io/elearning/salon/b5-quan-ly-tai-chinh",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-lam-quen-voi-kiotviet/buoc-5-quan-ly-tai-chinh/",
                   "youtube": "https://www.YouTube.com/watch?v=4RumA-ZT4Dk",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2025/12/09024933/salonBuoc5_N_-1.png"
                 },
                 {
                   "title": "Bước 6 - App KiotViet Salon",
-                  "github": "https://kiotvietlnd.github.io/elearning/salon/quiz/b6-app-kiotviet-salon",
+                  "github": "https://kiotvietlnd.github.io/elearning/salon/b6-app-kiotviet-salon",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-lam-quen-voi-kiotviet/buoc-6-app-kiotviet-salon/",
                   "youtube": "https://www.YouTube.com/watch?v=eqkNZcnHEX0",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/01/25115501/B6S_250126.png"
@@ -588,14 +588,14 @@ window.CO_BAN_PLAN_DATA = {
               "lessons": [
                 {
                   "title": "Hồ sơ khách hàng",
-                  "github": "https://kiotvietlnd.github.io/elearning/salon/quiz/ho-so-khach-hang",
+                  "github": "https://kiotvietlnd.github.io/elearning/salon/ho-so-khach-hang",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-ho-so-khach-hang/ho-so-khach-hang-new/",
                   "youtube": "https://www.youtube.com/watch?v=6nnjFNI_7D8",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/05/25045445/HSKHS_250526-1.jpg"
                 },
                 {
                   "title": "Đánh giá dịch vụ",
-                  "github": "https://kiotvietlnd.github.io/elearning/salon/quiz/danh-gia-dich-vu",
+                  "github": "https://kiotvietlnd.github.io/elearning/salon/danh-gia-dich-vu",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-danh-gia-dich-vu/danh-gia-dich-vu/",
                   "youtube": "https://www.youtube.com/watch?v=pf6tcKPJIBE",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/02/06063838/DANH-GIA-DICH-VU.jpg"
@@ -608,7 +608,7 @@ window.CO_BAN_PLAN_DATA = {
               "lessons": [
                 {
                   "title": "Quản lý Gói, thẻ đã bán",
-                  "github": "https://kiotvietlnd.github.io/elearning/salon/quiz/quan-ly-goi-the-da-ban",
+                  "github": "https://kiotvietlnd.github.io/elearning/salon/quan-ly-goi-the-da-ban",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-khach-hang/quan-ly-goi-the-da-ban/",
                   "youtube": "https://www.youtube.com/watch?v=To2qgtrvA0U",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/02/06090412/QUAN-LY-GOI-THE-DA-BAN.jpg"
@@ -621,7 +621,7 @@ window.CO_BAN_PLAN_DATA = {
               "lessons": [
                 {
                   "title": "Đặt lịch Online",
-                  "github": "https://kiotvietlnd.github.io/elearning/salon/quiz/dat-lich-online",
+                  "github": "https://kiotvietlnd.github.io/elearning/salon/dat-lich-online",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-dat-lich-online/dat-lich-online/",
                   "youtube": "https://www.YouTube.com/watch?v=Pvwqv4X7rGc",
                   "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/02/06091210/DAT-LICH-ONLINE.jpg"
