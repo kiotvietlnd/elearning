@@ -494,10 +494,10 @@ window.CO_BAN_PLAN_DATA = {
               "lessons": [
                 {
                   "title": "Gọi món qua mã QR",
-                  "github": "https://kiotvietlnd.github.io/elearning/fnb/quiz/goi-mon-qua-ma-qr",
+                  "github": "https://kiotvietlnd.github.io/elearning/fnb/goi-mon-qua-ma-qr",
                   "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-thuc-don-dien-tu/goi-mon-qua-ma-qr/",
                   "youtube": "https://www.youtube.com/watch?v=56nc9EyrCR0",
-                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/07/10025455/GMQF_100726-1-2.png"
+                  "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11062354/Goi_mon_qua_ma_QR_1ffedd98.png"
                 }
               ]
             }
