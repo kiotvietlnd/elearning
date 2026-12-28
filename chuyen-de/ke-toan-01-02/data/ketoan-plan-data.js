@@ -242,7 +242,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Niêm yết giá đã gồm thuế, phần mềm tự tách ra giá trước thuế.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/gia-ban-sau-thue",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-lap-ban-dau-hddt/gia-ban-sau-thue/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=haVRP3wDU_E",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08093339/Hien_thi_gia_ban_sau_af3ad45e.png"
         },
         {

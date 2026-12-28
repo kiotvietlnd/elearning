@@ -669,7 +669,7 @@ window.FNB_PLAN_DATA = {
           "role": "Tạo tài khoản riêng cho từng người và chọn quyền được làm, ví dụ quyền hủy hóa đơn.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/quan-ly-nguoi-dung",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-thiet-lap/quan-ly-nguoi-dung/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=YkJm1JZ9xGc",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11060658/Quan_ly_nguoi_dung_phan_68acd9cd.png"
         }
       ],
@@ -680,7 +680,7 @@ window.FNB_PLAN_DATA = {
           "role": "Đăng nhập, lấy lại mật khẩu và bật xác thực 2 lớp để bảo vệ tài khoản chủ quán.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/dang-nhap",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-khoi-tao-gian-hang/dang-nhap/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=9S9Zz_EnOro",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11033733/Nhan_vien_dang_nhap_he_8ebec6c9.png"
         },
         {
@@ -707,7 +707,7 @@ window.FNB_PLAN_DATA = {
           "role": "Hẹn lịch dọn giao dịch và thu chi cũ. Dữ liệu xóa rồi cần tư vấn rất kỹ trước khi làm.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/dat-lich-xoa-giao-dich-va-thu-chi",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-thiet-lap/dat-lich-xoa-giao-dich-va-thu-chi/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=H6EKSu2jZUo",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11060813/Xoa_du_lieu_cua_hang_3282fec4.png"
         }
       ],

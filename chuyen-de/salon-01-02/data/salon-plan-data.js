@@ -292,7 +292,7 @@ window.SALON_PLAN_DATA = {
           "role": "Nhận lại mỹ phẩm hoặc hoàn tiền các buổi liệu trình khách chưa dùng.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/tra-hang",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-giao-dich/tra-hang/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=iixDIgxQGMg",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11102152/Nhan_vien_spa_xu_ly_d43ded90.png"
         }
       ],
@@ -494,7 +494,7 @@ window.SALON_PLAN_DATA = {
           "role": "Chuyển mỹ phẩm giữa các chi nhánh, nơi nhận đếm và xác nhận số thực nhận.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/chuyen-hang",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-hang-hoa/chuyen-hang/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=oBCu8jV3ThM",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11102023/Quan_ly_chuyen_hang_my_b4e903ee.png"
         },
         {
@@ -503,7 +503,7 @@ window.SALON_PLAN_DATA = {
           "role": "Trả hàng lỗi cho nhà cung cấp theo phiếu nhập cũ hoặc trả nhanh.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/tra-hang-nhap",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-giao-dich/tra-hang-nhap/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=S5Pg18iPhz0",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11102422/Tra_hang_nhap_nha_cung_144d4774.png"
         },
         {
@@ -512,7 +512,7 @@ window.SALON_PLAN_DATA = {
           "role": "Đưa phí vận chuyển, bốc xếp vào giá vốn của mỹ phẩm.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/chi-phi-nhap-hang",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-giao-dich/chi-phi-nhap-hang/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=8nDZJnZzaiI",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11102457/Quan_ly_chi_phi_nhap_5d629c64.png"
         }
       ],
@@ -607,7 +607,7 @@ window.SALON_PLAN_DATA = {
           "role": "Nơi bật tắt tính năng: thu khác, đơn vị tính, giờ tính doanh thu, lý do hủy lịch.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/thiet-lap-cua-hang",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-thiet-lap/thiet-lap-cua-hang/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=PSkPNmmt7kY",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11103933/Thiet_lap_cau_hinh_cua_77dd5a3a.png"
         },
         {
@@ -616,7 +616,7 @@ window.SALON_PLAN_DATA = {
           "role": "Thêm cơ sở mới, tạm ngừng hoặc mở lại chi nhánh trong cùng gian hàng.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/quan-ly-chi-nhanh",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-thiet-lap/quan-ly-chi-nhanh/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=4DKZ7ydHv8c",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11104209/Quan_ly_chi_nhanh_spa_8dc85e4e.png"
         },
         {
@@ -625,7 +625,7 @@ window.SALON_PLAN_DATA = {
           "role": "Chọn loại thông báo nhận trên điện thoại: lịch hẹn mới, hóa đơn, sổ quỹ.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/cai-dat-thong-bao-tren-dien-thoai",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-thiet-lap/cai-dat-thong-bao-tren-dien-thoai/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=HhNb473GNmw",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11104631/Cai_dat_thong_bao_dien_87451367.png"
         }
       ],

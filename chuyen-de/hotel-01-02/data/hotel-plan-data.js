@@ -368,7 +368,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Ghi hàng nhập về, trả một phần tiền; tồn kho và công nợ tự cập nhật.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/nhap-hang",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-giao-dich/nhap-hang/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=Il-mdMjKeHA",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/02/09014552/NHAP-HANG-1.jpg"
         },
         {
@@ -377,7 +377,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Đếm thực tế theo nhóm hàng, lưu tạm để đếm tiếp rồi mới cân bằng kho.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/kiem-kho",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-hang-hoa/kiem-kho/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=usbIKcjjY_0",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/14073334/Kiem_kho_khach_san_do_426e13c7.png"
         },
         {
@@ -386,7 +386,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Trừ kho hàng vỡ, hết hạn và ghi lại lý do.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/xuat-huy",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-hang-hoa/xuat-huy/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=e-WLczgCuVc",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/02/09014531/XUAT-HUY-1.jpg"
         },
         {
@@ -395,7 +395,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Trả hàng lỗi theo phiếu nhập cũ hoặc trả nhanh, giảm luôn công nợ.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/tra-hang-nhap",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-giao-dich/tra-hang-nhap/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=b3HEzSBD21M",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/14073459/Tra_hang_nhap_5b2a3cb1.png"
         },
         {
@@ -404,7 +404,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Đưa phí vận chuyển, bốc xếp vào giá vốn của hàng nhập.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/chi-phi-nhap-hang",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-giao-dich/quan-ly-chi-phi-nhap-hang/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=GlOA0Pn9O6M",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/14073541/Quan_ly_chi_phi_nhap_a47f3a87.png"
         }
       ],
@@ -466,7 +466,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Tạo mã giảm giá, đặt điều kiện dùng; khách nhập được cả khi đặt phòng online.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/voucher",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-voucher/quan-ly-voucher/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=7nnfw1s2Gxc",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/14075457/Quan_ly_voucher_khach_san_c8e6272e.png"
         }
       ],
@@ -528,7 +528,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Đặt mức hoa hồng từng kênh, kể cả hướng dẫn viên; biết kênh nào đang thu hộ.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/quan-ly-kenh-ban",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-kenh-ban/quan-ly-kenh-ban/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=1OEG1u8AzT8",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/14073029/Quan_ly_kenh_ban_khach_9f129dc7.png"
         }
       ],
@@ -725,7 +725,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Thêm cơ sở mới, tạm ngừng hoặc mở lại chi nhánh trong cùng gian hàng.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/quan-ly-chi-nhanh",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-thiet-lap/quan-ly-chi-nhanh/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=ySJpQGO5PqE",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/14074450/Quan_ly_chi_nhanh_khach_5daf108a.png"
         },
         {
@@ -734,7 +734,7 @@ window.HOTEL_PLAN_DATA = {
           "role": "Chọn loại thông báo nhận trên điện thoại: đặt phòng, hóa đơn, buồng phòng.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/cai-dat-thong-bao-tren-dien-thoai",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-thiet-lap/cai-dat-thong-bao-tren-dien-thoai/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=n-mzxNuuZXw",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/14074858/Cai_dat_thong_bao_dien_33197a19.png"
         },
         {
