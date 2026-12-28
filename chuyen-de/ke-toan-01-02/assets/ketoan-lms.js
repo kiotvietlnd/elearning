@@ -758,6 +758,190 @@
     KVL.openGuide = openTour;
   }
 
+  /* ---------- Nút nổi Hướng dẫn kiểu trang Tính năng (chỉ bật khi cfg.helpTour = true) ---------- */
+  function buildIntroTour() {
+    if (document.getElementById('help-fab')) return;
+    document.body.classList.add('has-help-tour');
+    var fab = document.createElement('button');
+    fab.type = 'button';
+    fab.id = 'help-fab';
+    fab.className = 'help-fab fab-attn';
+    fab.innerHTML = '<span class="q"><i class="fa-solid fa-question"></i></span><span class="txt">Hướng dẫn</span>';
+    fab.title = 'Hướng dẫn cách xem trang giới thiệu cùng KiCi';
+    fab.setAttribute('aria-label', 'Hướng dẫn');
+    document.body.appendChild(fab);
+
+    var backdrop = null, spot = null, pop = null, steps = [], curIdx = 0, rafId = 0;
+
+    function collectSteps() {
+      var list = [
+        { el: null, mood: 'hello', text: 'Mình sẽ hướng dẫn bạn cách xem trang giới thiệu này qua vài bước ngắn. Bạn bấm Tiếp để bắt đầu nhé.' }
+      ];
+      var defs = [
+        { sel: '.intro-video, .cm-video', mood: 'explain', text: 'Mời bạn bấm xem video giới thiệu ngắn này để nắm nhanh bức tranh toàn khóa.' },
+        { sel: '.lms-tip-bar', mood: 'hint', text: 'Khi học trên LMS, bấm Toàn màn hình hoặc đóng thanh danh sách bên phải để đọc thoáng hơn.' },
+        { sel: '.reg-box', mood: 'hint', text: 'Khi tạo gian hàng dùng thử để thực hành, bạn nhớ nhập mã giới thiệu 3670 theo 1 trong 2 cách ở khung này.' },
+        { sel: '.compact-flow, .ds-bai, .tier-group', mood: 'explain', text: 'Khu vực này giúp bạn nắm nhanh các nhóm nội dung và thứ tự bài học trong khóa.' },
+        { sel: '.lms-req-box, .plan-5d, .next-topic-bar', mood: 'hint', text: 'Nhớ xem kỹ điều kiện hoàn thành trên LMS để hệ thống ghi nhận kết quả học cho bạn nhé.' }
+      ];
+      defs.forEach(function (d) {
+        var el = null;
+        try { el = document.querySelector(d.sel); } catch (e) { el = null; }
+        if (el) {
+          var r = el.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) list.push({ el: el, mood: d.mood, text: d.text });
+        }
+      });
+      list.push({ el: null, mood: 'done', text: 'Xong rồi! Khi muốn xem lại hướng dẫn, bạn bấm nút Hướng dẫn ở góc dưới bên phải nhé. Chúc bạn học tốt!' });
+      return list;
+    }
+
+    function ensureOverlay() {
+      if (backdrop) return;
+      backdrop = document.createElement('div'); backdrop.className = 'tour-backdrop'; backdrop.hidden = true;
+      spot = document.createElement('div'); spot.className = 'tour-spot'; spot.hidden = true;
+      pop = document.createElement('div'); pop.className = 'tour-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.hidden = true;
+      document.body.appendChild(backdrop); document.body.appendChild(spot); document.body.appendChild(pop);
+      backdrop.addEventListener('click', function () { closeTour(true); });
+      pop.addEventListener('click', function (e) {
+        if (e.target.closest('.tour-x')) { closeTour(true); return; }
+        var nb = e.target.closest('[data-tnav]');
+        if (nb && !nb.disabled) {
+          var next = curIdx + (+nb.getAttribute('data-tnav'));
+          if (next >= steps.length) closeTour(true); else showStep(next, true);
+        }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (!pop || pop.hidden) return;
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeTour(true); }
+        else if (e.key === 'Enter' || e.key === 'ArrowRight') {
+          e.preventDefault(); e.stopPropagation();
+          if (curIdx + 1 < steps.length) showStep(curIdx + 1, true); else closeTour(true);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault(); e.stopPropagation();
+          if (curIdx > 0) showStep(curIdx - 1, true);
+        }
+      }, true);
+      function reposition() {
+        if (!pop || pop.hidden) return;
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(positionCurrent);
+      }
+      window.addEventListener('resize', reposition, { passive: true });
+      window.addEventListener('scroll', reposition, { passive: true });
+    }
+
+    function positionCurrent() {
+      if (!pop || pop.hidden || !steps[curIdx]) return;
+      var st = steps[curIdx];
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var pr = pop.getBoundingClientRect();
+      var pW = pr.width || Math.min(360, vw - 24);
+      var pH = pr.height || 156;
+      if (!st.el) {
+        backdrop.classList.add('is-dim');
+        spot.classList.add('is-center');
+        pop.style.left = Math.max(12, Math.round((vw - pW) / 2)) + 'px';
+        pop.style.top = Math.max(12, Math.round((vh - pH) / 2)) + 'px';
+        return;
+      }
+      backdrop.classList.remove('is-dim');
+      spot.classList.remove('is-center');
+      var raw = st.el.getBoundingClientRect();
+      var pad = 6;
+      var sLeft = Math.max(8, raw.left - pad);
+      var sRight = Math.min(vw - 8, raw.right + pad);
+      var sWidth = Math.max(60, sRight - sLeft);
+      var sTop = Math.max(8, raw.top - pad);
+      var gap = 14;
+      var sHeight = Math.min(Math.max(44, raw.height + pad * 2), Math.max(88, vh - pH - gap - 28));
+      if (sTop + sHeight > vh - 12) sTop = Math.max(8, vh - 12 - sHeight);
+      var below = vh - (sTop + sHeight) - 12;
+      var above = sTop - 12;
+      var pTop;
+      if (below >= pH + gap) {
+        pTop = sTop + sHeight + gap;
+      } else if (above >= pH + gap) {
+        pTop = sTop - pH - gap;
+      } else {
+        sHeight = Math.max(88, vh - sTop - gap - pH - 12);
+        pTop = sTop + sHeight + gap;
+      }
+      spot.style.left = sLeft + 'px';
+      spot.style.top = sTop + 'px';
+      spot.style.width = sWidth + 'px';
+      spot.style.height = sHeight + 'px';
+
+      var pLeft = Math.max(12, Math.min(Math.round(sLeft + (sWidth - pW) / 2), vw - pW - 12));
+      pTop = Math.max(12, Math.min(pTop, vh - pH - 12));
+      pop.style.left = pLeft + 'px';
+      pop.style.top = pTop + 'px';
+    }
+
+    function renderPop(idx) {
+      var st = steps[idx];
+      var last = idx === steps.length - 1;
+      pop.innerHTML =
+        '<div class="tour-pop-top">' +
+          '<div class="kici-ava">' + KVL.kiciSvg(st.mood || 'explain') + '</div>' +
+          '<div class="tour-pop-main">' +
+            '<div class="tour-kicker">KiCi hướng dẫn</div>' +
+            '<div class="tour-msg">' + st.text + '</div>' +
+          '</div>' +
+          '<button type="button" class="tour-x" aria-label="Đóng hướng dẫn" title="Đóng (ESC)"><i class="fa-solid fa-xmark"></i></button>' +
+        '</div>' +
+        '<div class="tour-pop-foot">' +
+          '<span class="tour-step-lbl">Bước ' + (idx + 1) + '/' + steps.length + '</span>' +
+          '<div class="tour-pop-btns">' +
+            '<button type="button" class="tour-btn-prev" data-tnav="-1"' + (idx === 0 ? ' disabled' : '') + '>Trước</button>' +
+            '<button type="button" class="tour-btn-next" data-tnav="1">' + (last ? 'Hoàn tất' : 'Tiếp') + '</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function showStep(idx, play) {
+      curIdx = Math.max(0, Math.min(steps.length - 1, idx));
+      renderPop(curIdx);
+      var st = steps[curIdx];
+      if (st.el) {
+        var rect = st.el.getBoundingClientRect();
+        var desiredTop = Math.max(16, Math.round(window.innerHeight * 0.14));
+        window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - desiredTop), behavior: 'auto' });
+      }
+      requestAnimationFrame(positionCurrent);
+      if (play) KVL.sound('click');
+    }
+
+    function openTour(silent) {
+      steps = collectSteps();
+      if (!steps.length) return;
+      if (fab.blur) fab.blur();
+      ensureOverlay();
+      backdrop.hidden = false;
+      spot.hidden = false;
+      pop.hidden = false;
+      showStep(0, !silent);
+      if (!silent) fab.classList.remove('fab-attn');
+    }
+
+    function closeTour(restoreFocus) {
+      if (backdrop) backdrop.hidden = true;
+      if (spot) spot.hidden = true;
+      if (pop) pop.hidden = true;
+      fab.classList.remove('fab-attn');
+      if (restoreFocus) {
+        KVL.sound('click');
+        try { fab.focus({ preventScroll: true }); } catch (e) {}
+      }
+    }
+
+    fab.addEventListener('click', function () { openTour(false); });
+    KVL.openGuide = function () { openTour(false); };
+    if (cfg.autoOpenTour) {
+      setTimeout(function () { openTour(true); }, 100);
+    }
+  }
+
   /* ---------- Khởi tạo ---------- */
   KVL.init = function (c) {
     if (inited) return;
@@ -776,7 +960,7 @@
       buildGallery();
       mountKici();
       wireViewed();
-      /* UX #7: Đã tắt nút nổi ? (buildHelpGuide) để tránh che nội dung trên iframe LMS */
+      if (cfg.helpTour) buildIntroTour();
       render();
       if (cfg.onReady) cfg.onReady();
     }
