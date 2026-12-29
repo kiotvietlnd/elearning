@@ -2897,5 +2897,72 @@
         })();
 
     </script>
+
+    <!-- KV_CC_OFF_EXPERIMENT:START -->
+    <script>
+        (function () {
+            function sendYtCmd(iframe, func, args) {
+                try {
+                    if (!iframe || !iframe.contentWindow) return;
+                    iframe.contentWindow.postMessage(JSON.stringify({
+                        event: 'command',
+                        func: func,
+                        args: args || []
+                    }), 'https://www.youtube.com');
+                } catch (e) {}
+            }
+
+            function tryHideCC(iframe) {
+                sendYtCmd(iframe, 'unloadModule', ['captions']);
+                sendYtCmd(iframe, 'unloadModule', ['cc']);
+                sendYtCmd(iframe, 'setOption', ['captions', 'track', {}]);
+            }
+
+            function bindIframe(iframe) {
+                if (!iframe || iframe.dataset.kvCcBound) return;
+                iframe.dataset.kvCcBound = '1';
+                function ping() {
+                    try {
+                        iframe.contentWindow.postMessage(JSON.stringify({
+                            event: 'listening',
+                            id: 'kv-cc',
+                            channel: 'widget'
+                        }), 'https://www.youtube.com');
+                    } catch (e) {}
+                    tryHideCC(iframe);
+                }
+                iframe.addEventListener('load', function () {
+                    ping();
+                    setTimeout(ping, 800);
+                    setTimeout(ping, 2000);
+                });
+                ping();
+            }
+
+            window.addEventListener('message', function (e) {
+                if (e.origin !== 'https://www.youtube.com') return;
+                let data;
+                try { data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
+                if (!data || typeof data !== 'object') return;
+                const iframe = document.querySelector('#dynamic-content-view iframe[src*="youtube.com/embed"]');
+                if (!iframe || iframe.contentWindow !== e.source) return;
+                if (data.event === 'onReady' || data.event === 'initialDelivery') {
+                    tryHideCC(iframe);
+                } else if (data.event === 'infoDelivery' && data.info && data.info.playerState === 1) {
+                    if (!iframe.dataset.kvCcHiddenOnPlay) {
+                        iframe.dataset.kvCcHiddenOnPlay = '1';
+                        tryHideCC(iframe);
+                        setTimeout(function () { tryHideCC(iframe); }, 400);
+                    }
+                }
+            });
+
+            setInterval(function () {
+                const iframe = document.querySelector('#dynamic-content-view iframe[src*="youtube.com/embed"]');
+                if (iframe) bindIframe(iframe);
+            }, 600);
+        })();
+    </script>
+    <!-- KV_CC_OFF_EXPERIMENT:END -->
 </body>
 </html>
