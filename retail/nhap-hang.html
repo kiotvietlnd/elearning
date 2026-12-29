@@ -55,6 +55,9 @@
         .sidebar-sub-btn.active-sub { background-color: #166def !important; color: #ffffff !important; font-weight: 700; }
         .sidebar-sub-btn.active-sub i { color: #ffffff !important; }
         .sidebar-sub-btn.active-sub i.check-icon { color: #86efac !important; }
+        .sidebar-sub-btn.active-sub i.progress-icon { color: #fde68a !important; }
+        .video-pct-badge { font-size: 10px; font-weight: 800; line-height: 1; padding: 2px 5px; border-radius: 9999px; background: #fef3c7; color: #b45309; }
+        .sidebar-sub-btn.active-sub .video-pct-badge { background: rgba(254, 243, 199, 0.24); color: #fef08a; }
 
         .sidebar-item-btn { transition: all 0.15s ease; outline: none !important; }
         .sidebar-item-btn.active-lesson-basic { background-color: #166def !important; color: #ffffff !important; font-weight: 700; }
@@ -751,6 +754,7 @@
                                 <i class="fa-solid fa-circle-play text-xs shrink-0 text-[#166def]"></i>
                                 <span class="truncate flex-1 text-left">Video hướng dẫn</span>
                             </div>
+                            <span id="pct-intro-video" class="video-pct-badge hidden shrink-0" title="Tiến độ xem video thực tế"></span>
                             <i id="check-intro-video" class="fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 hidden" title="Đã xem"></i>
                         </button>
                         <button onclick="navGoToPage('intro-infographic')" id="subbtn-intro-infographic" class="sidebar-sub-btn active-sub w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-blue-100/70 text-xs font-semibold cursor-pointer">
@@ -1309,6 +1313,106 @@
             icon.style.transform = p.classList.contains('hidden') ? 'rotate(-90deg)' : 'rotate(0deg)';
         }
 
+        window.kvGetVideoPercent = function () {
+            try {
+                if (typeof window.kvVideoPercent === 'function') {
+                    const v = Number(window.kvVideoPercent());
+                    if (Number.isFinite(v)) return Math.max(0, Math.min(100, Math.round(v)));
+                }
+            } catch (e) {}
+            return null;
+        };
+
+        window.kvIsTracked = function (id) {
+            try { return typeof window.kvTracked === 'function' && window.kvTracked(id) === true; } catch (e) { return false; }
+        };
+
+        function syncIntroSidebarStatus() {
+            const VIDEO_THRESHOLD = 80;
+            const hasVid = (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '');
+            const videoBtn = document.getElementById('subbtn-intro-video');
+            if (videoBtn) {
+                videoBtn.classList.toggle('hidden', !hasVid);
+            }
+
+            const introIds = hasVid
+                ? ['intro-video', 'intro-infographic', 'intro-overview', 'intro-glossary']
+                : ['intro-infographic', 'intro-overview', 'intro-glossary'];
+            const realPct = window.kvGetVideoPercent();
+            const videoTracked = window.kvIsTracked('q:m-video');
+            let introDone = 0;
+
+            ['intro-video', 'intro-infographic', 'intro-overview', 'intro-glossary'].forEach(id => {
+                const el = document.getElementById(`subbtn-${id}`);
+                const checkEl = document.getElementById(`check-${id}`);
+                const pctEl = (id === 'intro-video') ? document.getElementById('pct-intro-video') : null;
+                if (el) {
+                    el.classList.toggle('active-sub', currentPage === id);
+                }
+
+                if (id === 'intro-video') {
+                    const viewed = viewedPages.has(id);
+                    const done = (realPct !== null)
+                        ? (realPct >= VIDEO_THRESHOLD || videoTracked)
+                        : (viewed || videoTracked);
+                    if (done && introIds.includes(id)) introDone++;
+
+                    if (realPct !== null) {
+                        if (done) {
+                            if (pctEl) { pctEl.textContent = ''; pctEl.classList.add('hidden'); }
+                            if (checkEl) {
+                                checkEl.className = 'fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0';
+                                checkEl.title = (videoTracked && realPct < VIDEO_THRESHOLD)
+                                    ? 'Kết quả xem video đã được ghi nhận'
+                                    : `Đã xem ${realPct}% (đạt yêu cầu ≥ ${VIDEO_THRESHOLD}%)`;
+                            }
+                        } else if (viewed || realPct > 0) {
+                            if (pctEl) {
+                                pctEl.textContent = `${realPct}%`;
+                                pctEl.title = `Mới xem ${realPct}%, cần xem ≥ ${VIDEO_THRESHOLD}% (không tua)`;
+                                pctEl.classList.remove('hidden');
+                            }
+                            if (checkEl) {
+                                checkEl.className = 'fa-solid fa-circle-exclamation progress-icon text-amber-500 text-xs shrink-0';
+                                checkEl.title = `Mới xem ${realPct}%, cần xem ít nhất ${VIDEO_THRESHOLD}% (không tua) mới ghi nhận.`;
+                            }
+                        } else {
+                            if (pctEl) { pctEl.textContent = ''; pctEl.classList.add('hidden'); }
+                            if (checkEl) checkEl.className = 'fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 hidden';
+                        }
+                    } else {
+                        if (pctEl) { pctEl.textContent = ''; pctEl.classList.add('hidden'); }
+                        if (checkEl) {
+                            if (videoTracked) {
+                                checkEl.className = 'fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0';
+                                checkEl.title = 'Kết quả xem video đã được ghi nhận';
+                            } else if (viewed) {
+                                checkEl.className = 'fa-solid fa-circle-exclamation progress-icon text-amber-500 text-xs shrink-0';
+                                checkEl.title = `Đã mở trang video. Trên LMS cần xem ≥ ${VIDEO_THRESHOLD}% (không tua) mới ghi nhận.`;
+                            } else {
+                                checkEl.className = 'fa-solid fa-circle-check check-icon text-emerald-500 text-xs shrink-0 hidden';
+                            }
+                        }
+                    }
+                    return;
+                }
+
+                const seen = viewedPages.has(id) || window.kvIsTracked(`p:${id}`);
+                if (seen && introIds.includes(id)) introDone++;
+                if (checkEl) {
+                    checkEl.classList.toggle('hidden', !seen);
+                }
+            });
+
+            const introBadge = document.getElementById('intro-progress-badge');
+            if (introBadge) {
+                introBadge.textContent = `${introDone}/${introIds.length}`;
+                introBadge.className = (introDone === introIds.length)
+                    ? 'text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0 transition-colors'
+                    : 'text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-100/90 text-[#166def] shrink-0 transition-colors';
+            }
+        }
+
         function renderSidebar() {
             const basicStats = getBasicCompletionStats();
             const basicBadge = document.getElementById('basic-progress-badge');
@@ -1395,37 +1499,7 @@
                 if (pGroup) pGroup.classList.toggle('hidden', !pHTML);
             }
 
-            const hasVid = (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '');
-            const videoBtn = document.getElementById('subbtn-intro-video');
-            if (videoBtn) {
-                videoBtn.classList.toggle('hidden', !hasVid);
-            }
-
-            const introIds = hasVid
-                ? ['intro-video', 'intro-infographic', 'intro-overview', 'intro-glossary']
-                : ['intro-infographic', 'intro-overview', 'intro-glossary'];
-            let introDone = 0;
-
-            ['intro-video', 'intro-infographic', 'intro-overview', 'intro-glossary'].forEach(id => {
-                const el = document.getElementById(`subbtn-${id}`);
-                const checkEl = document.getElementById(`check-${id}`);
-                const seen = viewedPages.has(id);
-                if (seen && introIds.includes(id)) introDone++;
-                if (el) {
-                    el.classList.toggle('active-sub', currentPage === id);
-                }
-                if (checkEl) {
-                    checkEl.classList.toggle('hidden', !seen);
-                }
-            });
-
-            const introBadge = document.getElementById('intro-progress-badge');
-            if (introBadge) {
-                introBadge.textContent = `${introDone}/${introIds.length}`;
-                introBadge.className = (introDone === introIds.length)
-                    ? 'text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0 transition-colors'
-                    : 'text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-100/90 text-[#166def] shrink-0 transition-colors';
-            }
+            syncIntroSidebarStatus();
         }
 
         function updateSideNavButtons() {
@@ -2242,20 +2316,21 @@
             const VIDEO_THRESHOLD = 80;
             let currentAction = null;
             let isDropUpOpen = false;
+            let lastHtml = '';
 
             function hasVideo() {
                 return (typeof LESSON_VIDEO_ID !== 'undefined' && LESSON_VIDEO_ID && LESSON_VIDEO_ID.trim() !== '');
             }
 
             function getRealVideoPercent() {
-                try {
-                    if (typeof window.kvVideoPercent === 'function') {
-                        const v = Number(window.kvVideoPercent());
-                        if (Number.isFinite(v)) return Math.max(0, Math.min(100, Math.round(v)));
-                    }
-                } catch (e) {}
-                return null;
+                return window.kvGetVideoPercent();
             }
+
+            /* Kết quả đã được hệ thống ghi nhận (kể cả lần học trước). Mở ngoài Noova thì không có. */
+            function isTracked(id) {
+                return window.kvIsTracked(id);
+            }
+            function isBasicTracked() { return isTracked('q:m-done'); }
 
             function getIntroIds() {
                 return hasVideo()
@@ -2266,9 +2341,10 @@
             function isIntroItemDone(id) {
                 if (id === 'intro-video') {
                     const realPct = getRealVideoPercent();
-                    if (realPct !== null) return realPct >= VIDEO_THRESHOLD;
+                    if (realPct !== null) return realPct >= VIDEO_THRESHOLD || isTracked('q:m-video');
+                    return viewedPages.has(id) || isTracked('q:m-video');
                 }
-                return viewedPages.has(id);
+                return viewedPages.has(id) || isTracked('p:' + id);
             }
 
             function getIntroStats() {
@@ -2301,11 +2377,19 @@
                                 status = 'done';
                                 note = 'Đã xem ' + realPct + '% (đạt yêu cầu ≥ ' + VIDEO_THRESHOLD + '%).';
                                 tag = realPct + '% ✓';
+                            } else if (done) {
+                                status = 'done';
+                                note = 'Kết quả xem video trước đó của bạn đã được ghi nhận.';
+                                tag = 'Đã ghi nhận';
                             } else {
                                 status = 'warn';
                                 note = 'Mới xem ' + realPct + '%, cần xem ít nhất ' + VIDEO_THRESHOLD + '% (không tua).';
                                 tag = realPct + '%/' + VIDEO_THRESHOLD + '%';
                             }
+                        } else if (isTracked('q:m-video')) {
+                            status = 'done';
+                            note = 'Kết quả xem video trước đó của bạn đã được ghi nhận.';
+                            tag = 'Đã ghi nhận';
                         } else if (viewed) {
                             status = 'warn';
                             note = 'Đã mở trang video. Trên LMS cần xem ≥ ' + VIDEO_THRESHOLD + '% (không tua) mới ghi nhận.';
@@ -2324,10 +2408,13 @@
 
                 const basicItems = BASIC_LESSONS.map(function (lesson, idx) {
                     const pid = 'basic-' + idx;
-                    const isFlipped = flippedCards.has(pid);
+                    const past = isBasicTracked();
+                    const flippedNow = flippedCards.has(pid);
                     const ans = userAnswers['basic_' + idx];
-                    const isQuizOk = Boolean(ans && ans.isCorrect === true);
-                    const isQuizWrong = Boolean(ans && ans.isCorrect === false);
+                    const quizOkNow = Boolean(ans && ans.isCorrect === true);
+                    const isFlipped = flippedNow || past;
+                    const isQuizOk = quizOkNow || past;
+                    const isQuizWrong = !isQuizOk && Boolean(ans && ans.isCorrect === false);
                     totalReq += 2;
                     if (isFlipped) doneReq += 1;
                     if (isQuizOk) doneReq += 1;
@@ -2343,7 +2430,9 @@
                         title: lesson.title,
                         isFlipped: isFlipped,
                         isQuizOk: isQuizOk,
-                        isQuizWrong: isQuizWrong
+                        isQuizWrong: isQuizWrong,
+                        flipPast: past && !flippedNow,
+                        quizPast: past && !quizOkNow
                     };
                 });
 
@@ -2441,6 +2530,12 @@
                     fillEl.classList.toggle('is-complete', sum.isAllDone);
                 }
 
+                if (footEl) {
+                    footEl.innerHTML = hasVideo()
+                        ? '<i class="fa-solid fa-circle-info" style="color:#166def;margin-right:4px;"></i> Lưu ý: Khi học trên LMS, video chỉ được tính hoàn thành khi xem liên tục ít nhất <b>' + VIDEO_THRESHOLD + '%</b> (không tua). Bạn hãy đảm bảo đủ tất cả dấu tick xanh trong danh sách này.'
+                        : '<i class="fa-solid fa-circle-info" style="color:#166def;margin-right:4px;"></i> Bạn hãy đảm bảo hoàn thành đủ tất cả mục ở <b>Giới thiệu chung</b> và <b>Kiến thức cơ bản</b> trong danh sách này để được ghi nhận hoàn thành.';
+                }
+
                 let html = '';
                 html += '<div class="kv-du-group">';
                 html += '<div class="kv-du-group-head"><span>1. Giới thiệu chung</span>'
@@ -2469,20 +2564,21 @@
                         html += '<div class="kv-du-lesson-label">Bài ' + (b.idx + 1) + ': ' + escapeHtml(b.title) + '</div>';
                     }
                     const fStatus = b.isFlipped ? 'done' : 'pending';
-                    const fTag = b.isFlipped ? 'Đã lật' : 'Chưa lật';
+                    const fTag = b.flipPast ? 'Đã ghi nhận' : (b.isFlipped ? 'Đã lật' : 'Chưa lật');
+                    const fNote = b.flipPast ? 'Kết quả trước đó của bạn đã được ghi nhận.' : (b.isFlipped ? 'Bạn đã mở xem gợi ý tư vấn.' : 'Bấm vào thẻ để lật xem gợi ý tư vấn.');
                     html += '<button type="button" class="kv-du-item ' + (sum.basicItems.length > 1 ? 'kv-du-sub-item ' : '') + (currentPage === b.pid ? 'is-current' : '') + '" data-du-kind="flash" data-du-scope="basic" data-du-idx="' + b.idx + '">'
                         + '<div class="kv-du-item-left">' + statusIconHtml(fStatus)
                         + '<div><div class="kv-du-item-title">Lật thẻ Góc tư vấn</div>'
-                        + '<div class="kv-du-item-note ' + (b.isFlipped ? 'done' : '') + '">' + (b.isFlipped ? 'Bạn đã mở xem gợi ý tư vấn.' : 'Bấm vào thẻ để lật xem gợi ý tư vấn.') + '</div>'
+                        + '<div class="kv-du-item-note ' + (b.isFlipped ? 'done' : '') + '">' + fNote + '</div>'
                         + '</div></div>'
                         + '<span class="kv-du-tag ' + (b.isFlipped ? 'done' : '') + '">' + fTag + '</span>'
                         + '</button>';
 
                     const qStatus = b.isQuizOk ? 'done' : (b.isQuizWrong ? 'wrong' : 'pending');
-                    const qTag = b.isQuizOk ? 'Chính xác' : (b.isQuizWrong ? 'Chọn sai' : 'Chưa làm');
-                    const qNote = b.isQuizOk
-                        ? 'Bạn đã chọn đúng đáp án.'
-                        : (b.isQuizWrong ? 'Đang chọn chưa đúng, bạn bấm để chọn lại nhé.' : 'Cần chọn đúng câu hỏi kiểm tra nhanh.');
+                    const qTag = b.quizPast ? 'Đã ghi nhận' : (b.isQuizOk ? 'Chính xác' : (b.isQuizWrong ? 'Chọn sai' : 'Chưa làm'));
+                    const qNote = b.quizPast
+                        ? 'Kết quả trước đó của bạn đã được ghi nhận.'
+                        : (b.isQuizOk ? 'Bạn đã chọn đúng đáp án.' : (b.isQuizWrong ? 'Đang chọn chưa đúng, bạn bấm để chọn lại nhé.' : 'Cần chọn đúng câu hỏi kiểm tra nhanh.'));
                     html += '<button type="button" class="kv-du-item ' + (sum.basicItems.length > 1 ? 'kv-du-sub-item ' : '') + (currentPage === b.pid ? 'is-current' : '') + '" data-du-kind="quiz" data-du-scope="basic" data-du-idx="' + b.idx + '">'
                         + '<div class="kv-du-item-left">' + statusIconHtml(qStatus)
                         + '<div><div class="kv-du-item-title">Trả lời đúng câu Đúng/Sai</div>'
@@ -2506,7 +2602,15 @@
                     html += '</div>';
                 }
 
+                /* Vẽ lại lúc học viên đang bấm hoặc đang dùng bàn phím sẽ làm mất lượt bấm. */
+                if (html === lastHtml || bodyEl.matches(':active')) return;
+                lastHtml = html;
+                const focused = [].indexOf.call(bodyEl.querySelectorAll('.kv-du-item'), document.activeElement);
                 bodyEl.innerHTML = html;
+                if (focused >= 0) {
+                    const again = bodyEl.querySelectorAll('.kv-du-item')[focused];
+                    if (again) again.focus({ preventScroll: true });
+                }
                 bodyEl.querySelectorAll('.kv-du-item').forEach(function (el) {
                     el.addEventListener('click', function () {
                         const kind = el.getAttribute('data-du-kind');
@@ -2521,17 +2625,12 @@
                         }
                     });
                 });
-
-                if (footEl) {
-                    footEl.innerHTML = hasVideo()
-                        ? '<i class="fa-solid fa-circle-info" style="color:#166def;margin-right:4px;"></i> Lưu ý: Khi học trên LMS, video chỉ được tính hoàn thành khi xem liên tục ít nhất <b>' + VIDEO_THRESHOLD + '%</b> (không tua). Bạn hãy đảm bảo đủ tất cả dấu tick xanh trong danh sách này.'
-                        : '<i class="fa-solid fa-circle-info" style="color:#166def;margin-right:4px;"></i> Bạn hãy đảm bảo hoàn thành đủ tất cả mục ở <b>Giới thiệu chung</b> và <b>Kiến thức cơ bản</b> trong danh sách này để được ghi nhận hoàn thành.';
-                }
             }
 
             function computeTaskState(sum) {
                 const intro = sum.intro;
-                const basic = getBasicCompletionStats();
+                const basic = Object.assign({}, getBasicCompletionStats());
+                if (isBasicTracked()) basic.isAllCompleted = true;
                 const adv = (typeof getAdvancedCompletionStats === 'function')
                     ? getAdvancedCompletionStats()
                     : { completed: 0, total: 0, isAllCompleted: true, firstIncompleteId: null };
@@ -2552,7 +2651,15 @@
                         const nextShort = INTRO_META[nextId].short;
                         const left = intro.total - intro.done;
                         icon = currentPage === 'intro-video' ? 'fa-circle-play' : 'fa-compass';
-                        if (currentPage === 'intro-video') {
+                        if (currentPage === 'intro-video' && sum.realPct !== null && sum.realPct >= VIDEO_THRESHOLD) {
+                            mode = 'done';
+                            icon = 'fa-circle-check';
+                            text = 'Bạn đã xem ' + sum.realPct + '% video (đạt yêu cầu ≥ ' + VIDEO_THRESHOLD + '%), tiếp theo xem ' + nextShort + ' nhé.';
+                        } else if (currentPage === 'intro-video' && isTracked('q:m-video')) {
+                            mode = 'done';
+                            icon = 'fa-circle-check';
+                            text = 'Video hướng dẫn đã được ghi nhận, tiếp theo bạn xem ' + nextShort + ' nhé.';
+                        } else if (currentPage === 'intro-video') {
                             text = (sum.realPct !== null && sum.realPct < VIDEO_THRESHOLD)
                                 ? ('Video mới xem ' + sum.realPct + '%, bạn hãy xem ít nhất ' + VIDEO_THRESHOLD + '% (không tua) nhé.')
                                 : ('Bạn hãy xem hết video (ít nhất ' + VIDEO_THRESHOLD + '%, không tua) rồi chuyển tiếp nhé.');
@@ -2579,10 +2686,11 @@
                     const parts = currentPage.split('-');
                     const scope = parts[0];
                     const idx = parseInt(parts[1], 10);
-                    const isFlipped = flippedCards.has(currentPage);
+                    const past = scope === 'basic' && isBasicTracked();
+                    const isFlipped = past || flippedCards.has(currentPage);
                     const ans = userAnswers[scope + '_' + idx];
-                    const isQuizOk = Boolean(ans && ans.isCorrect === true);
-                    const isQuizWrong = Boolean(ans && ans.isCorrect === false);
+                    const isQuizOk = past || Boolean(ans && ans.isCorrect === true);
+                    const isQuizWrong = !isQuizOk && Boolean(ans && ans.isCorrect === false);
 
                     if (!isFlipped && !isQuizOk) {
                         mode = 'warn';
@@ -2705,6 +2813,7 @@
                 }
 
                 if (isDropUpOpen) renderDropUpContent(sum);
+                syncIntroSidebarStatus();
             };
 
             const duBtn = document.getElementById('kv-tb-dropup-btn');
@@ -2759,7 +2868,7 @@
                             if (!sum.isAllDone) {
                                 window.kvUpdateTaskBar();
                                 pulseBar();
-                                setDropUpOpen(true);
+                                setTimeout(function () { setDropUpOpen(true); }, 0);
                                 return;
                             }
                         }
