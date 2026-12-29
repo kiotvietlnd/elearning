@@ -593,7 +593,7 @@ window.SALON_PLAN_DATA = {
       ],
       "s02": [
         {
-          "title": "Đăng nhập",
+          "title": "Thiết lập đăng nhập",
           "oldCourse": "Salon 02",
           "role": "Đăng nhập, đổi mật khẩu, xem thiết bị đã đăng nhập và bật xác thực 2 lớp.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/dang-nhap",

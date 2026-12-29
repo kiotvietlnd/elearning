@@ -675,7 +675,7 @@ window.FNB_PLAN_DATA = {
       ],
       "f02": [
         {
-          "title": "Thiết lập Đăng nhập",
+          "title": "Thiết lập đăng nhập",
           "oldCourse": "FNB 02",
           "role": "Đăng nhập, lấy lại mật khẩu và bật xác thực 2 lớp để bảo vệ tài khoản chủ quán.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/dang-nhap",

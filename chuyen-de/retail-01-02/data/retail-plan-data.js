@@ -622,7 +622,7 @@ window.RETAIL_PLAN_DATA = {
       ],
       "r02": [
         {
-          "title": "Thiết lập Đăng nhập",
+          "title": "Thiết lập đăng nhập",
           "oldCourse": "Retail 02",
           "role": "Nâng cao – DVKH nắm vững",
           "github": "https://kiotvietlnd.github.io/elearning/retail/dang-nhap",
