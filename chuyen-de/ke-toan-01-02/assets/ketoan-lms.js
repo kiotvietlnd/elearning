@@ -189,6 +189,9 @@
     });
     KVL.progress = pct;
     save(pct);
+    if (typeof window.kvUpdateTaskBar === 'function') {
+      try { window.kvUpdateTaskBar(); } catch (e) {}
+    }
   }
   KVL.done = function (id) { if (!id || state.done[id]) return; state.done[id] = true; render(); };
   KVL.isDone = function (id) { return !!state.done[id]; };
@@ -774,15 +777,22 @@
     var backdrop = null, spot = null, pop = null, steps = [], curIdx = 0, rafId = 0;
 
     function collectSteps() {
+      var isOutro = /OUTRO/i.test(cfg.code || '') || !!document.querySelector('.chat-wrap');
       var list = [
-        { el: null, mood: 'hello', text: 'Mình sẽ hướng dẫn bạn cách xem trang giới thiệu này qua vài bước ngắn. Bạn bấm Tiếp để bắt đầu nhé.' }
+        { el: null, mood: 'hello', text: isOutro
+          ? 'Mình sẽ hướng dẫn bạn cách xem trang hội thoại mẫu này qua vài bước ngắn. Bạn bấm Tiếp để bắt đầu nhé.'
+          : 'Mình sẽ hướng dẫn bạn cách xem trang giới thiệu này qua vài bước ngắn. Bạn bấm Tiếp để bắt đầu nhé.' }
       ];
       var defs = [
         { sel: '.intro-video, .cm-video', mood: 'explain', text: 'Mời bạn bấm xem video giới thiệu ngắn này để nắm nhanh bức tranh toàn khóa.' },
         { sel: '.lms-tip-bar', mood: 'hint', text: 'Khi học trên LMS, bấm Toàn màn hình hoặc đóng thanh danh sách bên phải để đọc thoáng hơn.' },
         { sel: '.reg-box', mood: 'hint', text: 'Khi tạo gian hàng dùng thử để thực hành, bạn nhớ nhập mã giới thiệu 3670 theo 1 trong 2 cách ở khung này.' },
+        { sel: '.prog-banner', mood: 'explain', text: 'Thanh tiến độ này cho biết bạn đã hoàn thành tới đâu trong lộ trình các buổi học.' },
+        { sel: '.sum-box', mood: 'hint', text: 'Khung mẹo nhanh tóm tắt ý chính giúp bạn vận dụng ngay khi tư vấn hoặc demo cho khách.' },
         { sel: '.compact-flow, .ds-bai, .tier-group', mood: 'explain', text: 'Khu vực này giúp bạn nắm nhanh các nhóm nội dung và thứ tự bài học trong khóa.' },
-        { sel: '.lms-req-box, .plan-5d, .next-topic-bar', mood: 'hint', text: 'Nhớ xem kỹ điều kiện hoàn thành trên LMS để hệ thống ghi nhận kết quả học cho bạn nhé.' }
+        { sel: '.chat-wrap', mood: 'explain', text: 'Đọc lần lượt các đoạn hội thoại mẫu giữa khách hàng và chuyên viên KiotViet để luyện phản xạ tư vấn.' },
+        { sel: '.lms-req-box, .plan-5d, .next-topic-bar', mood: 'hint', text: 'Nhớ xem kỹ điều kiện hoàn thành và hướng dẫn bước tiếp theo để được ghi nhận kết quả học nhé.' },
+        { sel: '#kv-tb-dropup-btn', mood: 'hint', text: 'Bấm nút Checklist ở thanh dưới cùng để xem mình đã đọc xong những mục nào và nhảy thẳng tới mục còn thiếu.' }
       ];
       defs.forEach(function (d) {
         var el = null;
@@ -920,6 +930,7 @@
       backdrop.hidden = false;
       spot.hidden = false;
       pop.hidden = false;
+      window.kvTourOpen = true;
       showStep(0, !silent);
       if (!silent) fab.classList.remove('fab-attn');
     }
@@ -928,6 +939,7 @@
       if (backdrop) backdrop.hidden = true;
       if (spot) spot.hidden = true;
       if (pop) pop.hidden = true;
+      window.kvTourOpen = false;
       fab.classList.remove('fab-attn');
       if (restoreFocus) {
         KVL.sound('click');
@@ -940,6 +952,255 @@
     if (cfg.autoOpenTour) {
       setTimeout(function () { openTour(true); }, 100);
     }
+  }
+
+  /* ---------- Bottom Bar v2 + DropUp Checklist (31 trang Intro & Outro Khóa Cơ bản) ---------- */
+  function buildTaskBar() {
+    if (document.getElementById('kv-task-bar')) return;
+    var secEls = [].slice.call(document.querySelectorAll('.lms-wrap [data-cp-view]'));
+    if (!secEls.length) return;
+    document.body.classList.add('has-kv-taskbar');
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function secTitle(el, idx) {
+      var h2 = el.querySelector('h2');
+      var tag = el.querySelector('.sec-tag');
+      var h1 = el.querySelector('h1.lesson-title');
+      if (idx === 0 && h1) return 'Mở bài: ' + h1.textContent.replace(/\s+/g, ' ').trim();
+      if (tag) {
+        var tt = tag.textContent.replace(/\s+/g, ' ').trim();
+        if (h2) {
+          var ht = h2.textContent.replace(/\s+/g, ' ').trim();
+          return ht.length <= 58 ? ht : tt;
+        }
+        return tt;
+      }
+      if (h2) return h2.textContent.replace(/\s+/g, ' ').trim();
+      return 'Phần ' + (idx + 1);
+    }
+    function isCpDone(cp) {
+      var ids = String(cp || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+      if (!ids.length) return false;
+      return ids.every(function (id) {
+        var tracked = false;
+        try { tracked = typeof window.kvTracked === 'function' && window.kvTracked('p:' + id) === true; } catch (e) {}
+        return KVL.isDone(id) || tracked;
+      });
+    }
+
+    var items = secEls.map(function (el, idx) {
+      return {
+        idx: idx,
+        el: el,
+        cp: el.getAttribute('data-cp-view') || '',
+        title: secTitle(el, idx)
+      };
+    });
+    var hasDriveVideo = !!document.querySelector('.intro-video iframe[src*="drive.google.com"]');
+
+    var bar = document.createElement('div');
+    bar.id = 'kv-task-bar';
+    bar.innerHTML =
+      '<div class="kv-tb-progress-track"><div class="kv-tb-progress-fill" id="kv-tb-progress-fill"></div></div>' +
+      '<div class="kv-tb-inner">' +
+        '<button type="button" class="kv-tb-dropup-btn" id="kv-tb-dropup-btn" aria-expanded="false" aria-controls="kv-tb-dropup">' +
+          '<span class="kv-tb-pct-pill" id="kv-tb-pct-pill">0%</span>' +
+          '<span id="kv-tb-count-label">Checklist 0/' + items.length + '</span>' +
+          '<i class="fa-solid fa-chevron-up kv-tb-caret"></i>' +
+        '</button>' +
+        '<span class="kv-tb-sep" aria-hidden="true"></span>' +
+        '<div class="kv-tb-msg">' +
+          '<i class="fa-solid fa-compass kv-tb-icon" id="kv-tb-icon"></i>' +
+          '<span class="kv-tb-text" id="kv-tb-text">Đang tải tiến độ bài học...</span>' +
+        '</div>' +
+        '<button type="button" class="kv-tb-cta" id="kv-tb-cta">Xem tiếp →</button>' +
+      '</div>';
+
+    var dropup = document.createElement('div');
+    dropup.id = 'kv-tb-dropup';
+    dropup.setAttribute('role', 'dialog');
+    dropup.setAttribute('aria-label', 'Checklist hoàn thành bài học');
+    dropup.innerHTML =
+      '<div class="kv-du-head">' +
+        '<div><div class="kv-du-title">Checklist hoàn thành trang</div><div class="kv-du-sub" id="kv-du-subtitle"></div></div>' +
+        '<button type="button" class="kv-du-close" id="kv-du-close" aria-label="Đóng checklist"><i class="fa-solid fa-xmark"></i></button>' +
+      '</div>' +
+      '<div class="kv-du-bar"><div class="kv-du-bar-fill" id="kv-du-bar-fill"></div></div>' +
+      '<div class="kv-du-body" id="kv-du-body"></div>' +
+      '<div class="kv-du-foot" id="kv-du-foot"></div>';
+
+    document.body.appendChild(dropup);
+    document.body.appendChild(bar);
+
+    var isOpen = false;
+    var lastHtml = '';
+    var currentAction = null;
+    var smooth = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    function setOpen(open) {
+      isOpen = !!open;
+      if (isOpen && bar) {
+        dropup.style.bottom = (bar.offsetHeight + 10) + 'px';
+      }
+      dropup.classList.toggle('is-open', isOpen);
+      document.body.classList.toggle('kv-du-open', isOpen);
+      var btn = document.getElementById('kv-tb-dropup-btn');
+      if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      if (isOpen) update();
+    }
+
+    function scrollToEl(el) {
+      setOpen(false);
+      if (!el) return;
+      el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+      el.classList.remove('kv-sec-flash');
+      void el.offsetWidth;
+      el.classList.add('kv-sec-flash');
+      setTimeout(function () { el.classList.remove('kv-sec-flash'); }, 1200);
+      KVL.sound('click');
+    }
+
+    function renderDropup(doneCount, total, pct, isAll) {
+      var subEl = document.getElementById('kv-du-subtitle');
+      var fillEl = document.getElementById('kv-du-bar-fill');
+      var bodyEl = document.getElementById('kv-du-body');
+      var footEl = document.getElementById('kv-du-foot');
+      if (subEl) {
+        subEl.textContent = isAll
+          ? 'Bạn đã xem đủ ' + doneCount + '/' + total + ' phần bắt buộc (100%).'
+          : 'Đã xem ' + doneCount + '/' + total + ' phần bắt buộc (' + pct + '%). Bấm vào mục để cuộn tới ngay.';
+      }
+      if (fillEl) {
+        fillEl.style.width = pct + '%';
+        fillEl.classList.toggle('is-complete', isAll);
+      }
+      if (footEl) {
+        footEl.innerHTML = '<i class="fa-solid fa-circle-info" style="color:#166def;margin-right:4px;"></i> Cuộn đọc hết từng phần để hệ thống tự động đánh dấu tick xanh.';
+      }
+      if (!bodyEl) return;
+
+      var html = '<div class="kv-du-group">';
+      html += '<div class="kv-du-group-head"><span>Các phần nội dung bắt buộc</span>' +
+        '<span class="kv-du-group-badge ' + (isAll ? 'is-done' : '') + '">' + doneCount + '/' + total + '</span></div>';
+      items.forEach(function (it) {
+        var done = isCpDone(it.cp);
+        html += '<button type="button" class="kv-du-item" data-kv-idx="' + it.idx + '">' +
+          '<div class="kv-du-item-left">' +
+            '<i class="fa-solid ' + (done ? 'fa-circle-check is-done' : 'fa-arrows-rotate is-pending') + ' kv-du-ico"></i>' +
+            '<div><div class="kv-du-item-title">' + (it.idx + 1) + '. ' + escapeHtml(it.title) + '</div>' +
+            '<div class="kv-du-item-note">' + (done ? 'Bạn đã đọc qua phần này.' : 'Cuộn xuống tới cuối phần để hoàn thành.') + '</div></div>' +
+          '</div>' +
+          '<span class="kv-du-tag ' + (done ? 'done' : '') + '">' + (done ? 'Đã xem' : 'Chưa xem') + '</span>' +
+        '</button>';
+      });
+      html += '</div>';
+
+      if (hasDriveVideo) {
+        html += '<div class="kv-du-group">';
+        html += '<div class="kv-du-group-head"><span>Video giới thiệu</span><span class="kv-du-group-badge is-opt">Tham khảo</span></div>';
+        html += '<button type="button" class="kv-du-item" data-kv-vid="1">' +
+          '<div class="kv-du-item-left">' +
+            '<i class="fa-solid fa-circle-play kv-du-ico is-opt"></i>' +
+            '<div><div class="kv-du-item-title">Video giới thiệu (Google Drive)</div>' +
+            '<div class="kv-du-item-note">Nên xem trước để nắm nhanh bức tranh toàn khóa (không chặn mốc 100%).</div></div>' +
+          '</div>' +
+          '<span class="kv-du-tag is-ref">Mở →</span>' +
+        '</button>';
+        html += '</div>';
+      }
+
+      if (html === lastHtml || bodyEl.matches(':active')) return;
+      lastHtml = html;
+      bodyEl.innerHTML = html;
+      bodyEl.querySelectorAll('[data-kv-idx]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var i = parseInt(btn.getAttribute('data-kv-idx'), 10);
+          if (items[i]) scrollToEl(items[i].el);
+        });
+      });
+      var vb = bodyEl.querySelector('[data-kv-vid]');
+      if (vb) {
+        vb.addEventListener('click', function () {
+          scrollToEl(document.querySelector('.intro-video'));
+        });
+      }
+    }
+
+    function update() {
+      var doneCount = 0;
+      var firstMissing = null;
+      items.forEach(function (it) {
+        if (isCpDone(it.cp)) doneCount++;
+        else if (!firstMissing) firstMissing = it;
+      });
+      var total = items.length;
+      var pct = total ? Math.round((doneCount / total) * 100) : 100;
+      var isAll = doneCount === total;
+
+      bar.classList.toggle('is-done', isAll);
+      var pFill = document.getElementById('kv-tb-progress-fill');
+      if (pFill) pFill.style.width = pct + '%';
+      var pctPill = document.getElementById('kv-tb-pct-pill');
+      if (pctPill) pctPill.textContent = pct + '%';
+      var cntLbl = document.getElementById('kv-tb-count-label');
+      if (cntLbl) cntLbl.textContent = 'Checklist ' + doneCount + '/' + total;
+      var duBtn = document.getElementById('kv-tb-dropup-btn');
+      if (duBtn) duBtn.classList.toggle('is-complete', isAll);
+
+      var ico = document.getElementById('kv-tb-icon');
+      var txt = document.getElementById('kv-tb-text');
+      var cta = document.getElementById('kv-tb-cta');
+      if (isAll) {
+        if (ico) ico.className = 'fa-solid fa-circle-check kv-tb-icon';
+        if (txt) {
+          txt.textContent = 'Bạn đã xem đủ ' + total + '/' + total + ' mục! Bấm Bài tiếp trên LMS nhé.';
+          txt.title = txt.textContent;
+        }
+        if (cta) {
+          cta.textContent = 'Hoàn thành ✓';
+          cta.className = 'kv-tb-cta cta-done';
+        }
+        currentAction = function () { setOpen(!isOpen); };
+      } else {
+        var left = total - doneCount;
+        var nextTitle = firstMissing ? firstMissing.title : '';
+        if (ico) ico.className = 'fa-solid fa-compass kv-tb-icon';
+        if (txt) {
+          txt.textContent = 'Còn ' + left + ' phần chưa đọc xong, tiếp theo: ' + nextTitle;
+          txt.title = txt.textContent;
+        }
+        if (cta) {
+          cta.textContent = 'Xem phần tiếp →';
+          cta.className = 'kv-tb-cta';
+        }
+        currentAction = function () { if (firstMissing) scrollToEl(firstMissing.el); };
+      }
+
+      if (isOpen) renderDropup(doneCount, total, pct, isAll);
+    }
+
+    document.getElementById('kv-tb-dropup-btn').addEventListener('click', function (e) {
+      e.stopPropagation();
+      setOpen(!isOpen);
+    });
+    document.getElementById('kv-du-close').addEventListener('click', function () { setOpen(false); });
+    document.getElementById('kv-tb-cta').addEventListener('click', function () {
+      if (typeof currentAction === 'function') currentAction();
+    });
+    document.addEventListener('click', function (e) {
+      if (!isOpen) return;
+      if (!dropup.contains(e.target) && !bar.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && isOpen) setOpen(false);
+    });
+
+    window.kvUpdateTaskBar = update;
+    update();
   }
 
   /* ---------- Khởi tạo ---------- */
@@ -960,7 +1221,8 @@
       buildGallery();
       mountKici();
       wireViewed();
-      if (cfg.helpTour) buildIntroTour();
+      if (cfg.helpTour !== false) buildIntroTour();
+      buildTaskBar();
       render();
       if (cfg.onReady) cfg.onReady();
     }
