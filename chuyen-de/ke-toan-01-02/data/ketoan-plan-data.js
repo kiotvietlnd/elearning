@@ -81,7 +81,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Đưa hóa đơn chưa liên kết với đơn bán hàng vào Sổ kế toán, từng tờ hoặc hàng loạt.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/tuy-chon-ghi-so-hddt",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-ke-toan-hkd-so-ke-toan/tuy-chon-ghi-so-hoa-don-dien-tu-hddt/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=xAdgO0HAkmo",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08093052/151_tuy-chon-ghi-so-hoa-don-dien-tu.png"
         }
       ]
@@ -251,7 +251,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Làm quen các khu vực chính: Hóa đơn, Chứng từ, Báo cáo, Danh mục, Tờ khai.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/tong-quan-phan-mem-hoa-don-dien-tu-kiotviet-einvoice",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-lap-ban-dau-hddt/tong-quan-phan-mem-hoa-don-dien-tu-kiotviet-kv-einvoice/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=kh8lnEZTQ2k",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08093446/Quan_ly_hoa_don_dien_989ee8fe.png"
         },
         {
@@ -269,7 +269,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Báo Cơ quan Thuế khi cửa hàng ngừng hoặc tạm ngừng dùng hóa đơn điện tử.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/to-khai-ngung-su-dung-hddt",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thiet-lap-ban-dau-hddt/to-khai-ngung-su-dung-hoa-don-dien-tu-hddt/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=sbso1o7ctnw",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08093520/Tao_to_khai_ngung_su_951a8dfb.png"
         },
         {
@@ -342,7 +342,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Lập hóa đơn bán hàng có mã từ máy tính tiền, nhập hàng loạt từ Excel.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/lap-hoa-don-ban-hang-tu-may-tinh-tien",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-phat-hanh-hddt/lap-hoa-don-ban-hang-tu-may-tinh-tien/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=eOS3kWic_1o",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08100902/Lap_hoa_don_ban_hang_3a2b6f81.png"
         },
         {
@@ -351,7 +351,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Lập hóa đơn bán hàng loại thông thường cho đơn vị nộp thuế trực tiếp.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/lap-hoa-don-ban-hang-thong-thuong",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-phat-hanh-hddt/lap-hoa-don-ban-hang-thong-thuong/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=v5Y5LHLyync",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08101140/Lap_hoa_don_ban_hang_1543c716.png"
         },
         {
@@ -360,7 +360,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Lập hóa đơn GTGT từ máy tính tiền, tự gom theo từng mức thuế suất.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/lap-hoa-don-gtgt-tu-may-tinh-tien",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-phat-hanh-hddt/lap-hoa-don-gtgt-tu-may-tinh-tien/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=MOja1qkCjbE",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08101152/Lap_hoa_don_GTGT_tu_3ecd88b6.png"
         },
         {
@@ -369,7 +369,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Lập hóa đơn GTGT loại thông thường cho đơn vị khấu trừ thuế.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/lap-hoa-don-gtgt-thong-thuong",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-phat-hanh-hddt/lap-hoa-don-gtgt-thong-thuong/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=Ulcn-xh88Gw",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08101212/Lap_hoa_don_GTGT_dien_10772197.png"
         },
         {
@@ -387,7 +387,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Lưu sẵn tên hàng, đơn vị tính, mức thuế để lập hóa đơn nhanh hơn.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/quan-ly-danh-muc-hang-hoa-tren-kiotviet-einvoice",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-phat-hanh-hddt/quan-ly-danh-muc-hang-hoa-tren-kiotviet-einvoice/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=i5hg7WXW92M",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08101225/Quan_ly_danh_muc_hang_6d5c5b60.png"
         },
         {
@@ -396,7 +396,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Lưu sẵn mã số thuế, địa chỉ, email của khách hay lấy hóa đơn.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/quan-ly-danh-muc-khach-hang-tren-kiotviet-einvoice",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-phat-hanh-hddt/quan-ly-danh-muc-khach-hang-tren-kiotviet-einvoice/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=YMSzw4qSEPA",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08101234/Quan_ly_danh_muc_khach_6a2c226e.png"
         }
       ]
@@ -514,7 +514,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Tiền VAT khi mua hàng được cộng vào giá vốn, dành cho hộ kinh doanh.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/vat-nhap-hang-pp-truc-tiep",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-giao-dich/vat-nhap-hang-phuong-phap-thue-truc-tiep/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=h0ppAbrcOlc",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08080932/091_vat-nhap-hang-pp-truc-tiep.png"
         },
         {
@@ -523,7 +523,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Theo dõi riêng tiền VAT khi mua hàng, dành cho doanh nghiệp.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/vat-nhap-hang-pp-khau-tru",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-giao-dich/vat-nhap-hang/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=-sNBJYNyvks",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08080940/Hach_toan_VAT_nhap_hang_181bd018.png"
         }
       ]
@@ -546,7 +546,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Quyết toán thuế TNCN cuối năm, xử lý số thuế nộp thừa bằng hoàn trả hoặc bù trừ.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/to-khai-02-cnkd-tncn-qtt",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-to-khai-thue-hkd/to-khai-quyet-toan-thue-tncn-mau-02-cnkd-tncn-qtt/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=vrz9MMqJFmo",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08092841/147_to-khai-quyet-toan-thue-tncn-mau-02-cnkd-tncn-qtt.png"
         },
         {
@@ -555,7 +555,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Kê hàng tồn kho và máy móc, nộp kèm tờ khai Quý 1.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/bang-ke-hang-ton-kho-01-bk-htk",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-to-khai-thue-hkd/bang-ke-hang-ton-kho-01-bk-htk/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=WXiaM1-LPZ0",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08092942/Kiem_soat_hang_ton_kho_2e59108c.png"
         },
         {
@@ -564,7 +564,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Ghi nhận mua công cụ, dịch vụ, tài sản; trả hàng nhập và xác định chi phí hợp lệ.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/quan-ly-mua-hang",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-ke-toan-hkd-giao-dich/quan-ly-mua-hang/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=eus1mG5lxkQ",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08093107/152_quan-ly-mua-hang.png"
         },
         {
@@ -573,7 +573,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Lập phiếu thu, phiếu chi và gắn với bảng lương hoặc phiếu mua hàng.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/quan-ly-thu-chi",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-ke-toan-hkd-giao-dich/quan-ly-thu-chi/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=sSBxxeCVjlo",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08093116/153_quan-ly-thu-chi.png"
         },
         {
@@ -582,7 +582,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Tổng hợp hàng mua không có hóa đơn, bổ sung thông tin người bán.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/bang-ke-02-tndn",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-ke-toan-hkd-hach-toan/bang-ke-02-tndn/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=CiomIN9i17Q",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/07085223/02R_071226-1.png"
         },
         {
@@ -591,7 +591,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Ghi chi phí một kỳ hoặc chia đều nhiều tháng cho công cụ, dịch vụ.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/quan-ly-chi-phi-tra-truoc",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-ke-toan-hkd-hach-toan/quan-ly-cong-cu-dung-cu-dich-vu",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=cP-01EqEuwc",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08093132/155_quan-ly-cong-cu-dung-cu-dich-vu.png"
         },
         {
@@ -600,7 +600,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Lập lịch khấu hao cho tài sản từ 30 triệu đồng, tối thiểu 12 tháng.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/quan-ly-tai-san-co-dinh",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-ke-toan-hkd-hach-toan/quan-ly-tai-san-co-dinh/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=xZn2vMqhY0s",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08093214/157_quan-ly-tai-san-co-dinh.png"
         },
         {
@@ -609,7 +609,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Tạo bảng lương, tính bảo hiểm, thuế TNCN và ghi vào sổ chi phí.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/quan-ly-chi-phi-nhan-su",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-ke-toan-hkd-hach-toan/quan-ly-chi-phi-nhan-su/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=LMRD_pzn064",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08093203/156_quan-ly-chi-phi-nhan-su.png"
         },
         {
@@ -618,7 +618,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Ghi các chi phí còn lại như dịch vụ mua ngoài, lãi vay.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/hach-toan-nghiep-vu-khac",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-ke-toan-hkd-hach-toan/hach-toan-nghiep-vu-khac-phieu-ke-toan-tong-hop/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=Ok5wc9FzzCs",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08093226/158_hach-toan-nghiep-vu-khac-phieu-ke-toan-tong-hop.png"
         }
       ]
