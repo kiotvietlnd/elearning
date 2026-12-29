@@ -56,8 +56,23 @@
         .sidebar-sub-btn.active-sub i { color: #ffffff !important; }
         .sidebar-sub-btn.active-sub i.check-icon { color: #86efac !important; }
         .sidebar-sub-btn.active-sub i.progress-icon { color: #fde68a !important; }
-        .video-pct-badge { font-size: 10px; font-weight: 800; line-height: 1; padding: 2px 5px; border-radius: 9999px; background: #fef3c7; color: #b45309; }
+        .video-pct-badge { font-size: 10px; font-weight: 800; line-height: 1; padding: 2px 5px; border-radius: 9999px; background: #fef3c7; color: #b45309; animation: kvBadgePulse 1.6s ease-in-out infinite; }
         .sidebar-sub-btn.active-sub .video-pct-badge { background: rgba(254, 243, 199, 0.24); color: #fef08a; }
+        .sidebar-sub-btn i.progress-icon,
+        .sidebar-item-btn i.progress-icon { animation: kvIconPulse 1.4s ease-in-out infinite; transform-origin: center; }
+        @keyframes kvIconPulse {
+            0%, 100% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 0 rgba(245, 158, 11, 0)); }
+            50% { transform: scale(1.22); opacity: 0.72; filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.85)); }
+        }
+        @keyframes kvBadgePulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); opacity: 1; }
+            50% { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0); opacity: 0.85; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .sidebar-sub-btn i.progress-icon,
+            .sidebar-item-btn i.progress-icon,
+            .video-pct-badge { animation: none !important; }
+        }
 
         .sidebar-item-btn { transition: all 0.15s ease; outline: none !important; }
         .sidebar-item-btn.active-lesson-basic { background-color: #166def !important; color: #ffffff !important; font-weight: 700; }
@@ -1681,7 +1696,7 @@
                         <div class="w-full max-w-4xl mb-2">${kiciLead(LESSON_EXTRA.kiciIntro.video, 'hello')}</div>
                         <div class="w-full rounded-2xl overflow-hidden shadow-md bg-black border border-slate-200 my-auto" 
                              style="aspect-ratio: 16/9; max-height: calc(100dvh - 200px); max-width: calc((100dvh - 200px) * 16 / 9);">
-                            <iframe class="w-full h-full" src="https://www.youtube.com/embed/${LESSON_VIDEO_ID}?rel=0&cc_load_policy=0&iv_load_policy=3&playsinline=1&modestbranding=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                            <iframe class="w-full h-full" src="https://www.youtube.com/embed/${LESSON_VIDEO_ID}?enablejsapi=1${/^https?:/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : ''}&rel=0&cc_load_policy=0&iv_load_policy=3&playsinline=1&modestbranding=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
                         </div>
                     </div>
                 `;
@@ -2889,5 +2904,178 @@
         })();
 
     </script>
+
+    <!-- KV_STANDALONE_VIDEO_PREVIEW:START -->
+    <!--
+      Bộ đếm % xem video YouTube CHỈ DÙNG ĐỂ XEM TRƯỚC trên GitHub Pages (chống tua, không gửi dữ liệu LMS).
+      LƯU Ý CHO AGENT FLEET: Khi gắn adapter tracking của AhaSlides/Noova, hãy XÓA hoặc BỎ QUA khối
+      từ KV_STANDALONE_VIDEO_PREVIEW:START đến KV_STANDALONE_VIDEO_PREVIEW:END.
+      (Code cũng tự động nhường quyền nếu phát hiện window.kvTracked hoặc window.kvVideoPercent của Fleet.)
+    -->
+    <script>
+        (function () {
+            if (typeof LESSON_VIDEO_ID === 'undefined' || !LESSON_VIDEO_ID || !LESSON_VIDEO_ID.trim()) return;
+
+            const seenSecs = new Set();
+            let dur = 0;
+            let lastTime = null;
+            let player = null;
+            let attachedIframe = null;
+            let tickTimer = null;
+            let lastPct = -1;
+            let apiLoading = false;
+            let playerSeq = 0;
+            let stopped = false;
+
+            function fleetActive() {
+                return typeof window.kvTracked === 'function'
+                    || (typeof window.kvVideoPercent === 'function' && !window.__kvStandalonePreviewTracker);
+            }
+
+            function stopAll() {
+                stopped = true;
+                if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+                try { if (player && typeof player.destroy === 'function') player.destroy(); } catch (e) {}
+                player = null;
+                attachedIframe = null;
+            }
+
+            function calcPercent() {
+                if (dur <= 0) return 0;
+                return Math.min(100, Math.round((seenSecs.size / dur) * 100));
+            }
+
+            function notifyUI() {
+                if (fleetActive()) { stopAll(); return; }
+                const p = calcPercent();
+                if (p === lastPct) return;
+                lastPct = p;
+                if (typeof window.kvUpdateTaskBar === 'function') {
+                    try { window.kvUpdateTaskBar(); } catch (e) {}
+                }
+            }
+
+            function sampleTime() {
+                if (stopped || fleetActive()) { stopAll(); return; }
+                if (!player || typeof player.getPlayerState !== 'function') return;
+                try {
+                    const st = player.getPlayerState();
+                    const d = Math.floor(Number(player.getDuration()) || 0);
+                    if (d > 0) dur = d;
+                    const t = Number(player.getCurrentTime()) || 0;
+                    if (st === 1) { // PLAYING
+                        const sec = Math.floor(t);
+                        if (lastTime !== null) {
+                            const delta = t - lastTime;
+                            // Chỉ cộng khi phát liên tục (chặn tua nhảy cóc > 2.5 giây)
+                            if (delta >= 0 && delta <= 2.5) {
+                                for (let s = Math.floor(lastTime); s <= sec; s++) {
+                                    if (s >= 0 && (dur <= 0 || s < dur)) seenSecs.add(s);
+                                }
+                            }
+                        } else if (sec >= 0 && (dur <= 0 || sec < dur)) {
+                            seenSecs.add(sec);
+                        }
+                        lastTime = t;
+                        notifyUI();
+                    } else {
+                        lastTime = t;
+                    }
+                } catch (e) {}
+            }
+
+            function ensureIframeBound() {
+                if (stopped || fleetActive()) { stopAll(); return; }
+                const iframe = document.querySelector('#dynamic-content-view iframe[src*="youtube.com/embed"]');
+                if (!iframe) {
+                    if (attachedIframe) {
+                        player = null;
+                        attachedIframe = null;
+                        lastTime = null;
+                    }
+                    return;
+                }
+                if (iframe === attachedIframe) return;
+                if (!window.YT || typeof window.YT.Player !== 'function') {
+                    loadYTApi();
+                    return;
+                }
+                attachedIframe = iframe;
+                lastTime = null;
+                if (!iframe.id) iframe.id = 'kv-preview-yt-' + (++playerSeq);
+                try {
+                    player = new window.YT.Player(iframe.id, {
+                        events: {
+                            onReady: function () {
+                                if (stopped || fleetActive()) { stopAll(); return; }
+                                try {
+                                    const d = Math.floor(Number(player.getDuration()) || 0);
+                                    if (d > 0) dur = d;
+                                } catch (e) {}
+                            },
+                            onStateChange: function (ev) {
+                                if (stopped || fleetActive()) { stopAll(); return; }
+                                if (ev && ev.data === 1) {
+                                    try { lastTime = Number(player.getCurrentTime()) || 0; } catch (e) { lastTime = null; }
+                                } else {
+                                    sampleTime();
+                                    lastTime = null;
+                                }
+                            }
+                        }
+                    });
+                } catch (e) {
+                    attachedIframe = null;
+                }
+            }
+
+            function loadYTApi() {
+                if (apiLoading || (window.YT && typeof window.YT.Player === 'function')) return;
+                apiLoading = true;
+                const prevReady = window.onYouTubeIframeAPIReady;
+                window.onYouTubeIframeAPIReady = function () {
+                    if (typeof prevReady === 'function') {
+                        try { prevReady(); } catch (e) {}
+                    }
+                    ensureIframeBound();
+                };
+                const tag = document.createElement('script');
+                tag.src = 'https://www.youtube.com/iframe_api';
+                tag.async = true;
+                document.head.appendChild(tag);
+            }
+
+            function startPreviewTracker() {
+                if (stopped || fleetActive()) return;
+                window.__kvStandalonePreviewTracker = true;
+                window.kvVideoPercent = function () { return calcPercent(); };
+                lastPct = -1;
+                notifyUI();
+                loadYTApi();
+                ensureIframeBound();
+                if (!tickTimer) {
+                    tickTimer = setInterval(function () {
+                        if (stopped || fleetActive()) { stopAll(); return; }
+                        ensureIframeBound();
+                        sampleTime();
+                    }, 500);
+                }
+            }
+
+            // Chờ 150ms sau DOMContentLoaded để nếu Fleet adapter nạp sau thì nhường quyền hoàn toàn
+            function scheduleStart() {
+                setTimeout(function () {
+                    if (!fleetActive()) startPreviewTracker();
+                }, 150);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', scheduleStart);
+            } else {
+                scheduleStart();
+            }
+        })();
+    </script>
+    <!-- KV_STANDALONE_VIDEO_PREVIEW:END -->
 </body>
 </html>
