@@ -1203,6 +1203,77 @@
     update();
   }
 
+  /* ---------- Float Button Zoom In / Zoom Out góc trên bên phải (70% - 150%) ---------- */
+  function buildZoomFab() {
+    if (document.getElementById('kv-zoom-fab')) return;
+    var wrap = document.querySelector('.lms-wrap');
+    if (!wrap) return;
+    var LEVELS = [70, 80, 90, 100, 120, 150];
+    var ZKEY = 'kv_lms_zoom_v1';
+    var cur = 100;
+    try {
+      var saved = parseInt(localStorage.getItem(ZKEY) || '100', 10);
+      if (LEVELS.indexOf(saved) !== -1) cur = saved;
+    } catch (e) {}
+
+    var box = document.createElement('div');
+    box.id = 'kv-zoom-fab';
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'Thu phóng nội dung bài học');
+    box.innerHTML =
+      '<button type="button" class="kv-z-btn" data-zd="-1" title="Thu nhỏ giao diện (70% - 150%)" aria-label="Thu nhỏ"><i class="fa-solid fa-magnifying-glass-minus"></i></button>' +
+      '<button type="button" class="kv-z-val" data-zreset="1" title="Bấm để đặt lại 100%" aria-label="Đặt lại 100%">100%</button>' +
+      '<button type="button" class="kv-z-btn" data-zd="1" title="Phóng to giao diện (70% - 150%)" aria-label="Phóng to"><i class="fa-solid fa-magnifying-glass-plus"></i></button>' +
+      '<button type="button" class="kv-z-toggle" title="Thu phóng nội dung" aria-label="Mở công cụ thu phóng" aria-expanded="false"><i class="fa-solid fa-magnifying-glass"></i></button>';
+    document.body.appendChild(box);
+
+    var btnOut = box.querySelector('[data-zd="-1"]');
+    var btnIn = box.querySelector('[data-zd="1"]');
+    var btnVal = box.querySelector('.kv-z-val');
+    var btnTog = box.querySelector('.kv-z-toggle');
+
+    function apply(val, persist) {
+      cur = val;
+      wrap.style.zoom = val === 100 ? '' : (val / 100);
+      btnVal.textContent = val + '%';
+      btnVal.classList.toggle('is-scaled', val !== 100);
+      btnOut.disabled = (val <= LEVELS[0]);
+      btnIn.disabled = (val >= LEVELS[LEVELS.length - 1]);
+      if (persist) {
+        try { localStorage.setItem(ZKEY, String(val)); } catch (e) {}
+      }
+    }
+
+    box.addEventListener('click', function (e) {
+      var step = e.target.closest('[data-zd]');
+      if (step && !step.disabled) {
+        var idx = LEVELS.indexOf(cur);
+        if (idx === -1) idx = LEVELS.indexOf(100);
+        var next = Math.max(0, Math.min(LEVELS.length - 1, idx + parseInt(step.getAttribute('data-zd'), 10)));
+        apply(LEVELS[next], true);
+        if (KVL && KVL.sound) KVL.sound('click');
+        return;
+      }
+      if (e.target.closest('[data-zreset]')) {
+        apply(100, true);
+        if (KVL && KVL.sound) KVL.sound('click');
+        return;
+      }
+      if (e.target.closest('.kv-z-toggle')) {
+        var exp = box.classList.toggle('is-expanded');
+        btnTog.setAttribute('aria-expanded', exp ? 'true' : 'false');
+        return;
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (box.classList.contains('is-expanded') && !box.contains(e.target)) {
+        box.classList.remove('is-expanded');
+        btnTog.setAttribute('aria-expanded', 'false');
+      }
+    });
+    apply(cur, false);
+  }
+
   /* ---------- Khởi tạo ---------- */
   KVL.init = function (c) {
     if (inited) return;
@@ -1222,6 +1293,7 @@
       wireViewed();
       if (cfg.helpTour !== false) buildIntroTour();
       buildTaskBar();
+      buildZoomFab();
       render();
       if (cfg.onReady) cfg.onReady();
     }
