@@ -403,7 +403,7 @@ window.RETAIL_PLAN_DATA = {
           "role": "Tự tham khảo trên Trang Hỗ trợ KV",
           "github": "https://kiotvietlnd.github.io/elearning/retail/soft-pos",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-thanh-toan/thanh-toan-khong-tiep-xuc/",
-          "youtube": "https://www.youtube.com/watch?v=EoPAxL-7sng",
+          "youtube": "https://www.youtube.com/watch?v=fgTsF-8q5L8",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08072843/029_thanh-toan-khong-tiep-xuc.png"
         },
         {
@@ -910,7 +910,7 @@ window.RETAIL_PLAN_DATA = {
           "role": "Tự tham khảo trên Trang Hỗ trợ KV",
           "github": "https://kiotvietlnd.github.io/elearning/retail/gui-tin-cskh-zns",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-cskh/gui-tin-cham-soc-khach-hang-zns/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=GzL3it-WxwE",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/17072301/g-i-tin-ch-m-s-c-kh-ch-h-ng-zns-1.png"
         }
       ]
@@ -1001,7 +1001,7 @@ window.RETAIL_PLAN_DATA = {
           "role": "Tự tham khảo / Khóa Bán Online chuyên sâu",
           "github": "https://kiotvietlnd.github.io/elearning/retail/don-tra-hang-san-tmdt",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-ban-online/don-tra-hang-san-tmdt/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=z8N5s3uv7jA",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08090602/Xu_ly_don_tra_hang_eac4a43b.png"
         },
         {
@@ -1010,7 +1010,7 @@ window.RETAIL_PLAN_DATA = {
           "role": "Tự tham khảo / Khóa Bán Online chuyên sâu",
           "github": "https://kiotvietlnd.github.io/elearning/retail/doi-soat-don-tra-hang-hoan-tien-san-tmdt",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-san-tmdt/doi-soat-don-tra-hang-hoan-tien-san-tmdt/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=r5pJiBrRwzE",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08090618/129_doi-soat-don-tra-hang-hoan-tien-san-tmdt.png"
         },
         {
@@ -1019,7 +1019,7 @@ window.RETAIL_PLAN_DATA = {
           "role": "Tự tham khảo / Khóa Bán Online chuyên sâu",
           "github": "https://kiotvietlnd.github.io/elearning/retail/dong-bo-don-shopee-xu-ly-fbs-ve-kiotviet",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-san-tmdt/dong-bo-don-shopee-xu-ly-fbs-ve-kiotviet",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=XV9v9lmPbMs",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08090530/Dong_bo_don_Shopee_KiotViet_f619fe21.png"
         }
       ]

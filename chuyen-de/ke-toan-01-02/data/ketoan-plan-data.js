@@ -446,7 +446,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Xem lại các thông báo sai sót đã gửi và lọc thông báo bị từ chối.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/bang-ke-hoa-don-lap-thong-bao-sai-sot",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-xu-ly-sai-sot-hddt/bang-ke-hoa-don-lap-thong-bao-sai-sot/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=kFtielaGZ4o",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08101312/Bang_ke_hoa_don_thong_8a0ae010.png"
         },
         {
@@ -455,7 +455,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Đối chiếu hóa đơn điều chỉnh với hóa đơn bị điều chỉnh.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/bang-ke-hoa-don-dieu-chinh",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-xu-ly-sai-sot-hddt/bang-ke-hoa-don-dieu-chinh/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=b1Sl8f4Uub0",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08101334/Quan_ly_hoa_don_dieu_0fba6163.png"
         },
         {
@@ -464,7 +464,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Đối chiếu hóa đơn thay thế với hóa đơn bị thay thế.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/bang-ke-hoa-don-thay-the",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-xu-ly-sai-sot-hddt/bang-ke-hoa-don-thay-the/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=WfH7zra1W94",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08101347/Bang_ke_hoa_don_thay_1ea93bcb.png"
         },
         {
@@ -641,7 +641,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Đăng ký dùng chứng từ điện tử, tách riêng với tờ khai hóa đơn.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/lap-to-khai-dang-ky-thay-doi-thong-tin-su-dung-chung-tu-dien-tu",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-chung-tu-dien-tu-phieu-xuat-kho/lap-to-khai-dang-ky-thay-doi-thong-tin-su-dung-chung-tu-dien-tu/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=pivjufaXKus",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08101401/Lap_to_khai_chung_tu_757e8a06.png"
         },
         {
@@ -650,7 +650,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Lập chứng từ khấu trừ thuế cho nhân viên, cộng tác viên và gửi email.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/lap-chung-tu-khau-tru-thue-thu-nhap-ca-nhan",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-chung-tu-dien-tu-phieu-xuat-kho/lap-chung-tu-khau-tru-thue-thu-nhap-ca-nhan/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=llCrOs3b9Z0",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08101410/Lap_chung_tu_thue_TNCN_11d96f4a.png"
         },
         {
@@ -659,7 +659,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Phiếu đi kèm khi chuyển hàng giữa các kho, chi nhánh.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/phieu-xuat-kho-kiem-van-chuyen-noi-bo",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-chung-tu-dien-tu-phieu-xuat-kho/phieu-xuat-kho-kiem-van-chuyen-noi-bo/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=I_5yTCQ8Icc",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08101421/Quan_ly_phieu_xuat_kho_7afad81e.png"
         },
         {
@@ -668,7 +668,7 @@ window.KETOAN_PLAN_DATA = {
           "role": "Phiếu đi kèm khi giao hàng cho đại lý bán hộ, có số hợp đồng kinh tế.",
           "github": "https://kiotvietlnd.github.io/elearning/thuehkd/phieu-xuat-kho-hang-gui-ban-dai-ly",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-chung-tu-dien-tu-phieu-xuat-kho/phieu-xuat-kho-hang-gui-ban-dai-ly/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=26QfRk7k1TE",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/08101430/Phieu_xuat_kho_dai_ly_78a3db84.png"
         }
       ]

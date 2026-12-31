@@ -1041,7 +1041,7 @@ window.FNB_PLAN_DATA = {
           "role": "Phát hành hóa đơn điện tử ngay khi thanh toán hoặc xử lý nhiều hóa đơn cuối ngày.",
           "github": "https://kiotvietlnd.github.io/elearning/fnb/phat-hanh-hddt",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-phat-hanh-hddt/phat-hanh-hoa-don-dien-tu-tren-kiotviet/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=Qashg41z3fU",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/18101413/Phat_hanh_hoa_don_dien_488ded8a.png"
         },
         {
