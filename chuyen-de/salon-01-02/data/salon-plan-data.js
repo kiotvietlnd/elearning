@@ -378,7 +378,7 @@ window.SALON_PLAN_DATA = {
           "role": "Đi theo 5 bước có sẵn: từ thêm thợ, chọn cách chấm công đến ra bảng lương.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/khoi-tao-du-lieu-nhan-vien",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-nhan-vien/khoi-tao-du-lieu-quan-ly-nhan-vien/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=T1xoYh32SR8",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11103424/Khoi_tao_quan_ly_nhan_1fcc3bf7.png"
         },
         {
@@ -387,7 +387,7 @@ window.SALON_PLAN_DATA = {
           "role": "Quản lý hồ sơ, phòng ban, chức danh như thợ chính, thợ phụ và chi nhánh làm việc.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/quan-ly-nhan-vien",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-nhan-vien/quan-ly-nhan-vien/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=8bALteTAHOs",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11103510/Quan_ly_nhan_vien_spa_2a4ec47a.png"
         },
         {
@@ -396,7 +396,7 @@ window.SALON_PLAN_DATA = {
           "role": "Tạo ca, xếp lịch lặp lại hàng tuần, đổi ca và bổ sung công khi thợ quên chấm.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/quan-ly-cham-cong",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-nhan-vien/quan-ly-cham-cong/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=Le4hpFCMqzw",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/09065224/qu-n-l-nh-n-vi-n-8.jpg"
         },
         {
@@ -405,7 +405,7 @@ window.SALON_PLAN_DATA = {
           "role": "Đặt mức hoa hồng cho người tư vấn và người làm dịch vụ, chia được cho nhiều thợ.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/quan-ly-hoa-hong",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-nhan-vien/quan-ly-hoa-hong/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=Ns6EjLUo2nA",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11103537/Quan_ly_hoa_hong_dich_9beae575.png"
         },
         {
@@ -414,7 +414,7 @@ window.SALON_PLAN_DATA = {
           "role": "Tổng hợp công, hoa hồng, phụ cấp, tạm ứng thành phiếu lương từng người.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/quan-ly-tinh-luong",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-nhan-vien/quan-ly-tinh-luong/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=ALCr6eNtBRM",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/09064958/qu-n-l-nh-n-vi-n-4.jpg"
         },
         {
@@ -423,7 +423,7 @@ window.SALON_PLAN_DATA = {
           "role": "Thợ chấm công bằng GPS, xem phiếu lương và gửi đơn nghỉ ngay trên Zalo.",
           "github": "https://kiotvietlnd.github.io/elearning/salon/zalo-mini-app-nhan-vien",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/salon-nhan-vien/zalo-mini-app-kiotviet-nhan-vien/",
-          "youtube": "",
+          "youtube": "https://www.youtube.com/watch?v=IZOcgDw6zNM",
           "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/11/09065224/qu-n-l-nh-n-vi-n-8.jpg"
         }
       ],
