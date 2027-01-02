@@ -300,13 +300,13 @@ window.HOTEL_PLAN_DATA = {
       "h02OutroUrl": "chuong-04/h02-outro.html",
       "h01": [
         {
-          "title": "Tình trạng buồng phòng",
+          "title": "Buồng phòng",
           "oldCourse": "Hotel 01",
-          "role": "Biết phòng nào sạch, phòng nào chưa dọn; đổi trạng thái từng phòng hoặc cả tầng.",
+          "role": "Nhân viên buồng phòng nhận việc, dọn phòng, kiểm phòng ngay trên ứng dụng; lễ tân và quản lý theo dõi tiến độ tức thời.",
           "github": "https://kiotvietlnd.github.io/elearning/hotel/tinh-trang-buong-phong",
           "hdsd": "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/hotel-tinh-trang-buong-phong/cap-nhat-trang-thai-buong-phong/",
           "youtube": "",
-          "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/11112106/Giam_sat_tinh_trang_buong_41145048.png"
+          "infographic": "https://cdn-kvweb.kiotviet.vn/kiotviet-website/wp-content/uploads/2026/12/31061050/01_buong-phong-hotel-311226.jpg"
         }
       ],
       "h02": [
