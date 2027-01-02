@@ -407,9 +407,6 @@
 
             if (isSingle) {
               const it = g.items[0];
-              const descText = it.moTa
-                ? it.moTa
-                : (it.noiDung && it.noiDung !== g.name ? it.noiDung : 'Xem chi tiết Video, Infographic, Học Online và HDSD.');
               return `
                 <button type="button" class="kv-cat-card" data-cidx="${ci}">
                   <div>
@@ -421,7 +418,7 @@
                       </div>
                     </div>
                     <h4 class="kv-cat-title" style="margin-top:14px;">${K.escapeHtml(g.name)}</h4>
-                    <p class="kv-cat-desc">${K.escapeHtml(descText)}</p>
+                    <div class="kv-cat-preview"><span>• ${K.escapeHtml(it.noiDung)}</span></div>
                   </div>
                   <div class="kv-cat-foot">
                     ${resIconsHtml(it)}
