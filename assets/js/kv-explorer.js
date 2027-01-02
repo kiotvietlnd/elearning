@@ -894,6 +894,17 @@
       btn.addEventListener('click', () => K.openModalEl(document.getElementById('demoModal')));
     });
 
+    // Universal Modal Viewer trigger for Intro / Outro / Quiz links
+    document.querySelectorAll('[data-open-viewer]').forEach(el => {
+      el.addEventListener('click', (e) => {
+        if (el.tagName === 'A' && (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) return;
+        const src = el.dataset.viewerSrc || el.getAttribute('href');
+        if (!src || src === '#') return;
+        e.preventDefault();
+        K.openViewer(src, el.dataset.viewerTitle || el.textContent.trim(), el.dataset.viewerType || 'IFRAME', el.dataset.viewerBadge || 'Khóa học');
+      });
+    });
+
     // ---------- 7. Stage 04 Core-Value Accordion AI Prompts ----------
     const vcs = [...document.querySelectorAll('.kv-vc')];
     const openVc = (idx) => vcs.forEach((c, i) => c.classList.toggle('is-open', i === idx));
