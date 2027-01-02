@@ -23,10 +23,20 @@
   ];
 
   // Shared state
+  let currentPageKey = 'home';
   let globalLessons = [];
   let lessonsLoadedCallbacks = [];
   let registeredPlayers = new Set();
   let toastTimer = null;
+
+  const PAGE_INDUSTRY_META = {
+    retail: { label: 'KiotViet Retail', match: l => removeVietnameseTones(l.khoaHoc).includes('retail') },
+    fnb: { label: 'KiotViet FNB', match: l => removeVietnameseTones(l.khoaHoc).includes('fnb') },
+    salon: { label: 'KiotViet Salon', match: l => removeVietnameseTones(l.khoaHoc).includes('salon') },
+    hotel: { label: 'KiotViet Hotel', match: l => removeVietnameseTones(l.khoaHoc).includes('hotel') },
+    thuehkd: { label: 'Thuế HKD & Kế toán', match: l => { const k = removeVietnameseTones(l.khoaHoc); return k.includes('ke toan') || k.includes('thue'); } },
+    kivia: { label: 'Kế toán Kivia', match: l => removeVietnameseTones(l.khoaHoc).includes('kivia') }
+  };
 
   // ---------- Helpers ----------
   function removeVietnameseTones(str) {
@@ -225,6 +235,7 @@
 
   // ---------- Header, Mobile Drawer, Footer, Back-to-Top ----------
   function initChrome(activeKey, rootPath = './') {
+    currentPageKey = activeKey || 'home';
     injectLogoSprite();
     const hdrMount = document.getElementById('kvHeader');
     const ftrMount = document.getElementById('kvFooter');
@@ -790,9 +801,26 @@
     const box = document.getElementById('kvGlobalSearchResults');
     if (!box) return;
     const q = removeVietnameseTones((query || '').trim());
-    const matches = q
-      ? globalLessons.filter(l => removeVietnameseTones(`${l.noiDung} ${l.moTa} ${l.khoaHoc}`).includes(q))
-      : globalLessons.slice(0, 60);
+    const indMeta = PAGE_INDUSTRY_META[currentPageKey] || null;
+    let hintHtml = '';
+    let matches = [];
+
+    if (!q) {
+      if (indMeta) {
+        matches = globalLessons.filter(indMeta.match);
+        hintHtml = `<div class="kv-dd-empty" style="text-align:left;padding:8px 14px 10px;font-size:12px;border-bottom:1px solid var(--line-soft);margin-bottom:4px;">Gợi ý bài học <strong>${escapeHtml(indMeta.label)}</strong> (${matches.length} bài) · Gõ từ khóa để tìm trên toàn bộ ${globalLessons.length} bài KiotViet.</div>`;
+      } else {
+        box.innerHTML = `<div class="kv-dd-empty" style="padding:28px 18px;font-size:13.5px;color:var(--mute);">Nhập từ khóa để tìm nhanh trên toàn bộ <strong>${globalLessons.length}</strong> bài học KiotViet<br><span style="font-size:12px;opacity:.85;">Ví dụ: GrabMart, Đặt phòng, TT152, Kivia...</span></div>`;
+        return;
+      }
+    } else {
+      matches = globalLessons.filter(l => removeVietnameseTones(`${l.noiDung} ${l.moTa} ${l.phanLoai || ''} ${l.khoaHoc}`).includes(q));
+      if (indMeta && matches.length > 1) {
+        const local = matches.filter(indMeta.match);
+        const others = matches.filter(l => !indMeta.match(l));
+        matches = local.concat(others);
+      }
+    }
 
     if (!matches.length) {
       box.innerHTML = '<div class="kv-dd-empty">Không tìm thấy bài học phù hợp. Vui lòng thử từ khóa khác.</div>';
@@ -800,7 +828,7 @@
     }
 
     const slice = matches.slice(0, 80);
-    box.innerHTML = slice.map((item, idx) => {
+    box.innerHTML = hintHtml + slice.map((item, idx) => {
       const cc = courseColor(item.khoaHoc);
       return `
         <button type="button" class="kv-dd-item" data-gidx="${idx}">
