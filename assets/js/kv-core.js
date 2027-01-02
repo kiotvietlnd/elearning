@@ -18,6 +18,7 @@
     { key: 'salon', label: 'Salon', icon: 'fa-spa', path: 'salon/' },
     { key: 'hotel', label: 'Hotel', icon: 'fa-hotel', path: 'hotel/' },
     { key: 'thuehkd', label: 'Thuế HKD', icon: 'fa-scale-balanced', path: 'thuehkd/' },
+    { key: 'kivia', label: 'Kivia', icon: 'fa-calculator', path: 'kivia/' },
     { key: 'updates', label: 'Tính năng mới', icon: 'fa-bolt', path: 'tinh-nang-moi/', feature: true }
   ];
 
@@ -131,6 +132,7 @@
     if (k.includes('salon')) return { bg: '#FDF2F8', color: '#BE185D', border: '#FBCFE8' };
     if (k.includes('hotel')) return { bg: '#ECFDF5', color: '#047857', border: '#A7F3D0' };
     if (k.includes('kế toán') || k.includes('thue')) return { bg: '#F0FDFA', color: '#0F766E', border: '#99F6E4' };
+    if (k.includes('kivia')) return { bg: '#EEF2FF', color: '#4338CA', border: '#C7D2FE' };
     return { bg: '#F1F5F9', color: '#334155', border: '#CBD5E1' };
   }
 
@@ -270,7 +272,7 @@
       }
       drawer.innerHTML = `
         <a href="${rootPath}" class="${activeKey === 'home' ? 'is-active' : ''}"><i class="fa-solid fa-house"></i><span>Trang chủ E-Learning</span></a>
-        ${NAV_ITEMS.map(it => `<a href="${rootPath}${it.path}" class="${it.key === activeKey ? 'is-active' : ''}"><i class="fa-solid ${it.icon}"></i><span>${it.key === 'updates' ? 'Tính năng mới & Update' : 'KiotViet ' + it.label}</span></a>`).join('')}
+        ${NAV_ITEMS.map(it => `<a href="${rootPath}${it.path}" class="${it.key === activeKey ? 'is-active' : ''}"><i class="fa-solid ${it.icon}"></i><span>${it.key === 'updates' ? 'Tính năng mới & Update' : (it.key === 'kivia' ? 'Kế toán Kivia' : 'KiotViet ' + it.label)}</span></a>`).join('')}
       `;
 
       const mobBtn = document.getElementById('kvMobMenuBtn');
@@ -303,6 +305,7 @@
                 <a href="${rootPath}salon/">KiotViet Salon</a>
                 <a href="${rootPath}hotel/">KiotViet Hotel</a>
                 <a href="${rootPath}thuehkd/">Thuế HKD</a>
+                <a href="${rootPath}kivia/">Kế toán Kivia</a>
                 <a href="${rootPath}tinh-nang-moi/">Tính năng mới</a>
                 <a href="https://daotao.kiotviet.com/" target="_blank" rel="noopener noreferrer">LMS KiotViet</a>
               </div>

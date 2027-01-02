@@ -38,6 +38,9 @@
     if (k.includes('the tu')) return 'fa-id-card';
     if (k.includes('ota') || k.includes('ical') || k.includes('kenh ban')) return 'fa-globe';
     if (k.includes('cap nhat don')) return 'fa-pen-to-square';
+    if (k.includes('bat dau')) return 'fa-rocket';
+    if (k.includes('danh muc')) return 'fa-folder-tree';
+    if (k.includes('mua hang')) return 'fa-cart-shopping';
     if (k.includes('hoa don') || k.includes('dau vao')) return 'fa-file-invoice-dollar';
     if (k.includes('giao van') || k.includes('giao hang') || k.includes('van chuyen')) return 'fa-truck-fast';
     if (k.includes('thanh toan') || k.includes('ket ca') || k.includes('so quy')) return 'fa-credit-card';
