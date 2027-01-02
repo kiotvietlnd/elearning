@@ -97,7 +97,8 @@
         youtube: cleanYoutubeUrl(row[4] || ''),
         github: String(row[5] || '').trim(),
         moTa: String(row[6] || '').trim(),
-        dateStr: String(row[7] || '').trim() || 'Trước T06/2026'
+        dateStr: String(row[7] || '').trim() || 'Trước T06/2026',
+        phanLoai: String(row[8] || '').trim()
       };
     }
     const keys = Object.keys(row);
@@ -117,7 +118,8 @@
       github: String(row.github || row[findKey('Github')] || '').trim(),
       moTa: String(row.moTa || row[findKey('Mô tả')] || '').trim(),
       dateStr: String(row.dateStr || row[findKey('Ngày')] || row[findKey('Thời gian')] || '').trim() || 'Trước T06/2026',
-      updateType: String(row.updateType || row[findKey('Loại cập nhật')] || row[findKey('Phân loại')] || '').trim(),
+      phanLoai: String(row.phanLoai || row[findKey('Phân loại')] || row[findKey('Phân loại tính năng')] || '').trim(),
+      updateType: String(row.updateType || row[findKey('Loại cập nhật')] || '').trim(),
       updateNote: String(row.updateNote || row[findKey('Điểm mới cập nhật')] || row[findKey('Ghi chú cập nhật')] || '').trim()
     };
   }
