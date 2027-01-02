@@ -38,6 +38,7 @@
     if (k.includes('the tu')) return 'fa-id-card';
     if (k.includes('ota') || k.includes('ical') || k.includes('kenh ban')) return 'fa-globe';
     if (k.includes('cap nhat don')) return 'fa-pen-to-square';
+    if (k.includes('hoa don') || k.includes('dau vao')) return 'fa-file-invoice-dollar';
     if (k.includes('giao van') || k.includes('giao hang') || k.includes('van chuyen')) return 'fa-truck-fast';
     if (k.includes('thanh toan') || k.includes('ket ca') || k.includes('so quy')) return 'fa-credit-card';
     if (k.includes('hang hoa') || k.includes('kho hang') || k.includes('thuc don')) return 'fa-boxes-stacked';
@@ -79,6 +80,20 @@
     if (!cfg || !Array.isArray(cfg.scopes) || !cfg.scopes.length) return;
 
     const normCat = (c) => K.removeVietnameseTones(String(c || '').trim());
+    const renameMap = new Map();
+    if (cfg.renameCategories && typeof cfg.renameCategories === 'object') {
+      Object.entries(cfg.renameCategories).forEach(([from, to]) => {
+        if (from && to) renameMap.set(normCat(from), String(to).trim());
+      });
+    }
+    const mapCat = (raw) => {
+      const s = String(raw || '').trim();
+      return renameMap.get(normCat(s)) || s;
+    };
+    const moveEndSet = (Array.isArray(cfg.moveCategoriesToEnd) && cfg.moveCategoriesToEnd.length)
+      ? new Set(cfg.moveCategoriesToEnd.map(normCat))
+      : null;
+
     const scopes = cfg.scopes.map(s => ({
       ...s,
       coursesLower: (s.courses || []).map(c => c.trim().toLowerCase()),
@@ -359,10 +374,16 @@
         groupsMap.get(cat).push(item);
       });
 
-      const categories = [];
+      let categories = [];
       groupsMap.forEach((items, name) => {
         categories.push({ name, items });
       });
+      if (moveEndSet) {
+        categories = [
+          ...categories.filter(g => !moveEndSet.has(normCat(g.name))),
+          ...categories.filter(g => moveEndSet.has(normCat(g.name)))
+        ];
+      }
 
       if (!categories.length) {
         container.innerHTML = '<div class="kv-empty-state"><i class="fa-regular fa-folder-open"></i><h3>Chưa có dữ liệu</h3></div>';
@@ -894,7 +915,9 @@
     // ---------- 8. Load Data & Deep-link ?bai= ----------
     let deepLinkHandled = false;
     K.loadLessons((rows) => {
-      allLessons = rows.filter(it => allAllowedLower.has(it.khoaHoc.trim().toLowerCase()));
+      allLessons = rows
+        .filter(it => allAllowedLower.has(it.khoaHoc.trim().toLowerCase()))
+        .map(it => renameMap.size ? { ...it, phanLoai: mapCat(it.phanLoai) } : it);
       updateHeroAndScopeCounts();
       renderExplorer();
 
